@@ -211,7 +211,7 @@ const BG_MAP = { ".": "bgs/bg_plain.jpg", P: "bgs/bg_plain.jpg", L: "bgs/bg_nigh
 const BOSS_CUTIN = { warubee: { img: "faces/warubee.jpg", label: "ライバル" }, ganzou: { img: "chars/ganzou.jpg", label: "ラストワークス幹部" }, mist: { img: "chars/mist.jpg", label: "ラストワークス幹部" }, granz: { img: "chars/granz.jpg", label: "ラストワークス総帥" } };
 const cutinsShown = new Set();
 function sceneOpts(atkU, defU) {
-  const opts = { bg: BG_MAP[E.terrainChar(st, defU.x, defU.y)] || "bgs/bg_plain.jpg" };
+  const opts = { bg: BG_MAP[E.terrainChar(st.stage, defU.x, defU.y)] || "bgs/bg_plain.jpg" };
   const boss = [defU, atkU].find(u => u.side === "enemy" && BOSS_CUTIN[u.pilotId]);
   if (boss && !cutinsShown.has(E.stageKey(st.stage) + "|" + boss.pilotId)) {
     cutinsShown.add(E.stageKey(st.stage) + "|" + boss.pilotId);
