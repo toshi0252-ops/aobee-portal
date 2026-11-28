@@ -73,13 +73,7 @@ function fmtDate(ts) {
   return (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
 function refreshTitle() {
-  if (!$("title-art")) {
-    const img = document.createElement("img");
-    img.id = "title-art"; img.alt = "";
-    img.src = assetUrl("events/opening.jpg");
-    img.style.cssText = "width:100%;max-width:560px;border-radius:12px;display:block;margin:0 auto 10px";
-    const ts = $("title-screen"); ts.insertBefore(img, ts.firstChild);
-  }
+  // タイトルの絵は index.html 側のキービジュアル1枚に統一（旧: JSで opening.jpg を挿していたが二重表示になったため撤去）
   const saved = E.loadRun(localStorage, DATA);
   // 面の挿入・改番でクリア記録の写し替えが起きた場合、旧インデックス前提の中断セーブ（戦況）は
   // 別の面を指してしまうため破棄する（育成・クリア記録そのものはキー方式で引き継がれる）
