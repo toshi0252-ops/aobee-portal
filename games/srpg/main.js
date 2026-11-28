@@ -238,7 +238,11 @@ function showEventArt(path, caption) {
    既定選択は従来の allies どおり。固定メンバーは外せず、枠数を超えて選べない。
    選ばなかったメンバーはその面に出撃しない（配置は allies のスロット順に割り当てる）。 */
 let deployIdx = 0, deploySel = new Set();
-function startStage(idx) { openDeploy(idx); }
+function startStage(idx) {
+  // 戦闘背景7点を先読みしておく（初回戦闘で背景だけ表示が間に合わない事故の対策）
+  Object.values(BG_MAP).forEach(p => { const im = new Image(); im.src = assetUrl(p); });
+  openDeploy(idx);
+}
 function openDeploy(idx) {
   const info = E.deployInfo(DATA, run, idx);
   // 全員出撃しかありえない面（第1面など）は選択画面を出さず、そのまま出撃する

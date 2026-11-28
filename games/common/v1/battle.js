@@ -221,6 +221,20 @@
   };
   const SPARK_COLORS = ["#fde68a", "#fb923c", "#f8fafc", "#f87171"];
   function playScene(atkU, defU, events, forecast, opts) {
+    // 地形背景は読み込み完了を待ってから開始する（初回アクセスで背景だけ間に合わない事故の対策。最大700msで見切り）
+    if (opts && opts.bg) {
+      return new Promise(res => {
+        let went = false;
+        const go = () => { if (!went) { went = true; playSceneReady(atkU, defU, events, forecast, opts).then(res); } };
+        const im = new Image();
+        im.onload = go; im.onerror = go;
+        setTimeout(go, 700);
+        im.src = global.assetUrl ? global.assetUrl(opts.bg) : "assets/" + opts.bg;
+      });
+    }
+    return playSceneReady(atkU, defU, events, forecast, opts);
+  }
+  function playSceneReady(atkU, defU, events, forecast, opts) {
     return new Promise(resolve => {
       const ov = document.createElement("div");
       ov.className = "battle-scene";
