@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>あおびー 星降る大冒険 v0.1</title>
+<style>
+  :root{color-scheme:dark;--sky:#73cef2;--navy:#173b68;--gold:#ffd84a;--panel:rgba(12,35,68,.82)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07182e;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;touch-action:none}
+  body{display:grid;place-items:center}
+  #shell{position:relative;width:100vw;height:100dvh;overflow:hidden;background:#71cef0}
+  canvas{display:block;width:100%;height:100%;image-rendering:auto}
+  #hud{position:absolute;inset:max(10px,env(safe-area-inset-top)) 12px auto;display:flex;gap:10px;align-items:flex-start;pointer-events:none;color:white;text-shadow:0 2px 3px #133f68}
+  .pill{background:var(--panel);border:2px solid rgba(255,255,255,.72);border-radius:999px;padding:7px 13px;font-weight:900;box-shadow:0 4px 12px #07223d66;backdrop-filter:blur(5px)}
+  #help{margin-left:auto;text-align:right;font-size:12px;line-height:1.4;border-radius:16px}
+  #message{position:absolute;left:50%;top:18%;transform:translate(-50%,-50%);min-width:min(560px,86vw);padding:13px 20px;border-radius:18px;background:rgba(9,32,65,.88);border:2px solid #fff9;color:#fff;text-align:center;font-weight:900;letter-spacing:.04em;opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:0 2px 2px #001c}
+  #message.show{opacity:1}
+  #controls{position:absolute;inset:auto 0 max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;padding:0 max(18px,env(safe-area-inset-left));pointer-events:none}
+  .cluster{display:flex;gap:12px;align-items:end;pointer-events:auto}
+  button{border:0;color:#fff;font-weight:1000;text-shadow:0 2px 2px #16406c;background:linear-gradient(#77d9ff,#338fd2);box-shadow:inset 0 2px 0 #fff9,0 5px 0 #175b94,0 8px 18px #0018;touch-action:none;user-select:none}
+  button:active,button.active{transform:translateY(4px);box-shadow:inset 0 2px 0 #fff7,0 1px 0 #175b94,0 4px 10px #0018;filter:brightness(1.15)}
+  .move{width:clamp(66px,10vw,92px);height:clamp(66px,10vw,92px);border-radius:50%;font-size:28px}
+  .action{width:clamp(74px,11vw,104px);height:clamp(74px,11vw,104px);border-radius:50%;font-size:15px}
+  #jump{background:linear-gradient(#ffe76b,#eeb52c);box-shadow:inset 0 2px 0 #fff9,0 5px 0 #a87409,0 8px 18px #0018;color:#153c66;text-shadow:none}
+  #dash{width:clamp(62px,9vw,86px);height:clamp(62px,9vw,86px);background:linear-gradient(#82f0d0,#25a984)}
+  #pause{position:absolute;right:14px;top:calc(max(10px,env(safe-area-inset-top)) + 58px);width:42px;height:42px;border-radius:12px;pointer-events:auto;font-size:16px}
+  #rotate{display:none;position:absolute;inset:0;z-index:9;place-items:center;background:#07182eee;color:#fff;text-align:center;padding:30px;font-weight:900;font-size:20px}
+  @media (orientation:portrait) and (max-width:700px){#rotate{display:grid}}
+  @media (hover:hover) and (pointer:fine){#controls{opacity:.36}.cluster:hover{opacity:1}}
+</style>
+</head>
+<body>
+<main id="shell" aria-label="あおびー 星降る大冒険 操作試作">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div id="hud"><div class="pill" id="speed">WALK 0</div><div class="pill" id="stars">★ 0 / 12</div><div class="pill" id="help">← → / A D 移動　X ダッシュ<br>Z / Space ジャンプ　Esc ポーズ</div></div>
+  <button id="pause" aria-label="ポーズ">Ⅱ</button>
+  <div id="message"></div>
+  <div id="controls">
+    <div class="cluster"><button class="move" id="left" aria-label="左">◀</button><button class="move" id="right" aria-label="右">▶</button></div>
+    <div class="cluster"><button class="action" id="dash" aria-label="ダッシュ">DASH</button><button class="action" id="jump" aria-label="ジャンプ">JUMP</button></div>
+  </div>
+  <div id="rotate">端末を横向きにしてね<br><small>「あおびーに任せてよ！」</small></div>
+</main>
+<script>
+(()=>{'use strict';
+const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),msg=document.querySelector('#message');
+const W=1280,H=720,WORLD_W=4700,FLOOR=610,STEP=1/120;
+const keys={left:false,right:false,jump:false,dash:false},pressed={jump:false};
+let paused=false,last=0,acc=0,camera=0,stars=0,finished=false,messageTimer=0;
+const image=new Image(); image.src='../assets/characters/aobee-front-v1.png';
+const player={x:150,y:FLOOR-82,w:64,h:82,vx:0,vy:0,grounded:true,coyote:0,jumpBuffer:0,facing:1,runTime:0,land:0,step:0};
+const platforms=[
+ {x:0,y:FLOOR,w:830,h:140},{x:920,y:FLOOR,w:520,h:140},{x:1530,y:FLOOR,w:820,h:140},{x:2440,y:FLOOR,w:570,h:140},{x:3100,y:FLOOR,w:1600,h:140},
+ {x:520,y:505,w:150,h:26},{x:700,y:438,w:135,h:24},{x:1100,y:500,w:170,h:24},{x:1740,y:500,w:170,h:24},{x:1970,y:425,w:150,h:24},{x:2640,y:490,w:180,h:24},{x:3350,y:500,w:160,h:24},{x:3570,y:430,w:160,h:24}
+];
+const moving={x:2860,y:420,w:150,h:24,base:2860,t:0}; platforms.push(moving);
+const starItems=[
+ [340,535],[575,445],[755,375],[1010,535],[1185,445],[1650,535],[1815,445],[2045,370],[2520,535],[2720,430],[3425,445],[3645,375]
+].map(([x,y])=>({x,y,taken:false,phase:Math.random()*6.28}));
+const signs=[{x:220,text:'歩いて、ダッシュしてみよう！'},{x:1020,text:'短く押すと低く、長く押すと高く跳べるよ'},{x:1630,text:'足場の端でも一瞬だけジャンプできる！'},{x:2480,text:'動く足場にも、そのまま乗っていられるよ'},{x:3320,text:'星を集めてゴールへ！'}];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resize(){const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
+addEventListener('resize',resize);resize();
+function say(text,time=2.2){msg.textContent=text;msg.classList.add('show');messageTimer=time}
+function setKey(code,on){if(['ArrowLeft','KeyA'].includes(code))keys.left=on;if(['ArrowRight','KeyD'].includes(code))keys.right=on;if(['KeyX','ShiftLeft','ShiftRight'].includes(code))keys.dash=on;if(['KeyZ','Space','ArrowUp','KeyW'].includes(code)){if(on&&!keys.jump)pressed.jump=true;keys.jump=on}}
+addEventListener('keydown',e=>{if(e.code==='Escape'){togglePause();e.preventDefault();return}setKey(e.code,true);if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code))e.preventDefault()},{passive:false});
+addEventListener('keyup',e=>setKey(e.code,false));
+function bind(id,name){const el=document.querySelector(id),down=e=>{e.preventDefault();if(name==='jump'&&!keys.jump)pressed.jump=true;keys[name]=true;el.classList.add('active');try{el.setPointerCapture(e.pointerId)}catch{}},up=e=>{e.preventDefault();keys[name]=false;el.classList.remove('active')};el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)}
+bind('#left','left');bind('#right','right');bind('#jump','jump');bind('#dash','dash');
+document.querySelector('#pause').onclick=togglePause;
+function togglePause(){paused=!paused;say(paused?'PAUSE':'さあ、行こう！',paused?999:.8)}
+function reset(){player.x=Math.max(80,camera+100);player.y=200;player.vx=0;player.vy=0;player.grounded=false;say('だいじょうぶ！ もう一回！',1.2)}
+function update(dt){
+ if(messageTimer>0&&(messageTimer-=dt)<=0)msg.classList.remove('show');
+ moving.t+=dt;const old=moving.x;moving.x=moving.base+Math.sin(moving.t*1.45)*125;const platformDx=moving.x-old;
+ const wasGrounded=player.grounded;player.grounded=false;
+ const dir=(keys.right?1:0)-(keys.left?1:0),max=keys.dash?390:235,accel=wasGrounded?1900:1050,brake=wasGrounded?2300:650;
+ if(dir){player.vx+=dir*accel*dt;player.vx=clamp(player.vx,-max,max);player.facing=dir}else{const b=brake*dt;player.vx=Math.abs(player.vx)<=b?0:player.vx-Math.sign(player.vx)*b}
+ player.coyote=wasGrounded?.11:Math.max(0,player.coyote-dt);if(pressed.jump)player.jumpBuffer=.13;else player.jumpBuffer=Math.max(0,player.jumpBuffer-dt);pressed.jump=false;
+ if(player.jumpBuffer>0&&player.coyote>0){player.vy=-670;player.jumpBuffer=0;player.coyote=0;player.grounded=false;player.land=0}
+ if(!keys.jump&&player.vy<-240)player.vy+=1900*dt;
+ player.vy=Math.min(player.vy+1850*dt,1000);
+ const prevY=player.y,prevBottom=prevY+player.h;player.x+=player.vx*dt;player.x=clamp(player.x,0,WORLD_W-player.w);player.y+=player.vy*dt;
+ for(const p of platforms){
+   const overlapX=player.x+player.w>p.x+5&&player.x<p.x+p.w-5;
+   if(overlapX&&player.vy>=0&&prevBottom<=p.y+7&&player.y+player.h>=p.y){player.y=p.y-player.h;player.vy=0;player.grounded=true;player.coyote=.11;if(p===moving)player.x+=platformDx}
+ }
+ if(!wasGrounded&&player.grounded){player.land=.14;if(Math.abs(player.vx)>110)player.step+=1}
+ player.land=Math.max(0,player.land-dt);player.runTime+=Math.abs(player.vx)*dt*.018;
+ if(player.y>H+220)reset();
+ for(const s of starItems){if(!s.taken&&Math.hypot(player.x+player.w/2-s.x,player.y+player.h/2-s.y)<54){s.taken=true;stars++;say(stars===12?'ぜんぶ集めた！ ゴールへ！':`星 ${stars} / 12`,.7)}}
+ if(player.x>4480&&!finished){finished=true;say(stars===12?'PERFECT！ 操作試作クリア！':'CLEAR！ もう一度、星も探してみよう！',999)}
+ const target=clamp(player.x-W*.42,0,WORLD_W-W);camera+=(target-camera)*(1-Math.pow(.0008,dt));
+ document.querySelector('#speed').textContent=`${keys.dash?'DASH':'WALK'} ${Math.round(Math.abs(player.vx))}`;document.querySelector('#stars').textContent=`★ ${stars} / 12`;
+ }
+ function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+ function drawHill(x,y,w,h,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y+h);ctx.bezierCurveTo(x+w*.15,y,x+w*.7,y,x+w,y+h);ctx.closePath();ctx.fill()}
+ function drawBackground(){
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#6bc9ef');sky.addColorStop(.65,'#c8f2ff');sky.addColorStop(1,'#f6fbdf');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#fff7';for(let i=0;i<9;i++){const x=((i*260-camera*.12)%1700+1800)%1700-180,y=90+(i%3)*55;ctx.beginPath();ctx.ellipse(x,y,75,24,0,0,7);ctx.ellipse(x+55,y+5,58,20,0,0,7);ctx.fill()}
+ ctx.save();ctx.translate(-(camera*.18)%1700,0);for(let k=-1;k<3;k++){drawHill(k*1700-100,330,820,290,'#88caa1');drawHill(k*1700+520,350,850,270,'#6fb98f');drawHill(k*1700+1100,320,740,300,'#7dc397')}ctx.restore();
+ ctx.save();ctx.translate(-(camera*.4)%1250,0);for(let k=-1;k<5;k++){drawHill(k*1250-50,430,630,190,'#55a978');drawHill(k*1250+520,445,650,175,'#43986a')}ctx.restore();
+ }
+ function drawPlatform(p){const x=p.x-camera;if(x>W+100||x+p.w<-100)return;ctx.fillStyle='#693f31';roundedRect(x,p.y,p.w,p.h,11);ctx.fill();ctx.fillStyle='#49b85f';roundedRect(x,p.y-2,p.w,18,9);ctx.fill();ctx.fillStyle='#8be073';ctx.fillRect(x+7,p.y+2,p.w-14,5);ctx.fillStyle='#8e5a3f';for(let i=18;i<p.w;i+=38){ctx.beginPath();ctx.arc(x+i,p.y+48+(i%3)*18,5,0,7);ctx.fill()}}
+ function drawStar(s){if(s.taken)return;const x=s.x-camera,y=s.y+Math.sin(performance.now()*.004+s.phase)*7;ctx.save();ctx.translate(x,y);ctx.rotate(performance.now()*.0015);ctx.shadowColor='#fff17a';ctx.shadowBlur=18;ctx.fillStyle='#ffd52f';ctx.strokeStyle='#fff5a2';ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?9:19;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+ function drawSign(s){const x=s.x-camera;if(x<-250||x>W+40)return;ctx.fillStyle='#7a4a2e';ctx.fillRect(x,FLOOR-92,9,92);ctx.fillStyle='#fff9d7';ctx.strokeStyle='#845c35';ctx.lineWidth=4;roundedRect(x-74,FLOOR-140,158,58,9);ctx.fill();ctx.stroke();ctx.fillStyle='#244a6a';ctx.font='bold 14px sans-serif';ctx.textAlign='center';const words=s.text.match(/.{1,11}/g)||[];words.slice(0,2).forEach((t,i)=>ctx.fillText(t,x+5,FLOOR-116+i*18))}
+ function drawGoal(){const x=4560-camera;ctx.fillStyle='#c48b3b';ctx.fillRect(x,FLOOR-245,18,245);ctx.fillStyle='#ffd83d';ctx.beginPath();ctx.moveTo(x+18,FLOOR-235);ctx.lineTo(x+125,FLOOR-205);ctx.lineTo(x+18,FLOOR-170);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.font='900 22px sans-serif';ctx.fillText('GOAL',x+68,FLOOR-198)}
+ function drawPlayer(){
+ const x=player.x-camera+player.w/2,y=player.y+player.h/2,air=!player.grounded,speed=Math.abs(player.vx),run=speed>35;
+ const bob=player.grounded&&run?Math.sin(player.runTime)*2:0,lean=clamp(player.vx/900,-.16,.16),squash=player.land>0?1+player.land*1.5:1,stretch=air?1.045:1;
+ ctx.save();ctx.translate(x,y+bob);ctx.scale(player.facing,1);ctx.rotate(lean);ctx.scale((2-squash)/stretch,squash*stretch);
+ if(image.complete&&image.naturalWidth){ctx.drawImage(image,-player.w*.58,-player.h*.58,player.w*1.16,player.h*1.16)}else{ctx.fillStyle='#62c8f2';ctx.beginPath();ctx.ellipse(0,0,30,39,0,0,7);ctx.fill();ctx.fillStyle='#ffd52f';ctx.font='32px sans-serif';ctx.fillText('★',-16,-37)}
+ ctx.restore();
+ if(run&&player.grounded){ctx.fillStyle='#fff9';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x-player.facing*(36+i*13),player.y+player.h-5-i*4,6-i,0,7);ctx.fill()}}
+ }
+ function draw(){drawBackground();for(const p of platforms)drawPlatform(p);signs.forEach(drawSign);starItems.forEach(drawStar);drawGoal();drawPlayer();
+ ctx.fillStyle='#ffffffaa';ctx.font='900 17px sans-serif';ctx.textAlign='left';ctx.fillText('v0.1 PHYSICS PROTOTYPE',18,H-18);
+ if(paused){ctx.fillStyle='#07182e99';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 56px sans-serif';ctx.fillText('PAUSE',W/2,H/2)}
+ }
+ function frame(t){const dt=Math.min((t-last)/1000,.05);last=t;if(!paused){acc+=dt;while(acc>=STEP){update(STEP);acc-=STEP}}draw();requestAnimationFrame(frame)}
+ say('WORLD 1-1 操作試作　「あおびーに任せてよ！」',2.5);requestAnimationFrame(t=>{last=t;frame(t)});
+})();
+</script>
+</body>
+</html>
