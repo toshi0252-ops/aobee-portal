@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>あおびー 星降る大冒険 v0.1</title>
+<title>あおびー 星降る大冒険 v0.2</title>
 <style>
   :root{color-scheme:dark;--sky:#73cef2;--navy:#173b68;--gold:#ffd84a;--panel:rgba(12,35,68,.82)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -39,7 +39,7 @@
 <body>
 <main id="shell" aria-label="あおびー 星降る大冒険 操作試作">
   <canvas id="game" width="1280" height="720"></canvas>
-  <div id="hud"><div class="pill" id="speed">WALK 0</div><div class="pill" id="stars">★ 0 / 12</div><div class="pill" id="help">← → / A D 移動　X ダッシュ<br>Z / Space ジャンプ　Esc ポーズ</div></div>
+  <div id="hud"><div class="pill" id="hearts">♥♥♥</div><div class="pill" id="speed">WALK 0</div><div class="pill" id="stars">★ 0 / 12</div><div class="pill" id="help">← → / A D 移動　X ダッシュ<br>Z / Space ジャンプ　Esc ポーズ</div></div>
   <button id="pause" aria-label="ポーズ">Ⅱ</button>
   <div id="message"></div>
   <div id="controls">
@@ -53,7 +53,7 @@
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),msg=document.querySelector('#message');
 const W=1280,H=720,WORLD_W=4700,FLOOR=610,STEP=1/120;
 const keys={left:false,right:false,jump:false,dash:false},pressed={jump:false};
-let paused=false,last=0,acc=0,camera=0,stars=0,finished=false,messageTimer=0;
+let paused=false,last=0,acc=0,camera=0,stars=0,finished=false,messageTimer=0,hearts=3,invincible=0,screenShake=0;
 const image=new Image(); image.src='../assets/characters/aobee-front-v1.png';
 const player={x:150,y:FLOOR-82,w:64,h:82,vx:0,vy:0,grounded:true,coyote:0,jumpBuffer:0,facing:1,runTime:0,land:0,step:0};
 const platforms=[
@@ -64,6 +64,13 @@ const moving={x:2860,y:420,w:150,h:24,base:2860,t:0}; platforms.push(moving);
 const starItems=[
  [340,535],[575,445],[755,375],[1010,535],[1185,445],[1650,535],[1815,445],[2045,370],[2520,535],[2720,430],[3425,445],[3645,375]
 ].map(([x,y])=>({x,y,taken:false,phase:Math.random()*6.28}));
+const enemies=[
+ {x:430,y:FLOOR-42,w:48,h:42,vx:54,min:360,max:500,alive:true},
+ {x:1260,y:FLOOR-42,w:48,h:42,vx:-62,min:1180,max:1380,alive:true},
+ {x:1880,y:FLOOR-42,w:48,h:42,vx:68,min:1620,max:2220,alive:true},
+ {x:2580,y:FLOOR-42,w:48,h:42,vx:-58,min:2490,max:2830,alive:true},
+ {x:3730,y:FLOOR-42,w:48,h:42,vx:72,min:3650,max:4000,alive:true}
+];
 const signs=[{x:220,text:'歩いて、ダッシュしてみよう！'},{x:1020,text:'短く押すと低く、長く押すと高く跳べるよ'},{x:1630,text:'足場の端でも一瞬だけジャンプできる！'},{x:2480,text:'動く足場にも、そのまま乗っていられるよ'},{x:3320,text:'星を集めてゴールへ！'}];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function resize(){const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
@@ -76,9 +83,10 @@ function bind(id,name){const el=document.querySelector(id),down=e=>{e.preventDef
 bind('#left','left');bind('#right','right');bind('#jump','jump');bind('#dash','dash');
 document.querySelector('#pause').onclick=togglePause;
 function togglePause(){paused=!paused;say(paused?'PAUSE':'さあ、行こう！',paused?999:.8)}
-function reset(){player.x=Math.max(80,camera+100);player.y=200;player.vx=0;player.vy=0;player.grounded=false;say('だいじょうぶ！ もう一回！',1.2)}
+function reset(full=false){player.x=Math.max(80,camera+100);player.y=200;player.vx=0;player.vy=0;player.grounded=false;invincible=1.5;if(full){hearts=3;camera=0;player.x=150;enemies.forEach(e=>e.alive=true)}say('だいじょうぶ！ もう一回！',1.2)}
 function update(dt){
  if(messageTimer>0&&(messageTimer-=dt)<=0)msg.classList.remove('show');
+ invincible=Math.max(0,invincible-dt);screenShake=Math.max(0,screenShake-dt*28);
  moving.t+=dt;const old=moving.x;moving.x=moving.base+Math.sin(moving.t*1.45)*125;const platformDx=moving.x-old;
  const wasGrounded=player.grounded;player.grounded=false;
  const dir=(keys.right?1:0)-(keys.left?1:0),max=keys.dash?390:235,accel=wasGrounded?1900:1050,brake=wasGrounded?2300:650;
@@ -95,10 +103,19 @@ function update(dt){
  if(!wasGrounded&&player.grounded){player.land=.14;if(Math.abs(player.vx)>110)player.step+=1}
  player.land=Math.max(0,player.land-dt);player.runTime+=Math.abs(player.vx)*dt*.018;
  if(player.y>H+220)reset();
+ for(const e of enemies){
+   if(!e.alive)continue;
+   e.x+=e.vx*dt;if(e.x<e.min){e.x=e.min;e.vx=Math.abs(e.vx)}if(e.x+e.w>e.max){e.x=e.max-e.w;e.vx=-Math.abs(e.vx)}
+   const overlap=player.x+player.w>e.x+5&&player.x<e.x+e.w-5&&player.y+player.h>e.y+5&&player.y<e.y+e.h-3;
+   if(!overlap)continue;
+   const stomp=player.vy>80&&prevBottom<=e.y+16;
+   if(stomp){e.alive=false;player.y=e.y-player.h;player.vy=-470;screenShake=7;say('ナイス！ ふみつけ！',.65)}
+   else if(invincible<=0){hearts--;invincible=1.35;screenShake=10;player.vy=-390;player.vx=(player.x<e.x?-1:1)*330;say(hearts>0?'いたっ！':'あきらめないよ！',1);if(hearts<=0)reset(true)}
+ }
  for(const s of starItems){if(!s.taken&&Math.hypot(player.x+player.w/2-s.x,player.y+player.h/2-s.y)<54){s.taken=true;stars++;say(stars===12?'ぜんぶ集めた！ ゴールへ！':`星 ${stars} / 12`,.7)}}
  if(player.x>4480&&!finished){finished=true;say(stars===12?'PERFECT！ 操作試作クリア！':'CLEAR！ もう一度、星も探してみよう！',999)}
  const target=clamp(player.x-W*.42,0,WORLD_W-W);camera+=(target-camera)*(1-Math.pow(.0008,dt));
- document.querySelector('#speed').textContent=`${keys.dash?'DASH':'WALK'} ${Math.round(Math.abs(player.vx))}`;document.querySelector('#stars').textContent=`★ ${stars} / 12`;
+ document.querySelector('#hearts').textContent='♥'.repeat(hearts)+'♡'.repeat(3-hearts);document.querySelector('#speed').textContent=`${keys.dash?'DASH':'WALK'} ${Math.round(Math.abs(player.vx))}`;document.querySelector('#stars').textContent=`★ ${stars} / 12`;
  }
  function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
  function drawHill(x,y,w,h,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y+h);ctx.bezierCurveTo(x+w*.15,y,x+w*.7,y,x+w,y+h);ctx.closePath();ctx.fill()}
@@ -112,16 +129,17 @@ function update(dt){
  function drawStar(s){if(s.taken)return;const x=s.x-camera,y=s.y+Math.sin(performance.now()*.004+s.phase)*7;ctx.save();ctx.translate(x,y);ctx.rotate(performance.now()*.0015);ctx.shadowColor='#fff17a';ctx.shadowBlur=18;ctx.fillStyle='#ffd52f';ctx.strokeStyle='#fff5a2';ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?9:19;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
  function drawSign(s){const x=s.x-camera;if(x<-250||x>W+40)return;ctx.fillStyle='#7a4a2e';ctx.fillRect(x,FLOOR-92,9,92);ctx.fillStyle='#fff9d7';ctx.strokeStyle='#845c35';ctx.lineWidth=4;roundedRect(x-74,FLOOR-140,158,58,9);ctx.fill();ctx.stroke();ctx.fillStyle='#244a6a';ctx.font='bold 14px sans-serif';ctx.textAlign='center';const words=s.text.match(/.{1,11}/g)||[];words.slice(0,2).forEach((t,i)=>ctx.fillText(t,x+5,FLOOR-116+i*18))}
  function drawGoal(){const x=4560-camera;ctx.fillStyle='#c48b3b';ctx.fillRect(x,FLOOR-245,18,245);ctx.fillStyle='#ffd83d';ctx.beginPath();ctx.moveTo(x+18,FLOOR-235);ctx.lineTo(x+125,FLOOR-205);ctx.lineTo(x+18,FLOOR-170);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.font='900 22px sans-serif';ctx.fillText('GOAL',x+68,FLOOR-198)}
+ function drawEnemy(e){if(!e.alive)return;const x=e.x-camera,y=e.y;if(x<-80||x>W+80)return;const t=performance.now()*.006,flip=e.vx<0?-1:1;ctx.save();ctx.translate(x+e.w/2,y+e.h/2+Math.sin(t+e.x)*1.5);ctx.scale(flip,1);ctx.fillStyle='#f39a55';ctx.strokeStyle='#843f42';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-23,-18,46,36,16);ctx.fill();ctx.stroke();ctx.fillStyle='#ffe5b5';ctx.beginPath();ctx.ellipse(4,3,13,11,0,0,7);ctx.fill();ctx.fillStyle='#372d45';ctx.beginPath();ctx.arc(-8,-5,3.2,0,7);ctx.arc(8,-5,3.2,0,7);ctx.fill();ctx.fillStyle='#743744';ctx.fillRect(-14,17,10,5);ctx.fillRect(6,17,10,5);ctx.restore()}
  function drawPlayer(){
  const x=player.x-camera+player.w/2,y=player.y+player.h/2,air=!player.grounded,speed=Math.abs(player.vx),run=speed>35;
  const bob=player.grounded&&run?Math.sin(player.runTime)*2:0,lean=clamp(player.vx/900,-.16,.16),squash=player.land>0?1+player.land*1.5:1,stretch=air?1.045:1;
- ctx.save();ctx.translate(x,y+bob);ctx.scale(player.facing,1);ctx.rotate(lean);ctx.scale((2-squash)/stretch,squash*stretch);
+ ctx.save();if(invincible>0&&Math.floor(invincible*12)%2===0)ctx.globalAlpha=.32;ctx.translate(x,y+bob);ctx.scale(player.facing,1);ctx.rotate(lean);ctx.scale((2-squash)/stretch,squash*stretch);
  if(image.complete&&image.naturalWidth){ctx.drawImage(image,-player.w*.58,-player.h*.58,player.w*1.16,player.h*1.16)}else{ctx.fillStyle='#62c8f2';ctx.beginPath();ctx.ellipse(0,0,30,39,0,0,7);ctx.fill();ctx.fillStyle='#ffd52f';ctx.font='32px sans-serif';ctx.fillText('★',-16,-37)}
  ctx.restore();
  if(run&&player.grounded){ctx.fillStyle='#fff9';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x-player.facing*(36+i*13),player.y+player.h-5-i*4,6-i,0,7);ctx.fill()}}
  }
- function draw(){drawBackground();for(const p of platforms)drawPlatform(p);signs.forEach(drawSign);starItems.forEach(drawStar);drawGoal();drawPlayer();
- ctx.fillStyle='#ffffffaa';ctx.font='900 17px sans-serif';ctx.textAlign='left';ctx.fillText('v0.1 PHYSICS PROTOTYPE',18,H-18);
+ function draw(){ctx.save();if(screenShake>0)ctx.translate((Math.random()-.5)*screenShake,(Math.random()-.5)*screenShake);drawBackground();for(const p of platforms)drawPlatform(p);signs.forEach(drawSign);starItems.forEach(drawStar);enemies.forEach(drawEnemy);drawGoal();drawPlayer();ctx.restore();
+ ctx.fillStyle='#ffffffaa';ctx.font='900 17px sans-serif';ctx.textAlign='left';ctx.fillText('v0.2 ACTION PROTOTYPE',18,H-18);
  if(paused){ctx.fillStyle='#07182e99';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 56px sans-serif';ctx.fillText('PAUSE',W/2,H/2)}
  }
  function frame(t){const dt=Math.min((t-last)/1000,.05);last=t;if(!paused){acc+=dt;while(acc>=STEP){update(STEP);acc-=STEP}}draw();requestAnimationFrame(frame)}
