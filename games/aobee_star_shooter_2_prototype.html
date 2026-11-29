@@ -53,7 +53,7 @@ const upgrades=[
  {id:'life',name:'ハートギア',desc:'最大HP +1、HPを2回復',ok:()=>p.maxHp<10,go:()=>{p.maxHp++;p.hp=Math.min(p.maxHp,p.hp+2)}},
  {id:'crit',name:'ラッキースター',desc:'クリティカル率 +10%',ok:()=>p.crit<.55,go:()=>p.crit+=.1}
 ];
-function reset(){Object.assign(p,{x:W/2,y:H*.69,hp:6,maxHp:6,inv:90,xp:0,next:9,level:1,burst:0,fireT:0,damage:1,rate:1,speed:255,multishot:1,pierce:0,orbit:0,drone:0,magnet:85,crit:.05,regen:0});time=0;spawnT=20;sector=1;score=0;kills=0;boss=null;enemies=[];shots=[];enemyShots=[];gems=[];fx=[];state='play';showGameUI(true);hideAll();}
+function reset(){Object.assign(p,{x:W/2,y:H*.69,hp:6,maxHp:6,inv:90,xp:0,next:9,level:1,burst:0,fireT:0,damage:1,rate:1,speed:255,multishot:1,pierce:0,orbit:0,drone:0,magnet:85,crit:.05,regen:0});time=0;spawnT=.25;sector=1;score=0;kills=0;boss=null;enemies=[];shots=[];enemyShots=[];gems=[];fx=[];state='play';showGameUI(true);hideAll();}
 function hideAll(){[ui.title,ui.level,ui.paused,ui.result].forEach(x=>x.classList.remove('show'))}
 function showGameUI(v){[ui.stick,ui.burst,ui.pause].forEach(x=>x.classList.toggle('hidden',!v))}
 function pickUpgrades(){state='level';let pool=upgrades.filter(u=>u.ok()).sort(()=>Math.random()-.5).slice(0,3),box=$('#choices');box.replaceChildren();pool.forEach(u=>{let b=document.createElement('button');b.className='choice';b.innerHTML=`<b>${u.name}</b><span>${u.desc}</span>`;b.onclick=()=>{u.go();hideAll();state='play'};box.append(b)});ui.level.classList.add('show')}
