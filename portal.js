@@ -4,7 +4,7 @@ const games = [
     "この街を、\n育てよう。",
     "街づくり",
     "道路を引き、街を育て、災害にも備える本格都市開発シミュレーション。",
-    "aobee_city_dev.html",
+    "aobee_city.html",
     "#176f8d",
     "#9ed9df",
   ],
