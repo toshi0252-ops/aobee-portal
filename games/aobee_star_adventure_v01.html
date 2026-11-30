@@ -65,7 +65,7 @@ const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),msg=doc
 const requestedStage=new URLSearchParams(location.search).get('stage'),stageId=requestedStage||'1';
 const titleScreen=document.querySelector('#titleScreen');titleScreen.hidden=Boolean(requestedStage);titleScreen.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{location.href=location.pathname+'?stage='+button.dataset.stage});
 const stage1=stageId==='1',stage2=stageId==='2',stage3=stageId==='3',stage4=stageId==='4',stage5=stageId==='5';
-const W=1280,H=720,WORLD_W=stage5?6000:6500,FLOOR=610,STEP=1/120,GOAL_X=stage5?5860:6360,FINISH_X=stage5?5780:6280,BOSS_LEFT=4740,BOSS_RIGHT=5700;
+let W=1280;const H=720,WORLD_W=stage5?6000:6500,FLOOR=610,STEP=1/120,GOAL_X=stage5?5860:6360,FINISH_X=stage5?5780:6280,BOSS_LEFT=4740,BOSS_RIGHT=5700;
 const darkCanvas=document.createElement('canvas'),darkCtx=darkCanvas.getContext('2d');darkCanvas.width=W;darkCanvas.height=H;
 const stageNo=stage5?'1-5':stage4?'1-4':stage3?'1-3':stage2?'1-2':'1-1',stageName=stage5?'草原の守護者':stage4?'空へ続く大樹':stage3?'星明かりの洞窟':stage2?'風車の谷':'はじまりの丘';
 const keys={left:false,right:false,jump:false,dash:false,star:false,gear:false},pressed={jump:false,star:false,gear:false};
@@ -149,7 +149,7 @@ const windZones=stage2?[{x:520,w:520,force:360,up:0},{x:1050,w:430,force:0,up:10
 const caveLights=stage3?[{x:480,y:455},{x:1040,y:410},{x:1580,y:445},{x:2180,y:430},{x:2810,y:445},{x:3510,y:435},{x:4050,y:275},{x:4660,y:445},{x:5230,y:305},{x:5550,y:450},{x:6000,y:285},{x:6280,y:420}]:[];
 const boss={x:5300,y:FLOOR-118,w:158,h:118,hp:6,maxHp:6,active:false,dead:false,inv:0,timer:1.4,state:'idle',stateTime:0,dir:-1,vx:0,flash:0};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function resize(){const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
+function resize(){const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect(),aspect=r.width/Math.max(1,r.height);W=Math.max(960,H*aspect);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);darkCanvas.width=Math.round(W);darkCanvas.height=H;const scale=canvas.height/H;ctx.setTransform(scale,0,0,scale,0,0)}
 addEventListener('resize',resize);resize();
 function say(text,time=2.2){msg.textContent=text;msg.classList.add('show');messageTimer=time}
 function setKey(code,on){if(['ArrowLeft','KeyA'].includes(code))keys.left=on;if(['ArrowRight','KeyD'].includes(code))keys.right=on;if(['KeyX','ShiftLeft','ShiftRight'].includes(code))keys.dash=on;if(code==='KeyC'){if(on&&!keys.star)pressed.star=true;keys.star=on}if(code==='KeyV'){if(on&&!keys.gear)pressed.gear=true;keys.gear=on}if(['KeyZ','Space','ArrowUp','KeyW'].includes(code)){if(on&&!keys.jump)pressed.jump=true;keys.jump=on}}
