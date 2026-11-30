@@ -175,7 +175,7 @@ const games = [
     "星の光を、\n取り戻せ！",
     "アクション",
     "走って、跳んで、星と歯車の力で進む王道横スクロールアクション。",
-    "aobee_star_adventure_v01.html?v=0111",
+    "aobee_star_adventure_v01.html?v=0112",
     "#197fc4",
     "#a8eb8a",
   ],
