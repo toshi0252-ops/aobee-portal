@@ -175,7 +175,7 @@ const games = [
     "星の光を、\n取り戻せ！",
     "アクション",
     "走って、跳んで、星と歯車の力で進む王道横スクロールアクション。",
-    "aobee_star_adventure_v01.html",
+    "aobee_star_adventure_v01.html?v=094",
     "#197fc4",
     "#a8eb8a",
   ],
@@ -356,7 +356,7 @@ function render() {
     card.style.setProperty("--light", g.light);
     const coverStage = g.preview === "city"
       ? `<div class="preview-stage"><img class="game-preview" src="games/aobee_city_title.webp?v=211" alt="${g.name}のタイトルイラスト" width="1600" height="900" loading="eager"></div>`
-      : `<div class="preview-stage"><picture><source type="image/webp" srcset="assets/title-covers/${g.preview}.webp?v=${g.preview.startsWith("yabou") ? "market111a" : ["temple", "golf"].includes(g.preview) ? "iphone1" : "official20261030"}"><img class="game-preview" src="assets/title-covers/${g.preview}.jpg?v=${g.preview.startsWith("yabou") ? "market111a" : ["temple", "golf"].includes(g.preview) ? "iphone1" : "official20261030"}" alt="${g.name}のタイトルイラスト" width="1672" height="941" loading="eager"></picture></div>`;
+      : `<div class="preview-stage"><picture><source type="image/webp" srcset="assets/title-covers/${g.preview}.webp?v=${g.preview === "star-adventure" ? "title094" : g.preview.startsWith("yabou") ? "market111a" : ["temple", "golf"].includes(g.preview) ? "iphone1" : "official20261030"}"><img class="game-preview" src="assets/title-covers/${g.preview}.jpg?v=${g.preview === "star-adventure" ? "title094" : g.preview.startsWith("yabou") ? "market111a" : ["temple", "golf"].includes(g.preview) ? "iphone1" : "official20261030"}" alt="${g.name}のタイトルイラスト" width="1672" height="941" loading="eager"></picture></div>`;
     card.innerHTML = `<div class="cover">${coverStage}<div class="preview-meta"><span class="preview-feature">${g.feature}</span><span class="number">${String(g.number).padStart(2, "0")} / AOBEE</span></div></div><div class="body"><span class="tag">${g.category}</span>${g.newRelease ? '<span class="tag development-tag">NEW</span>' : ""}${g.development ? '<span class="tag development-tag">開発中</span>' : ""}<h3>${g.name}</h3><p>${g.description}</p><p class="game-controls">${g.controls}</p><div class="play">${g.development ? "開発中版をあそぶ" : "あそぶ"} ↗</div></div>`;
     const preview = card.querySelector(".game-preview");
     if (preview)

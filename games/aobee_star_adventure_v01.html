@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>あおびー 星降る大冒険 v0.9.3</title>
+<title>あおびー 星降る大冒険 v0.9.4</title>
 <style>
   :root{color-scheme:dark;--sky:#73cef2;--navy:#173b68;--gold:#ffd84a;--panel:rgba(12,35,68,.82)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -31,9 +31,11 @@
   #dash{width:clamp(54px,7.2vw,70px);height:clamp(54px,7.2vw,70px);background:linear-gradient(#82f0d0dd,#25a984dd)}
   #pause{position:absolute;right:14px;top:calc(max(10px,env(safe-area-inset-top)) + 58px);width:42px;height:42px;border-radius:12px;pointer-events:auto;font-size:16px}
   #rotate{display:none;position:absolute;inset:0;z-index:9;place-items:center;background:#07182eee;color:#fff;text-align:center;padding:30px;font-weight:900;font-size:20px}
-  #titleScreen{position:absolute;inset:0;z-index:8;display:grid;grid-template-columns:minmax(260px,430px) minmax(360px,620px);place-content:center;gap:36px;padding:40px;background:linear-gradient(135deg,#178fd8f2,#6bd5e8ed 55%,#dff7a9ed);color:#123c68;text-align:center}
-  #titleScreen[hidden]{display:none}#titleScreen img{width:min(38vw,410px);max-height:58vh;object-fit:contain;filter:drop-shadow(0 18px 18px #174a7777)}
-  .title-panel{align-self:center;padding:28px;border:3px solid #fff;border-radius:30px;background:#ffffffe8;box-shadow:0 18px 45px #174a7755}.title-panel h1{margin:0;color:#1678c6;font-size:clamp(36px,5vw,68px);line-height:1.08;text-shadow:0 4px 0 #fff,0 7px 0 #ffd43d}.title-panel h1 span{display:block;color:#e89b16;font-size:.55em;margin-top:8px}.title-panel p{font-weight:900;font-size:18px}.stage-buttons{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:18px}.stage-buttons button{min-height:48px;border-radius:14px;font-size:14px;pointer-events:auto}.stage-buttons button:first-child{grid-column:1/-1;min-height:66px;font-size:21px;background:linear-gradient(#ffe770,#f0ae24);color:#153c66;text-shadow:none}
+  #titleScreen{position:absolute;inset:0;z-index:8;display:grid;grid-template-columns:minmax(260px,430px) minmax(360px,620px);place-content:center;gap:36px;padding:40px;overflow:hidden;background:linear-gradient(#55bdea 0 52%,#7bd090 52% 70%,#367a55 70%);color:#123c68;text-align:center}
+  #titleScreen::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 18%,#fff 0 3%,transparent 3.3%),radial-gradient(circle at 78% 12%,#fff9 0 4%,transparent 4.3%),linear-gradient(155deg,transparent 60%,#275d45 60% 72%,#633f2d 72%);opacity:.78}
+  #titleScreen[hidden]{display:none}.title-hero{position:relative;z-index:1;width:min(38vw,410px);max-height:60vh;object-fit:contain;filter:drop-shadow(0 18px 18px #174a7777);animation:titleFloat 2.4s ease-in-out infinite}
+  @keyframes titleFloat{50%{transform:translateY(-9px) rotate(-1deg)}}
+  .title-panel{position:relative;z-index:1;align-self:center;padding:30px;border:3px solid #fff;border-radius:30px;background:#fffffff0;box-shadow:0 18px 45px #174a7755}.title-kicker{margin:0 0 5px;letter-spacing:.18em;color:#2779a9}.title-panel h1{margin:0;color:#1678c6;font-size:clamp(36px,5vw,68px);line-height:1.08;text-shadow:0 4px 0 #fff,0 7px 0 #ffd43d;cursor:default}.title-panel h1 span{display:block;color:#e89b16;font-size:.55em;margin-top:8px}.title-panel p{font-weight:900;font-size:18px}.start-button{display:block;width:min(360px,100%);min-height:68px;margin:22px auto 0;border-radius:999px;pointer-events:auto;font-size:22px;background:linear-gradient(#fff27c,#efad21);color:#153c66;text-shadow:none}.start-button small{display:block;font-size:11px;margin-top:4px}.debug-stages{display:none;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:14px;padding-top:12px;border-top:1px dashed #4f7890}.debug-stages.open{display:grid}.debug-stages::before{content:"DEBUG STAGE SELECT";grid-column:1/-1;font-size:11px;font-weight:900;color:#547087}.debug-stages button{min-height:40px;border-radius:12px;pointer-events:auto}
   @media (orientation:portrait) and (max-width:700px){#rotate{display:grid}}
   @media (max-width:850px){#titleScreen{grid-template-columns:210px 1fr;gap:18px;padding:20px}.title-panel{padding:18px}.title-panel p{font-size:14px}}
   @media (max-height:600px) and (pointer:coarse){
@@ -57,21 +59,36 @@
   </div>
   <div id="rotate">端末を横向きにしてね<br><small>「あおびーに任せてよ！」</small></div>
   <section id="titleScreen" aria-label="タイトル画面">
-    <img src="../assets/characters/aobee-front-v1.png" alt="公式あおびー">
-    <div class="title-panel"><p>AOBEE STAR ADVENTURE</p><h1>あおびー<span>星降る大冒険</span></h1><p>失われた星の光を取り戻そう。<br>あおびーに任せてよ！</p><div class="stage-buttons"><button data-stage="1">冒険をはじめる</button><button data-stage="1">1-1</button><button data-stage="2">1-2</button><button data-stage="3">1-3</button><button data-stage="4">1-4</button><button data-stage="5">1-5</button></div></div>
+    <img class="title-hero" src="../assets/characters/aobee-front-v1.png" alt="公式あおびー">
+    <div class="title-panel"><p class="title-kicker">AOBEE STAR ADVENTURE</p><h1 id="titleMark">あおびー<span>星降る大冒険</span></h1><p>八つに砕けた星の光を取り戻す、<br>小さな勇者の大冒険。</p><button class="start-button" id="startGame">冒険をはじめる<small>音が鳴ります</small></button><div class="debug-stages" id="debugStages"><button data-stage="1">1-1</button><button data-stage="2">1-2</button><button data-stage="3">1-3</button><button data-stage="4">1-4</button><button data-stage="5">1-5</button></div></div>
   </section>
 </main>
 <script>
 (()=>{'use strict';
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),msg=document.querySelector('#message');
-const requestedStage=new URLSearchParams(location.search).get('stage'),stageId=requestedStage||'1';
-const titleScreen=document.querySelector('#titleScreen');titleScreen.hidden=Boolean(requestedStage);const stageUrl=stage=>location.pathname+'?stage='+stage+'&v=093';titleScreen.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{location.href=stageUrl(button.dataset.stage)});
+const params=new URLSearchParams(location.search),requestedStage=params.get('stage'),stageId=requestedStage||'1';
+const titleScreen=document.querySelector('#titleScreen'),debugStages=document.querySelector('#debugStages');titleScreen.hidden=Boolean(requestedStage);const stageUrl=stage=>location.pathname+'?stage='+stage+'&v=094';titleScreen.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{location.href=stageUrl(button.dataset.stage)});
 const stage1=stageId==='1',stage2=stageId==='2',stage3=stageId==='3',stage4=stageId==='4',stage5=stageId==='5';
 let W=1280;const H=720,WORLD_W=stage5?6000:6500,FLOOR=610,STEP=1/120,GOAL_X=stage5?5860:6360,FINISH_X=stage5?5780:6280,BOSS_LEFT=4740,BOSS_RIGHT=5700;
 const darkCanvas=document.createElement('canvas'),darkCtx=darkCanvas.getContext('2d');darkCanvas.width=W;darkCanvas.height=H;
 const stageNo=stage5?'1-5':stage4?'1-4':stage3?'1-3':stage2?'1-2':'1-1',stageName=stage5?'草原の守護者':stage4?'空へ続く大樹':stage3?'星明かりの洞窟':stage2?'風車の谷':'はじまりの丘';
 const keys={left:false,right:false,jump:false,dash:false,star:false,gear:false},pressed={jump:false,star:false,gear:false};
 let paused=false,last=0,acc=0,camera=0,stars=0,charge=0,burst=0,finished=false,finishTime=0,playTime=0,intro=2.8,messageTimer=0,gameOver=0,hearts=3,invincible=0,screenShake=0,checkpointActive=false,chestOpen=false;
+let audioCtx,musicGain,sfxGain,musicTimer,musicStep=0;
+const melody=[659,0,784,0,880,784,659,587,523,0,659,0,784,880,988,0,880,784,659,0,587,659,523,0,659,784,880,0,784,659,587,0];
+const bass=[131,131,165,165,175,175,147,147,131,131,165,165,196,196,175,175];
+function ensureAudio(){
+ if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();musicGain=audioCtx.createGain();sfxGain=audioCtx.createGain();musicGain.gain.value=.12;sfxGain.gain.value=.24;musicGain.connect(audioCtx.destination);sfxGain.connect(audioCtx.destination)}
+ if(audioCtx.state==='suspended')audioCtx.resume();
+}
+function tone(freq,duration=.12,type='square',volume=.1,delay=0,target=sfxGain){if(!audioCtx||!freq)return;const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(target);o.start(t);o.stop(t+duration+.02)}
+function noise(duration=.1,volume=.08){if(!audioCtx)return;const n=Math.ceil(audioCtx.sampleRate*duration),buffer=audioCtx.createBuffer(1,n,audioCtx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);const src=audioCtx.createBufferSource(),g=audioCtx.createGain();src.buffer=buffer;g.gain.value=volume;src.connect(g);g.connect(sfxGain);src.start()}
+function sfx(name){ensureAudio();const map={jump:[[523,.1,'square',.13,0],[784,.13,'square',.1,.07]],star:[[988,.08,'sine',.16,0],[1319,.16,'sine',.13,.08]],gear:[[220,.08,'square',.1,0],[330,.08,'square',.1,.07],[494,.16,'square',.1,.14]],stomp:[[110,.12,'sawtooth',.18,0],[220,.08,'square',.1,.04]],hurt:[[196,.12,'sawtooth',.16,0],[131,.2,'sawtooth',.13,.09]],collect:[[880,.07,'sine',.12,0],[1175,.12,'sine',.11,.06]],checkpoint:[[523,.09,'square',.1,0],[659,.09,'square',.1,.08],[784,.18,'square',.12,.16]],clear:[[523,.12,'square',.1,0],[659,.12,'square',.1,.1],[784,.12,'square',.1,.2],[1047,.35,'sine',.14,.3]],boss:[[98,.3,'sawtooth',.14,0],[73,.38,'sawtooth',.12,.18]]};if(name==='burst'){noise(.22,.12);tone(392,.25,'sawtooth',.12)}else if(name==='crash'){noise(.18,.16);tone(82,.25,'sawtooth',.16)}else (map[name]||[]).forEach(v=>tone(...v))}
+function musicTick(){if(!audioCtx||paused||!titleScreen.hidden)return;const i=musicStep++;tone(melody[i%melody.length],.16,'square',.045,0,musicGain);if(i%2===0)tone(bass[Math.floor(i/2)%bass.length],.27,'triangle',.055,0,musicGain);if(i%4===2)noise(.035,.012)}
+function startMusic(){ensureAudio();if(!musicTimer){musicStep=0;musicTimer=setInterval(musicTick,175)}musicTick()}
+document.querySelector('#startGame').onclick=()=>{titleScreen.hidden=true;startMusic();sfx('checkpoint');say('あおびーに任せてよ！',1.5)};
+let debugTaps=0,debugTimer;document.querySelector('#titleMark').addEventListener('pointerdown',()=>{clearTimeout(debugTimer);debugTimer=setTimeout(()=>debugTaps=0,2200);if(++debugTaps>=7){debugStages.classList.toggle('open');debugTaps=0}});if(params.get('debug')==='1')debugStages.classList.add('open');
+const warmAudio=()=>{startMusic();removeEventListener('pointerdown',warmAudio,true);removeEventListener('keydown',warmAudio,true)};addEventListener('pointerdown',warmAudio,true);addEventListener('keydown',warmAudio,true);
 const playerSheets=[new Image(),new Image()];
 playerSheets[0].src='../assets/characters/aobee-adventure-move-v2.webp';
 playerSheets[1].src='../assets/characters/aobee-adventure-action-v2.webp';
@@ -173,7 +190,7 @@ bind('#jump','jump');bind('#dash','dash');
 bind('#starAction','star');bind('#gearAction','gear');
 addEventListener('pointerup',releasePointer,{capture:true,passive:true});addEventListener('pointercancel',releasePointer,{capture:true,passive:true});addEventListener('blur',()=>{pointerControls.clear();Object.keys(controlElements).forEach(n=>{keys[n]=false;controlElements[n].classList.remove('active')})});
 document.querySelector('#pause').onclick=togglePause;
-function togglePause(){paused=!paused;say(paused?'PAUSE':'さあ、行こう！',paused?999:.8)}
+function togglePause(){paused=!paused;sfx(paused?'gear':'checkpoint');say(paused?'PAUSE':'さあ、行こう！',paused?999:.8)}
 function reset(full=false){const respawn=checkpointActive?checkpoint.x+30:150;player.x=respawn;player.y=200;player.vx=0;player.vy=0;player.grounded=false;camera=clamp(respawn-W*.32,0,WORLD_W-W);invincible=1.5;if(full){hearts=3;enemies.forEach(e=>e.alive=true)}say(checkpointActive?'チェックポイントから再開！':'だいじょうぶ！ もう一回！',1.2)}
 function triggerGameOver(){if(gameOver>0)return;gameOver=1.65;player.vx=0;player.vy=0;screenShake=14;msg.classList.remove('show')}
 function update(dt){
@@ -193,7 +210,7 @@ function update(dt){
  const dir=(keys.right?1:0)-(keys.left?1:0),max=keys.dash?390:235,accel=wasGrounded?1900:1050,brake=wasGrounded?2300:650;
  if(dir){player.vx+=dir*accel*dt;player.vx=clamp(player.vx,-max,max);player.facing=dir}else{const b=brake*dt;player.vx=Math.abs(player.vx)<=b?0:player.vx-Math.sign(player.vx)*b}
  player.coyote=wasGrounded?.11:Math.max(0,player.coyote-dt);if(pressed.jump)player.jumpBuffer=.18;else player.jumpBuffer=Math.max(0,player.jumpBuffer-dt);pressed.jump=false;
- if(player.jumpBuffer>0&&player.coyote>0){const highJump=keys.dash;player.vy=highJump?-830:-670;player.jumpBuffer=0;player.coyote=0;player.grounded=false;player.land=0;if(highJump&&Math.abs(player.vx)>80)screenShake=2}
+ if(player.jumpBuffer>0&&player.coyote>0){const highJump=keys.dash;player.vy=highJump?-830:-670;player.jumpBuffer=0;player.coyote=0;player.grounded=false;player.land=0;sfx('jump');if(highJump&&Math.abs(player.vx)>80)screenShake=2}
  if(!keys.jump&&player.vy<-240)player.vy+=1900*dt;
  for(const z of windZones){if(player.x+player.w>z.x&&player.x<z.x+z.w){player.vx+=z.force*dt;if(z.up&&player.vy>-520)player.vy-=z.up*dt}}
  player.vy=Math.min(player.vy+1850*dt,1000);
@@ -201,18 +218,18 @@ function update(dt){
  for(const p of platforms){
    if(p.active===false)continue;
    const overlapX=player.x+player.w>p.x+5&&player.x<p.x+p.w-5;
-   if(overlapX&&player.vy>=0&&prevBottom<=p.y+7&&player.y+player.h>=p.y){player.y=p.y-player.h;if(p.spring){player.vy=-820;player.grounded=false;screenShake=3;say('リーフジャンプ！',.45)}else{player.vy=0;player.grounded=true;player.coyote=.11}if(p===moving)player.x+=platformDx;if(p.crumble){p.timer+=dt;if(p.timer>.68){p.active=false;p.respawn=3;screenShake=3}}}
+   if(overlapX&&player.vy>=0&&prevBottom<=p.y+7&&player.y+player.h>=p.y){player.y=p.y-player.h;if(p.spring){player.vy=-820;player.grounded=false;screenShake=3;sfx('jump');say('リーフジャンプ！',.45)}else{player.vy=0;player.grounded=true;player.coyote=.11}if(p===moving)player.x+=platformDx;if(p.crumble){p.timer+=dt;if(p.timer>.68){p.active=false;p.respawn=3;screenShake=3;sfx('crash')}}}
  }
  if(!wasGrounded&&player.grounded){player.land=.14;if(Math.abs(player.vx)>110)player.step+=1}
  player.land=Math.max(0,player.land-dt);player.runTime+=Math.abs(player.vx)*dt*.018;
  if(player.y>H+220)reset();
  if(pressed.star){
-   if(charge>=3){charge-=3;burst=.42;screenShake=8;let hit=0;for(const e of enemies){if(e.alive&&Math.abs((e.x+e.w/2)-(player.x+player.w/2))<185&&Math.abs((e.y+e.h/2)-(player.y+player.h/2))<150){e.alive=false;hit++}}if(stage5&&boss.active&&!boss.dead&&boss.inv<=0&&Math.abs((boss.x+boss.w/2)-(player.x+player.w/2))<235){boss.hp--;boss.inv=.75;boss.flash=.25;hit++;if(boss.hp<=0)defeatBoss()}say(hit?`スターバースト！ ${hit}ヒット！`:'スターバースト！',.8)}
+   if(charge>=3){charge-=3;burst=.42;screenShake=8;sfx('burst');let hit=0;for(const e of enemies){if(e.alive&&Math.abs((e.x+e.w/2)-(player.x+player.w/2))<185&&Math.abs((e.y+e.h/2)-(player.y+player.h/2))<150){e.alive=false;hit++}}if(stage5&&boss.active&&!boss.dead&&boss.inv<=0&&Math.abs((boss.x+boss.w/2)-(player.x+player.w/2))<235){boss.hp--;boss.inv=.75;boss.flash=.25;hit++;if(boss.hp<=0)defeatBoss()}say(hit?`スターバースト！ ${hit}ヒット！`:'スターバースト！',.8)}
    else say('星の力が足りないよ（3個必要）',.8)
  }
  if(pressed.gear){
    const near=Math.hypot(player.x+player.w/2-gearNode.x,player.y+player.h/2-gearNode.y)<145;
-   if(near&&!gearNode.active){gearNode.active=true;gearNode.pulse=.8;gearBridge.active=true;screenShake=5;say(stage4?'ギアリンク！ ツタ橋が伸びた！':stage3?'ギアリンク！ 星灯りが目覚めた！':stage2?'ギアリンク！ 風車橋が開いた！':'ギアリンク！ 橋が動いた！',1.1)}else if(!near)say('歯車の近くで使ってね',.75)
+   if(near&&!gearNode.active){gearNode.active=true;gearNode.pulse=.8;gearBridge.active=true;screenShake=5;sfx('gear');say(stage4?'ギアリンク！ ツタ橋が伸びた！':stage3?'ギアリンク！ 星灯りが目覚めた！':stage2?'ギアリンク！ 風車橋が開いた！':'ギアリンク！ 橋が動いた！',1.1)}else if(!near)say('歯車の近くで使ってね',.75)
  }
  pressed.star=false;pressed.gear=false;
  for(const e of enemies){
@@ -221,11 +238,11 @@ function update(dt){
    const overlap=player.x+player.w>e.x+5&&player.x<e.x+e.w-5&&player.y+player.h>e.y+5&&player.y<e.y+e.h-3;
    if(!overlap)continue;
    const stomp=player.vy>80&&prevBottom<=e.y+16;
-   if(stomp){e.alive=false;e.defeat=.38;spawnFx(e.x+e.w/2,e.y+8,'stomp');player.y=e.y-player.h;player.vy=-470;screenShake=7;say('ナイス！ ふみつけ！',.65)}
-   else if(invincible<=0){hearts--;invincible=1.35;screenShake=10;player.vy=-390;player.vx=(player.x<e.x?-1:1)*330;say(hearts>0?'いたっ！':'あきらめないよ！',1);if(hearts<=0)triggerGameOver()}
+   if(stomp){e.alive=false;e.defeat=.38;spawnFx(e.x+e.w/2,e.y+8,'stomp');player.y=e.y-player.h;player.vy=-470;screenShake=7;sfx('stomp');say('ナイス！ ふみつけ！',.65)}
+   else if(invincible<=0){hearts--;invincible=1.35;screenShake=10;player.vy=-390;player.vx=(player.x<e.x?-1:1)*330;sfx('hurt');say(hearts>0?'いたっ！':'あきらめないよ！',1);if(hearts<=0)triggerGameOver()}
  }
  if(stage5&&!boss.dead){
-   if(!boss.active&&player.x>BOSS_LEFT-90){boss.active=true;boss.state='warn';boss.stateTime=1.15;screenShake=12;player.vx=0;say('大地が割れる… BOSS　グランモール！',1.8)}
+   if(!boss.active&&player.x>BOSS_LEFT-90){boss.active=true;boss.state='warn';boss.stateTime=1.15;screenShake=12;player.vx=0;sfx('boss');say('大地が割れる… BOSS　グランモール！',1.8)}
    if(boss.active){
      boss.inv=Math.max(0,boss.inv-dt);boss.flash=Math.max(0,boss.flash-dt);const phase=boss.hp<=2?3:boss.hp<=4?2:1;
      if(boss.state==='idle'){boss.timer-=dt;if(boss.timer<=0){boss.state='warn';boss.stateTime=phase===3?.42:.62;boss.dir=player.x<boss.x?-1:1;say(phase===3?'怒りの大突進！':'地面が揺れている…',.55)}}
@@ -236,19 +253,19 @@ function update(dt){
      else if(boss.state==='charge'){boss.x+=boss.vx*dt;if(boss.x<BOSS_LEFT||boss.x+boss.w>BOSS_RIGHT){boss.x=clamp(boss.x,BOSS_LEFT,BOSS_RIGHT-boss.w);boss.vx=0;boss.state='stunned';boss.stateTime=phase===3?.55:.82;screenShake=10;say('今だ！ 頭を踏もう！',.7)}}
      else if(boss.state==='stunned'){boss.stateTime-=dt;if(boss.stateTime<=0){boss.state='idle';boss.timer=phase===3?.45:phase===2?.68:.92}}
      const overlap=player.x+player.w>boss.x+12&&player.x<boss.x+boss.w-12&&player.y+player.h>boss.y+8&&player.y<boss.y+boss.h;
-     if(overlap&&boss.state!=='burrow'&&boss.state!=='dig'){const stomp=player.vy>80&&prevBottom<=boss.y+24;if(stomp&&boss.state==='stunned'&&boss.inv<=0){boss.hp--;boss.inv=.78;boss.flash=.28;player.y=boss.y-player.h;player.vy=-560;screenShake=12;spawnFx(boss.x+boss.w/2,boss.y,'stomp');if(boss.hp<=0)defeatBoss();else{boss.state='idle';boss.timer=.75;say(`弱点にヒット！　残り ${boss.hp}`,.8)}}else if(invincible<=0){hearts--;invincible=1.35;screenShake=12;player.vy=-420;player.vx=(player.x<boss.x?-1:1)*390;say(boss.state==='stunned'?'横からは危ない！':'守護者の突進だ！',.9);if(hearts<=0)triggerGameOver()}}
+     if(overlap&&boss.state!=='burrow'&&boss.state!=='dig'){const stomp=player.vy>80&&prevBottom<=boss.y+24;if(stomp&&boss.state==='stunned'&&boss.inv<=0){boss.hp--;boss.inv=.78;boss.flash=.28;player.y=boss.y-player.h;player.vy=-560;screenShake=12;spawnFx(boss.x+boss.w/2,boss.y,'stomp');sfx('stomp');if(boss.hp<=0)defeatBoss();else{boss.state='idle';boss.timer=.75;say(`弱点にヒット！　残り ${boss.hp}`,.8)}}else if(invincible<=0){hearts--;invincible=1.35;screenShake=12;player.vy=-420;player.vx=(player.x<boss.x?-1:1)*390;sfx('hurt');say(boss.state==='stunned'?'横からは危ない！':'守護者の突進だ！',.9);if(hearts<=0)triggerGameOver()}}
      player.x=Math.min(player.x,BOSS_RIGHT-30);
    }
  }
- for(const s of starItems){if(!s.taken&&Math.hypot(player.x+player.w/2-s.x,player.y+player.h/2-s.y)<54){s.taken=true;spawnFx(s.x,s.y,'star');stars++;charge=Math.min(5,charge+1);say(stars===12?'ぜんぶ集めた！ ゴールへ！':`星 ${stars} / 12　チャージ！`,.7)}}
- for(const s of resonanceStars){if(!s.taken&&Math.hypot(player.x+player.w/2-s.x,player.y+player.h/2-s.y)<58){s.taken=true;screenShake=5;say(`共鳴星 ${resonanceStars.filter(r=>r.taken).length} / 3`,1)}}
- if(!checkpointActive&&player.x>checkpoint.x-30){checkpointActive=true;hearts=3;screenShake=4;say('チェックポイント！ ハート回復！',1.2)}
- if(!chestOpen&&player.x+player.w>chest.x&&player.x<chest.x+chest.w&&player.y+player.h>chest.y){chestOpen=true;charge=5;hearts=3;screenShake=4;say('宝箱！ チャージとハート全回復！',1.2)}
- if(player.x>FINISH_X&&!finished&&(!stage5||boss.dead)){finished=true;spawnFx(player.x+player.w/2,player.y,'clear');finishTime=playTime;player.vx=0;say(stage5?'WORLD 1 CLEAR！':'STAGE CLEAR！',999)}
+ for(const s of starItems){if(!s.taken&&Math.hypot(player.x+player.w/2-s.x,player.y+player.h/2-s.y)<54){s.taken=true;spawnFx(s.x,s.y,'star');stars++;charge=Math.min(5,charge+1);sfx('collect');say(stars===12?'ぜんぶ集めた！ ゴールへ！':`星 ${stars} / 12　チャージ！`,.7)}}
+ for(const s of resonanceStars){if(!s.taken&&Math.hypot(player.x+player.w/2-s.x,player.y+player.h/2-s.y)<58){s.taken=true;screenShake=5;sfx('star');say(`共鳴星 ${resonanceStars.filter(r=>r.taken).length} / 3`,1)}}
+ if(!checkpointActive&&player.x>checkpoint.x-30){checkpointActive=true;hearts=3;screenShake=4;sfx('checkpoint');say('チェックポイント！ ハート回復！',1.2)}
+ if(!chestOpen&&player.x+player.w>chest.x&&player.x<chest.x+chest.w&&player.y+player.h>chest.y){chestOpen=true;charge=5;hearts=3;screenShake=4;sfx('star');say('宝箱！ チャージとハート全回復！',1.2)}
+ if(player.x>FINISH_X&&!finished&&(!stage5||boss.dead)){finished=true;spawnFx(player.x+player.w/2,player.y,'clear');finishTime=playTime;player.vx=0;sfx('clear');say(stage5?'WORLD 1 CLEAR！':'STAGE CLEAR！',999)}
  const target=clamp(player.x-W*.42,0,WORLD_W-W);camera+=(target-camera)*(1-Math.pow(.0008,dt));
  document.querySelector('#hearts').textContent='♥'.repeat(hearts)+'♡'.repeat(3-hearts);document.querySelector('#charge').textContent='CHARGE '+'★'.repeat(charge)+'☆'.repeat(5-charge);document.querySelector('#stars').textContent=`★ ${stars} / 12`;document.querySelector('#resonance').textContent=`✦ ${resonanceStars.filter(s=>s.taken).length} / 3`;
  }
- function defeatBoss(){if(boss.dead)return;boss.hp=0;boss.dead=true;boss.active=false;boss.state='defeated';boss.vx=0;screenShake=18;charge=5;hearts=3;say('グランモール撃破！ ゴールが開いた！',2.2)}
+ function defeatBoss(){if(boss.dead)return;boss.hp=0;boss.dead=true;boss.active=false;boss.state='defeated';boss.vx=0;screenShake=18;charge=5;hearts=3;sfx('clear');say('グランモール撃破！ ゴールが開いた！',2.2)}
  function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
  function spawnFx(x,y,type){const count=type==='clear'?28:type==='star'?12:9;for(let i=0;i<count;i++){const a=Math.PI*2*i/count+(type==='clear'?Math.random()*.3:0),speed=type==='clear'?120+Math.random()*230:80+Math.random()*140;particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-(type==='stomp'?90:0),gravity:type==='clear'?180:300,life:.55+Math.random()*.45,max:1,color:i%2?'#ffd83d':'#fff6ae',size:3+Math.random()*5})}}
  function drawHill(x,y,w,h,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y+h);ctx.bezierCurveTo(x+w*.15,y,x+w*.7,y,x+w,y+h);ctx.closePath();ctx.fill()}
@@ -305,7 +322,7 @@ function drawPlatform(p){if(p.active===false)return;const x=p.x-camera;if(x>W+10
  if(burst>0){const progress=1-burst/.42;ctx.strokeStyle=`rgba(255,224,65,${1-progress})`;ctx.lineWidth=10*(1-progress)+2;ctx.beginPath();ctx.arc(x,y,35+progress*170,0,Math.PI*2);ctx.stroke();ctx.fillStyle=`rgba(255,244,150,${.18*(1-progress)})`;ctx.beginPath();ctx.arc(x,y,35+progress*170,0,Math.PI*2);ctx.fill()}
  }
  function draw(){ctx.save();if(screenShake>0)ctx.translate((Math.random()-.5)*screenShake,(Math.random()-.5)*screenShake);drawBackground();drawWind();drawLeaves();for(const p of platforms)drawPlatform(p);signs.forEach(drawSign);starItems.forEach(drawStar);resonanceStars.forEach(drawResonance);enemies.forEach(drawEnemy);drawBoss();drawGear();drawCheckpoint();drawChest();drawGoal();drawPlayer();drawParticles();drawCaveLights();drawDarkness();ctx.restore();
- ctx.fillStyle='#ffffffaa';ctx.font='900 17px sans-serif';ctx.textAlign='left';ctx.fillText(`WORLD ${stageNo}　${stageName}　v0.9.3`,18,H-18);
+ ctx.fillStyle='#ffffffaa';ctx.font='900 17px sans-serif';ctx.textAlign='left';ctx.fillText(`WORLD ${stageNo}　${stageName}　v0.9.4`,18,H-18);
  if(stage5&&boss.active&&!boss.dead){ctx.fillStyle='#1b1529d9';ctx.fillRect(W/2-250,22,500,66);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 17px sans-serif';ctx.fillText('草原の守護者　グランモール',W/2,45);ctx.fillStyle='#4a2731';ctx.fillRect(W/2-210,57,420,16);ctx.fillStyle=boss.hp<=2?'#ff594d':'#ffd14a';ctx.fillRect(W/2-210,57,420*(boss.hp/boss.maxHp),16)}
  if(intro>0){ctx.fillStyle=`rgba(7,24,46,${Math.min(.72,intro*.55)})`;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 28px sans-serif';ctx.fillText(`WORLD ${stageNo}`,W/2,H*.38);ctx.fillStyle='#ffe04d';ctx.font='900 60px sans-serif';ctx.fillText(stageName,W/2,H*.49);ctx.fillStyle='#fff';ctx.font='900 20px sans-serif';ctx.fillText(stage5?'大地の怒りを越え、最初の星を取り戻せ。':stage4?'枝を駆け、葉を蹴り、空を目指せ。':stage3?'光の届かない場所ほど、星は強く輝く。':stage2?'風を読めば、空だって道になる。':'小さな勇者の、大きな一歩。',W/2,H*.57)}
  if(finished){const rs=resonanceStars.filter(s=>s.taken).length,perfect=stars===12&&rs===3&&chestOpen;ctx.fillStyle='#07182edb';ctx.fillRect(0,0,W,H);ctx.fillStyle=perfect?'#ffe04d':'#fff';ctx.textAlign='center';ctx.font='900 64px sans-serif';ctx.fillText(stage5?'WORLD 1 CLEAR！':perfect?'PERFECT CLEAR！':'STAGE CLEAR！',W/2,165);ctx.fillStyle='#fff';ctx.font='900 25px sans-serif';ctx.fillText(`タイム ${finishTime.toFixed(1)}秒`,W/2,245);ctx.fillText(`小さな星　${stars} / 12`,W/2,292);ctx.fillText(`共鳴星　${rs} / 3`,W/2,339);ctx.fillText(`宝箱　${chestOpen?'発見！':'未発見'}`,W/2,386);ctx.fillStyle='#9feaff';ctx.font='900 20px sans-serif';ctx.fillText('JUMPで、もう一度挑戦',W/2,470);ctx.fillStyle='#ffe04d';ctx.fillText(stage5?'星の欠片を取り戻した！ WORLD 2へ続く':stage4?'GEARで WORLD 1-5「草原の守護者」へ':stage3?'GEARで WORLD 1-4「空へ続く大樹」へ':stage2?'GEARで WORLD 1-3「星明かりの洞窟」へ':'GEARで WORLD 1-2「風車の谷」へ',W/2,515)}
