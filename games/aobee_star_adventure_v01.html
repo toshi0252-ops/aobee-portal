@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>あおびー 星降る大冒険 v0.9.2</title>
+<title>あおびー 星降る大冒険 v0.9.3</title>
 <style>
   :root{color-scheme:dark;--sky:#73cef2;--navy:#173b68;--gold:#ffd84a;--panel:rgba(12,35,68,.82)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -65,13 +65,16 @@
 (()=>{'use strict';
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),msg=document.querySelector('#message');
 const requestedStage=new URLSearchParams(location.search).get('stage'),stageId=requestedStage||'1';
-const titleScreen=document.querySelector('#titleScreen');titleScreen.hidden=Boolean(requestedStage);const stageUrl=stage=>location.pathname+'?stage='+stage+'&v=092';titleScreen.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{location.href=stageUrl(button.dataset.stage)});
+const titleScreen=document.querySelector('#titleScreen');titleScreen.hidden=Boolean(requestedStage);const stageUrl=stage=>location.pathname+'?stage='+stage+'&v=093';titleScreen.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{location.href=stageUrl(button.dataset.stage)});
 const stage1=stageId==='1',stage2=stageId==='2',stage3=stageId==='3',stage4=stageId==='4',stage5=stageId==='5';
 let W=1280;const H=720,WORLD_W=stage5?6000:6500,FLOOR=610,STEP=1/120,GOAL_X=stage5?5860:6360,FINISH_X=stage5?5780:6280,BOSS_LEFT=4740,BOSS_RIGHT=5700;
 const darkCanvas=document.createElement('canvas'),darkCtx=darkCanvas.getContext('2d');darkCanvas.width=W;darkCanvas.height=H;
 const stageNo=stage5?'1-5':stage4?'1-4':stage3?'1-3':stage2?'1-2':'1-1',stageName=stage5?'草原の守護者':stage4?'空へ続く大樹':stage3?'星明かりの洞窟':stage2?'風車の谷':'はじまりの丘';
 const keys={left:false,right:false,jump:false,dash:false,star:false,gear:false},pressed={jump:false,star:false,gear:false};
 let paused=false,last=0,acc=0,camera=0,stars=0,charge=0,burst=0,finished=false,finishTime=0,playTime=0,intro=2.8,messageTimer=0,gameOver=0,hearts=3,invincible=0,screenShake=0,checkpointActive=false,chestOpen=false;
+const playerSheets=[new Image(),new Image()];
+playerSheets[0].src='../assets/characters/aobee-adventure-move-v2.webp';
+playerSheets[1].src='../assets/characters/aobee-adventure-action-v2.webp';
 const fallbackImage=new Image();fallbackImage.src='../assets/characters/aobee-front-v1.png';
 const kororinSheet=new Image();kororinSheet.src='../assets/characters/kororin-walk-v2.webp';
 const hillAtlas=new Image();hillAtlas.src='../assets/characters/beginning-hill-atlas-v2.webp';
@@ -274,22 +277,35 @@ function drawPlatform(p){if(p.active===false)return;const x=p.x-camera;if(x>W+10
  function drawEnemy(e){if(!e.alive&&!(e.defeat>0))return;const x=e.x-camera,y=e.y;if(x<-80||x>W+80)return;const t=performance.now()*.006,flip=e.vx<0?-1:1;if(stage1&&kororinSheet.complete&&kororinSheet.naturalWidth){const frame=e.alive?1+Math.floor(performance.now()/130)%3:5,sw=kororinSheet.naturalWidth/6;ctx.save();ctx.translate(x+e.w/2,y+e.h);ctx.scale(flip,1);ctx.drawImage(kororinSheet,frame*sw,0,sw,kororinSheet.naturalHeight,-36,-62,72,64);ctx.restore();return}if((stage2||stage3||stage4)&&midEnemySheet.complete&&midEnemySheet.naturalWidth){const row=stage2?0:stage3?1:2,frame=e.alive?Math.floor(performance.now()/(stage2?155:stage3?190:125))%3:3,sw=midEnemySheet.naturalWidth/4,sh=midEnemySheet.naturalHeight/3,hover=stage4?24+Math.sin(t+e.x)*8:stage2&&frame===2?15:0,size=stage4?72:70;ctx.save();ctx.translate(x+e.w/2,y+e.h-hover);ctx.scale(flip,1);ctx.drawImage(midEnemySheet,frame*sw,row*sh,sw,sh,-size/2,-size+5,size,size);ctx.restore();return}ctx.save();ctx.translate(x+e.w/2,y+e.h/2+Math.sin(t+e.x)*1.5);ctx.scale(flip,1);ctx.fillStyle='#f39a55';ctx.strokeStyle='#843f42';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-23,-18,46,36,16);ctx.fill();ctx.stroke();ctx.restore()}
  function drawParticles(){for(const p of particles){const a=Math.max(0,p.life/p.max);ctx.globalAlpha=Math.min(1,a*1.8);ctx.fillStyle=p.color;ctx.save();ctx.translate(p.x-camera,p.y);ctx.rotate(p.life*8);ctx.beginPath();for(let i=0;i<10;i++){const ang=-Math.PI/2+i*Math.PI/5,r=i%2?p.size*.45:p.size;ctx.lineTo(Math.cos(ang)*r,Math.sin(ang)*r)}ctx.closePath();ctx.fill();ctx.restore()}ctx.globalAlpha=1}
  function drawBoss(){if(!stage5)return;const x=boss.x-camera,y=boss.y,t=performance.now()*.008;if(x<-220||x>W+220)return;if(grandomoleSheet.complete&&grandomoleSheet.naturalWidth){let frame=0;if(boss.dead)frame=9;else if(boss.flash>0)frame=8;else if(boss.state==='warn')frame=2;else if(boss.state==='dig')frame=3;else if(boss.state==='burrow')frame=4;else if(boss.state==='emerge')frame=5;else if(boss.state==='charge')frame=6;else if(boss.state==='stunned')frame=7;else if(boss.state==='idle'&&boss.timer<.4)frame=1;const sw=grandomoleSheet.naturalWidth/5,sh=grandomoleSheet.naturalHeight/2,col=frame%5,row=Math.floor(frame/5),size=boss.dead?190:205;ctx.save();ctx.translate(x+boss.w/2,y+boss.h);ctx.scale(boss.dir,1);if(boss.inv>0&&Math.floor(boss.inv*16)%2===0)ctx.globalAlpha=.48;ctx.drawImage(grandomoleSheet,col*sw,row*sh,sw,sh,-size/2,-size+18,size,size);ctx.restore();return}ctx.save();ctx.translate(x+boss.w/2,y+boss.h/2);ctx.scale(boss.dir,1);ctx.fillStyle='#8b563b';ctx.strokeStyle='#482d2c';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,10,72,55,0,0,7);ctx.fill();ctx.stroke();ctx.restore()}
+ function playerFrame(){
+ const speed=Math.abs(player.vx),now=performance.now();
+ if(finished)return {sheet:1,frame:8,size:100};
+ if(invincible>.92)return {sheet:1,frame:6,size:96};
+ if(!player.grounded){
+   if(player.vy<-240)return {sheet:1,frame:2,size:98};
+   if(player.vy<170)return {sheet:1,frame:3,size:98};
+   return {sheet:0,frame:7,size:100};
+ }
+ if(player.land>0)return {sheet:0,frame:8,size:96};
+ if(player.facing*player.vx<-35)return {sheet:0,frame:6,size:98};
+ if(speed>285)return {sheet:0,frame:3+Math.floor(now/105)%2,size:100};
+ if(speed>35)return {sheet:0,frame:2+Math.floor(now/145)%3,size:98};
+ return {sheet:0,frame:Math.floor(now/900)%2,size:96};
+ }
  function drawPlayer(){
- const x=player.x-camera+player.w/2,y=player.y+player.h/2,speed=Math.abs(player.vx),run=player.grounded&&speed>35,t=performance.now()*.001;
- let sx=1,sy=1,rot=0,bob=0;
- if(finished){sx=1.08;sy=.94;bob=Math.sin(t*7)*5}
- else if(!player.grounded){sx=.92;sy=1.08;rot=clamp(player.vx/2200,-.14,.14)}
- else if(player.land>0){sx=1.13;sy=.87}
- else if(run){bob=Math.abs(Math.sin(player.runTime*1.7))*5;rot=Math.sin(player.runTime*1.7)*.045;if(speed>285){sx=1.06;sy=.95;rot*=1.5}}
- else bob=Math.sin(t*2.4)*1.6;
- ctx.save();if(invincible>0&&Math.floor(invincible*12)%2===0)ctx.globalAlpha=.32;ctx.translate(x,y+bob);ctx.scale(player.facing*sx,sy);ctx.rotate(rot*player.facing);
- if(fallbackImage.complete&&fallbackImage.naturalWidth){const size=96;ctx.drawImage(fallbackImage,-size/2,player.h/2-size,size,size)}else{ctx.fillStyle='#62c8f2';ctx.beginPath();ctx.ellipse(0,0,30,39,0,0,7);ctx.fill()}
+ const x=player.x-camera+player.w/2,y=player.y+player.h/2,speed=Math.abs(player.vx),run=player.grounded&&speed>35;
+ const selected=playerFrame(),sheet=playerSheets[selected.sheet],col=selected.frame%5,row=Math.floor(selected.frame/5);
+ ctx.save();if(invincible>0&&Math.floor(invincible*12)%2===0)ctx.globalAlpha=.32;ctx.translate(x,y);ctx.scale(player.facing,1);
+ if(sheet.complete&&sheet.naturalWidth){
+   const sw=sheet.naturalWidth/5,sh=sheet.naturalHeight/2,size=selected.size;
+   ctx.drawImage(sheet,col*sw,row*sh,sw,sh,-size/2,player.h/2-size,size,size);
+ }else if(fallbackImage.complete&&fallbackImage.naturalWidth){const size=96;ctx.drawImage(fallbackImage,-size/2,player.h/2-size,size,size)}else{ctx.fillStyle='#62c8f2';ctx.beginPath();ctx.ellipse(0,0,30,39,0,0,7);ctx.fill()}
  ctx.restore();
  if(run&&player.grounded){ctx.fillStyle='#fff9';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x-player.facing*(36+i*13),player.y+player.h-5-i*4,6-i,0,7);ctx.fill()}}
  if(burst>0){const progress=1-burst/.42;ctx.strokeStyle=`rgba(255,224,65,${1-progress})`;ctx.lineWidth=10*(1-progress)+2;ctx.beginPath();ctx.arc(x,y,35+progress*170,0,Math.PI*2);ctx.stroke();ctx.fillStyle=`rgba(255,244,150,${.18*(1-progress)})`;ctx.beginPath();ctx.arc(x,y,35+progress*170,0,Math.PI*2);ctx.fill()}
  }
  function draw(){ctx.save();if(screenShake>0)ctx.translate((Math.random()-.5)*screenShake,(Math.random()-.5)*screenShake);drawBackground();drawWind();drawLeaves();for(const p of platforms)drawPlatform(p);signs.forEach(drawSign);starItems.forEach(drawStar);resonanceStars.forEach(drawResonance);enemies.forEach(drawEnemy);drawBoss();drawGear();drawCheckpoint();drawChest();drawGoal();drawPlayer();drawParticles();drawCaveLights();drawDarkness();ctx.restore();
- ctx.fillStyle='#ffffffaa';ctx.font='900 17px sans-serif';ctx.textAlign='left';ctx.fillText(`WORLD ${stageNo}　${stageName}　v0.9.2`,18,H-18);
+ ctx.fillStyle='#ffffffaa';ctx.font='900 17px sans-serif';ctx.textAlign='left';ctx.fillText(`WORLD ${stageNo}　${stageName}　v0.9.3`,18,H-18);
  if(stage5&&boss.active&&!boss.dead){ctx.fillStyle='#1b1529d9';ctx.fillRect(W/2-250,22,500,66);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 17px sans-serif';ctx.fillText('草原の守護者　グランモール',W/2,45);ctx.fillStyle='#4a2731';ctx.fillRect(W/2-210,57,420,16);ctx.fillStyle=boss.hp<=2?'#ff594d':'#ffd14a';ctx.fillRect(W/2-210,57,420*(boss.hp/boss.maxHp),16)}
  if(intro>0){ctx.fillStyle=`rgba(7,24,46,${Math.min(.72,intro*.55)})`;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 28px sans-serif';ctx.fillText(`WORLD ${stageNo}`,W/2,H*.38);ctx.fillStyle='#ffe04d';ctx.font='900 60px sans-serif';ctx.fillText(stageName,W/2,H*.49);ctx.fillStyle='#fff';ctx.font='900 20px sans-serif';ctx.fillText(stage5?'大地の怒りを越え、最初の星を取り戻せ。':stage4?'枝を駆け、葉を蹴り、空を目指せ。':stage3?'光の届かない場所ほど、星は強く輝く。':stage2?'風を読めば、空だって道になる。':'小さな勇者の、大きな一歩。',W/2,H*.57)}
  if(finished){const rs=resonanceStars.filter(s=>s.taken).length,perfect=stars===12&&rs===3&&chestOpen;ctx.fillStyle='#07182edb';ctx.fillRect(0,0,W,H);ctx.fillStyle=perfect?'#ffe04d':'#fff';ctx.textAlign='center';ctx.font='900 64px sans-serif';ctx.fillText(stage5?'WORLD 1 CLEAR！':perfect?'PERFECT CLEAR！':'STAGE CLEAR！',W/2,165);ctx.fillStyle='#fff';ctx.font='900 25px sans-serif';ctx.fillText(`タイム ${finishTime.toFixed(1)}秒`,W/2,245);ctx.fillText(`小さな星　${stars} / 12`,W/2,292);ctx.fillText(`共鳴星　${rs} / 3`,W/2,339);ctx.fillText(`宝箱　${chestOpen?'発見！':'未発見'}`,W/2,386);ctx.fillStyle='#9feaff';ctx.font='900 20px sans-serif';ctx.fillText('JUMPで、もう一度挑戦',W/2,470);ctx.fillStyle='#ffe04d';ctx.fillText(stage5?'星の欠片を取り戻した！ WORLD 2へ続く':stage4?'GEARで WORLD 1-5「草原の守護者」へ':stage3?'GEARで WORLD 1-4「空へ続く大樹」へ':stage2?'GEARで WORLD 1-3「星明かりの洞窟」へ':'GEARで WORLD 1-2「風車の谷」へ',W/2,515)}
