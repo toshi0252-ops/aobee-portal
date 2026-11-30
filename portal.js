@@ -179,6 +179,15 @@ const games = [
     "#197fc4",
     "#a8eb8a",
   ],
+  [
+    "あおびー STAR SHOOTER 2",
+    "限界駆動、\nスターギア！",
+    "シューティング",
+    "3つのコアを組み替え、5つの宙域を突破するビルド型シューティング。",
+    "aobee_star_shooter_2.html?v=release1",
+    "#322a78",
+    "#6fe8ff",
+  ],
 ].map((g, i) => ({
   name: g[0],
   cover: g[1],
@@ -311,10 +320,17 @@ details.push([
   "WORLD 1 · 全5ステージ",
   "star-adventure-v2",
 ]);
+details.push([
+  "ASSAULT・ORBIT・SUPPORTの3コアを選び、強化を重ねて5つの宙域へ。戦闘通信で進む物語と、コア別OVERDRIVE・エンディングを収録。",
+  "スマホ：左スティック＋DRIVE / PC：矢印・WASD＋Space",
+  "全5ステージ · 3コアビルド",
+  "shooter2",
+]);
 games.forEach((game, i) => {
   if (game.url.includes("aobee_city")) game.newRelease = true;
   if (game.url.includes("aobee_golf")) game.development = true;
   if (game.url.includes("aobee_star_adventure")) game.newRelease = true;
+  if (game.url.includes("aobee_star_shooter_2")) game.newRelease = true;
   if (game.category === "SLG") game.aliases = "あおびーの野望 七色戦国記";
   [game.description, game.controls, game.feature, game.preview] = details[i];
 });
@@ -356,6 +372,8 @@ function render() {
     card.style.setProperty("--light", g.light);
     const coverStage = g.preview === "city"
       ? `<div class="preview-stage"><img class="game-preview" src="games/aobee_city_title.webp?v=211" alt="${g.name}のタイトルイラスト" width="1600" height="900" loading="eager"></div>`
+      : g.preview === "shooter2"
+      ? `<div class="preview-stage"><img class="game-preview" src="assets/title-covers/shooter2.svg?v=release1" alt="${g.name}のタイトルイラスト" width="1600" height="900" loading="eager"></div>`
       : `<div class="preview-stage"><picture><source type="image/webp" srcset="assets/title-covers/${g.preview}.webp?v=${g.preview.startsWith("star-adventure") ? "keyart-v2" : g.preview.startsWith("yabou") ? "market111a" : ["temple", "golf"].includes(g.preview) ? "iphone1" : "official20261030"}"><img class="game-preview" src="assets/title-covers/${g.preview}.jpg?v=${g.preview.startsWith("star-adventure") ? "keyart-v2" : g.preview.startsWith("yabou") ? "market111a" : ["temple", "golf"].includes(g.preview) ? "iphone1" : "official20261030"}" alt="${g.name}のタイトルイラスト" width="1672" height="941" loading="eager"></picture></div>`;
     card.innerHTML = `<div class="cover">${coverStage}<div class="preview-meta"><span class="preview-feature">${g.feature}</span><span class="number">${String(g.number).padStart(2, "0")} / AOBEE</span></div></div><div class="body"><span class="tag">${g.category}</span>${g.newRelease ? '<span class="tag development-tag">NEW</span>' : ""}${g.development ? '<span class="tag development-tag">開発中</span>' : ""}<h3>${g.name}</h3><p>${g.description}</p><p class="game-controls">${g.controls}</p><div class="play">${g.development ? "開発中版をあそぶ" : "あそぶ"} ↗</div></div>`;
     const preview = card.querySelector(".game-preview");
