@@ -170,6 +170,15 @@ const games = [
     "#2b4c9a",
     "#ffd94d",
   ],
+  [
+    "あおびー 星降る大冒険",
+    "星の光を、\n取り戻せ！",
+    "アクション",
+    "走って、跳んで、星と歯車の力で進む王道横スクロールアクション。",
+    "aobee_star_adventure_v01.html",
+    "#197fc4",
+    "#a8eb8a",
+  ],
 ].map((g, i) => ({
   name: g[0],
   cover: g[1],
@@ -296,9 +305,16 @@ details.push([
   "30秒・コンボ倍率",
   "hoshi",
 ]);
+details.push([
+  "WORLD 1の全5ステージを収録。可変ジャンプ、踏みつけ、スターチャージ、ギアリンクを使い、草原の守護者グランモールへ挑もう。",
+  "スマホ：左右＋ジャンプ・ダッシュ / PC：A・D、Z、X",
+  "WORLD 1 · 全5ステージ",
+  "star-adventure",
+]);
 games.forEach((game, i) => {
   if (game.url.includes("aobee_city")) game.newRelease = true;
   if (game.url.includes("aobee_golf")) game.development = true;
+  if (game.url.includes("aobee_star_adventure")) game.newRelease = true;
   if (game.category === "SLG") game.aliases = "あおびーの野望 七色戦国記";
   [game.description, game.controls, game.feature, game.preview] = details[i];
 });
