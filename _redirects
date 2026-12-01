@@ -1,0 +1,3 @@
+# Cloudflare Pages 専用（GitHub Pages では無視される）
+# 25MiB上限で Pages に載せないRPG単一ファイル版は、github.io 側の実物へ誘導する
+/games/rpg/aobee_rpg_final_v122.html https://toshi0252-ops.github.io/aobee-portal/games/rpg/aobee_rpg_final_v122.html 302
