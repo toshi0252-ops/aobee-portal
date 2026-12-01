@@ -380,7 +380,7 @@ const windZones=stage2?[{x:520,w:520,force:360,up:0},{x:1050,w:430,force:0,up:10
 const sporeZones=stage7?[{x:1420,w:190,top:175},{x:3500,w:190,top:160},{x:5900,w:190,top:150}]:[];
 const poisonZones=stage8?[{x:700,w:180},{x:1360,w:180},{x:2040,w:180},{x:2700,w:180},{x:3400,w:180},{x:4100,w:200},{x:4800,w:200},{x:5520,w:200},{x:6240,w:200}]:[];
 const vineZones=stage9?[{x:1500,w:150,top:190},{x:4200,w:150,top:170},{x:6400,w:160,top:170}]:stage6?[{x:1510,w:150,top:210},{x:3920,w:150,top:190},{x:6260,w:160,top:190}]:[];
-const caveLights=stage3?[{x:480,y:455},{x:1040,y:410},{x:1580,y:445},{x:2180,y:430},{x:2810,y:445},{x:3510,y:435},{x:4050,y:275},{x:4660,y:445},{x:5230,y:305},{x:5550,y:450},{x:6000,y:285},{x:6280,y:420}]:[];
+
 const boss={x:5300,y:FLOOR-118,w:158,h:118,hp:6,maxHp:6,active:false,dead:false,inv:0,timer:1.4,state:'idle',stateTime:0,dir:-1,vx:0,flash:0};if(stage15)Object.assign(boss,{x:6200,y:FLOOR-160,w:210,h:160,hp:7,maxHp:7});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function resize(){const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect(),aspect=r.width/Math.max(1,r.height);W=Math.max(960,H*aspect);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);darkCanvas.width=Math.round(W);darkCanvas.height=H;const scale=canvas.height/H;ctx.setTransform(scale,0,0,scale,0,0)}
