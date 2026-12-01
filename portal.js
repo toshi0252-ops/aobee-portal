@@ -1,417 +1,70 @@
-const games = [
-  [
-    "AOBEE CITY",
-    "この街を、\n育てよう。",
-    "街づくり",
-    "道路を引き、街を育て、災害にも備える本格都市開発シミュレーション。",
-    "aobee_city.html",
-    "#176f8d",
-    "#9ed9df",
-  ],
-  [
-    "あおびーの冒険",
-    "冒険へ、\n出発！",
-    "アクション",
-    "あおびーと冒険の世界へ。",
-    "aobee_adventure_v641_portal.html?v=ui49",
-    "#438fe8",
-    "#84d5fa",
-  ],
-  [
-    "あおびー牧場",
-    "のんびり\n牧場時間",
-    "くらし",
-    "あおびーの牧場で、自分のペースで遊ぼう。",
-    "aobee_farm_v48_soil_water.html?v=ui49",
-    "#3a967b",
-    "#a2df9b",
-  ],
-  [
-    "あおびー RPG",
-    "星を忘れた\n世界へ",
-    "RPG",
-    "星と記憶をめぐる、あおびーたちの物語。",
-    "rpg/index.html",
-    "#5058a4",
-    "#aba4df",
-  ],
-  [
-    "あおびーと失われた歯車",
-    "歯車を、\n取りもどせ！",
-    "RPG",
-    "止まった大歯車と7つの星歯をめぐる、全14章の大冒険。",
-    "grand/index.html",
-    "#3570a8",
-    "#ffe066",
-  ],
-  [
-    "あおびー大戦 〜星の歯車〜",
-    "世界を、\n回し直せ！",
-    "シミュレーション",
-    "止まった世界をめぐる全24面＋EXの戦記。12機を育てて戦う、スパロボ風SLG。",
-    "srpg/index.html",
-    "#b3541e",
-    "#ffd166",
-  ],
-  [
-    "あおびー GRAND PRIX",
-    "走り出せ、\nグランプリ！",
-    "レース",
-    "あおびーとレースに挑戦しよう。",
-    "aobee_grand_prix_v41_portal.html",
-    "#ed8451",
-    "#ffd38a",
-  ],
-  [
-    "AOBEE MIX POWER",
-    "MIX\nPOWER!",
-    "バラエティ",
-    "あおびーのMIX POWERを楽しもう。",
-    "AOBEE_MIX_POWER_v2.32_4GAUGE.html",
-    "#bb65b4",
-    "#f2abd5",
-  ],
-  [
-    "あおびーの雑学クイズ！",
-    "ひらめきの\n時間！",
-    "クイズ",
-    "雑学クイズで、知っていることも新しい発見も。",
-    "aobee_quiz_v126_timer_gauge_motion_fix.html",
-    "#c19333",
-    "#f7d97e",
-  ],
-  [
-    "あおびーのリズムパーティ！",
-    "音にのって、\nパーティ！",
-    "リズム",
-    "あおびーとリズムを楽しもう。",
-    "aobee_rhythm_game_v300_complete.html",
-    "#bb63a8",
-    "#f5a5c1",
-  ],
-  [
-    "あおびー STAR SHOOTER",
-    "STAR\nSHOOTER",
-    "シューティング",
-    "星の世界でシューティングに挑戦。",
-    "aobee_shooter_v18_star_rush.html",
-    "#3b579a",
-    "#8e9fe6",
-  ],
-  [
-    "あおびーの星守り",
-    "星を守る\nあおびー",
-    "バラエティ",
-    "STAR GUARDの世界へ出かけよう。",
-    "aobee_star_guard_v1_complete.html",
-    "#437898",
-    "#95cddb",
-  ],
-  [
-    "走れ！あおびー",
-    "走れ！\nあおびー",
-    "アクション",
-    "あおびーと一緒に、走り出そう。",
-    "hashire_aobee_v3.2.html",
-    "#378daa",
-    "#86d9d5",
-  ],
-  [
-    "あおびーのピコピコフィッシング",
-    "海へ、\n釣りに行こう！",
-    "釣り",
-    "魚の動きを読んで釣り上げよう。",
-    "aobee_pico_fishing_v68_portal.html",
-    "#168db5",
-    "#8ce6e5",
-  ],
-  [
-    "あおびーと星の神殿 REMASTER",
-    "星の神殿へ、\n冒険の旅",
-    "アクション",
-    "全5章＋追加冒険。探索と道具で、星の旅を広げよう。",
-    "temple-remaster/remaster.html?v=43.1",
-    "#3b7d78",
-    "#d8c58b",
-  ],
-  [
-    "押して！あおびー",
-    "じっくり、\nひと押し。",
-    "パズル",
-    "考えながら遊ぶ、あおびーのパズル。",
-    "oshite_aobee_superhard_reina_v15_hint.html?v=progress16",
-    "#7f80b2",
-    "#beb5e4",
-  ],
-  [
-    "あおびー群星絵巻",
-    "小さな星たちが、\n天下を動かす。",
-    "SLG",
-    "城を育て、兵糧を前線へ届ける戦国戦略シミュレーション。",
-    "yabou/index.html?v=logistics111d",
-    "#205152",
-    "#d9bf83",
-  ],
-  [
-    "あおびーゴルフ",
-    "青空へ、\nナイスショット！",
-    "スポーツ",
-    "風とランを読んで18ホールへ。",
-    "aobee_golf.html?v=golf10",
-    "#258ca4",
-    "#b6e77a",
-  ],
-  [
-    "あおびーのほしあつめ",
-    "星を、\nつかまえろ！",
-    "バラエティ",
-    "落ちてくる星と歯車を集める30秒勝負。",
-    "aobee_hoshiatsume_v1.html",
-    "#2b4c9a",
-    "#ffd94d",
-  ],
-  [
-    "あおびー 星降る大冒険",
-    "星の光を、\n取り戻せ！",
-    "アクション",
-    "走って、跳んで、星と歯車の力で進む王道横スクロールアクション。",
-    "aobee_star_adventure_v01.html?v=0133",
-    "#197fc4",
-    "#a8eb8a",
-  ],
-].map((g, i) => ({
-  name: g[0],
-  cover: g[1],
-  category: g[2],
-  description: g[3],
-  url: "games/" + g[4],
-  color: g[5],
-  light: g[6],
-  number: i + 1,
-}));
-const details = [
-  [
-    "8つのシナリオから街を選び、道路・住宅・産業・公共施設を整備。火災や地震、沿岸都市では津波への備えも街の未来を左右する。",
-    "スマホ・PC：タップ／クリックで建設・整備",
-    "8シナリオ · 災害・交通・観光",
-    "city",
-  ],
-  [
-    "敵も一緒に動くターン制の迷宮探索。食料・装備を使いながら、階段を探して次のフロアへ。",
-    "スマホ：方向ボタン / PC：画面の案内",
-    "迷宮探索",
-    "adventure",
-  ],
-  [
-    "畑を耕し、種をまき、水をやって収穫。住人との交流や動物のお世話も楽しめる牧場。",
-    "スマホ：マップをタップ / PC：矢印・WASD",
-    "のんびり育成",
-    "farm",
-  ],
-  [
-    "星と記憶をめぐる物語を、仲間と旅するRPG。探索・会話・戦闘を進めよう。",
-    "スマホ：タップ・スティック / PC：矢印・WASD",
-    "物語と冒険",
-    "rpg",
-  ],
-  [
-    "止まってしまった村の大歯車と、消えた7つの星歯を取りもどす長編RPG。釣り・レース・星集めのミニゲームや、てき＆なかま図鑑のコレクションも。",
-    "スマホ：スティック＋ボタン / PC：矢印・WASD",
-    "全14章 · 長編RPG",
-    "grand",
-  ],
-  [
-    "止まった世界をめぐる戦記。12機の仲間を育て、改造して出撃させるスパロボ風SLG。分岐ルートと合体攻撃、クリア後の後日談EXも収録。",
-    "スマホ・PC：タップ／クリックで移動と攻撃",
-    "全24面＋EX · 育成SLG",
-    "srpg",
-  ],
-  [
-    "アイテムとドリフトで競うレース。ひとりで走るほか、2台でのオンライン対戦にも対応。",
-    "スマホ：左右＋アクセル / PC：矢印",
-    "オンラインVS対応",
-    "race-v2",
-  ],
-  [
-    "同じブロックを4つつなげて消す、落ちものパズル。連鎖と4つのPOWERでわるびーに対抗。",
-    "スマホ：移動・回転ボタン / PC：遊び方参照",
-    "連鎖パズル",
-    "mix",
-  ],
-  [
-    "9ジャンルの雑学に挑戦。問題数・難易度・制限時間を選んで、自分に合ったクイズを。",
-    "スマホ・PC：答えを選択",
-    "知識で挑戦",
-    "quiz",
-  ],
-  [
-    "星キャッチ、ホームラン、お寿司など6つのリズム遊び。好きなステージからも遊べる。",
-    "スマホ：タップ / PC：Space",
-    "6つのリズム",
-    "rhythm",
-  ],
-  [
-    "自動ショットで敵を撃退。弾をかわしてゲージをため、スターラッシュで切り抜けよう。",
-    "スマホ：下のパッドをスライド / PC：遊び方参照",
-    "自動ショット",
-    "shooter",
-  ],
-  [
-    "あおびーとわるびーを道のそばに配置して星を守る防衛ゲーム。仲間と配置で作戦を立てよう。",
-    "スマホ・PC：仲間を選んで配置",
-    "タワー防衛",
-    "guard",
-  ],
-  [
-    "タップでジャンプ、長押しで高く跳ぶランゲーム。アイテムを集めて自己ベストに挑戦。",
-    "スマホ：タップ・長押し / PC：クリック",
-    "ジャンプで進む",
-    "runner",
-  ],
-  [
-    "クラシックとOCEAN HUNTの2つの操作で釣りに挑戦。キャストと巻き取りを使い分け、魚の図鑑と記録を集めよう。",
-    "スマホ・PC：左右ボタン＋長押しキャスト",
-    "2つの操作モード",
-    "fishing",
-  ],
-  [
-    "全5章のメインストーリーを収録。村・森・港・島を旅し、仲間と星の神殿へ。エンディング後も各地を探索できる。",
-    "スマホ：横画面・左スティック＋右ボタン / PC：WASD・Space",
-    "全5章 · 本編収録",
-    "temple",
-  ],
-  [
-    "箱は押せるけれど引けない。すべての歯車ブロックを星へ運ぶ、4段階の倉庫番パズル。",
-    "スマホ：方向ボタン・スワイプ / PC：矢印",
-    "一手戻す・ヒント",
-    "puzzle",
-  ],
-  [
-    "城ごとに発展方針を選び、兵糧の見込みを比べて前線を支える戦国戦略ゲーム。城下の市や武将たちの物語も楽しもう。",
-    "スマホ：城をタップ / PC：クリック",
-    "城の発展・兵糧見込み",
-    "yabou-gunsei-v1",
-  ],
+"use strict";
+/* AOBEE GAMES ポータル（C案デザイン）
+   作品データは1作品1オブジェクトに統合（旧 games/details の位置対応は廃止）。
+   作品追加時は GAMES に1件足すだけ。マップ掲載は AREAS の ids へ id を追加。 */
+const GAMES=[
+{id:"city", name:"AOBEE CITY", cat:"街づくり", feat:"8シナリオ · 災害・交通・観光", desc:"8つのシナリオから街を選び、道路・住宅・産業・公共施設を整備。火災や地震、沿岸都市では津波への備えも街の未来を左右する。", controls:"スマホ・PC：タップ／クリックで建設・整備", url:"games/aobee_city.html", img:"games/aobee_city_title.webp?v=211", flag:"NEW"},
+{id:"adventure", name:"あおびーの冒険", cat:"アクション", feat:"迷宮探索", desc:"敵も一緒に動くターン制の迷宮探索。食料・装備を使いながら、階段を探して次のフロアへ。", controls:"スマホ：方向ボタン / PC：画面の案内", url:"games/aobee_adventure_v641_portal.html?v=ui49", img:"assets/title-covers/adventure.jpg?v=official20261030"},
+{id:"farm", name:"あおびー牧場", cat:"くらし", feat:"のんびり育成", desc:"畑を耕し、種をまき、水をやって収穫。住人との交流や動物のお世話も楽しめる牧場。", controls:"スマホ：マップをタップ / PC：矢印・WASD", url:"games/aobee_farm_v48_soil_water.html?v=ui49", img:"assets/title-covers/farm.jpg?v=official20261030"},
+{id:"rpg", name:"あおびー RPG", cat:"RPG", feat:"物語と冒険", desc:"星と記憶をめぐる物語を、仲間と旅するRPG。探索・会話・戦闘を進めよう。", controls:"スマホ：タップ・スティック / PC：矢印・WASD", url:"games/rpg/index.html", img:"assets/title-covers/rpg.jpg?v=official20261030"},
+{id:"grand", name:"あおびーと失われた歯車", cat:"RPG", feat:"全14章 · 長編RPG", desc:"止まってしまった村の大歯車と、消えた7つの星歯を取りもどす長編RPG。釣り・レース・星集めのミニゲームや、てき＆なかま図鑑のコレクションも。", controls:"スマホ：スティック＋ボタン / PC：矢印・WASD", url:"games/grand/index.html", img:"assets/title-covers/grand.jpg?v=official20261030"},
+{id:"srpg", name:"あおびー大戦 〜星の歯車〜", cat:"シミュレーション", feat:"全36面（1周27面）＋EX · 育成SLG", desc:"止まった世界をめぐる戦記。12機の仲間を育て、改造して出撃させるスパロボ風SLG。分岐ルートと合体攻撃、クリア後の後日談EXも収録。", controls:"スマホ・PC：タップ／クリックで移動と攻撃", url:"games/srpg/index.html", img:"assets/title-covers/srpg.jpg?v=official20261030"},
+{id:"race", name:"あおびー GRAND PRIX", cat:"レース", feat:"オンラインVS対応", desc:"アイテムとドリフトで競うレース。ひとりで走るほか、2台でのオンライン対戦にも対応。", controls:"スマホ：左右＋アクセル / PC：矢印", url:"games/aobee_grand_prix_v41_portal.html", img:"assets/title-covers/race-v2.jpg?v=official20261030"},
+{id:"mix", name:"AOBEE MIX POWER", cat:"バラエティ", feat:"連鎖パズル", desc:"同じブロックを4つつなげて消す、落ちものパズル。連鎖と4つのPOWERでわるびーに対抗。", controls:"スマホ：移動・回転ボタン / PC：遊び方参照", url:"games/AOBEE_MIX_POWER_v2.32_4GAUGE.html", img:"assets/title-covers/mix.jpg?v=official20261030"},
+{id:"quiz", name:"あおびーの雑学クイズ！", cat:"クイズ", feat:"知識で挑戦", desc:"9ジャンルの雑学に挑戦。問題数・難易度・制限時間を選んで、自分に合ったクイズを。", controls:"スマホ・PC：答えを選択", url:"games/aobee_quiz_v126_timer_gauge_motion_fix.html", img:"assets/title-covers/quiz.jpg?v=official20261030"},
+{id:"rhythm", name:"あおびーのリズムパーティ！", cat:"リズム", feat:"6つのリズム", desc:"星キャッチ、ホームラン、お寿司など6つのリズム遊び。好きなステージからも遊べる。", controls:"スマホ：タップ / PC：Space", url:"games/aobee_rhythm_game_v300_complete.html", img:"assets/title-covers/rhythm.jpg?v=official20261030"},
+{id:"shooter", name:"あおびー STAR SHOOTER", cat:"シューティング", feat:"自動ショット", desc:"自動ショットで敵を撃退。弾をかわしてゲージをため、スターラッシュで切り抜けよう。", controls:"スマホ：下のパッドをスライド / PC：遊び方参照", url:"games/aobee_shooter_v18_star_rush.html", img:"assets/title-covers/shooter.jpg?v=official20261030"},
+{id:"guard", name:"あおびーの星守り", cat:"バラエティ", feat:"タワー防衛", desc:"あおびーとわるびーを道のそばに配置して星を守る防衛ゲーム。仲間と配置で作戦を立てよう。", controls:"スマホ・PC：仲間を選んで配置", url:"games/aobee_star_guard_v1_complete.html", img:"assets/title-covers/guard.jpg?v=official20261030"},
+{id:"runner", name:"走れ！あおびー", cat:"アクション", feat:"ジャンプで進む", desc:"タップでジャンプ、長押しで高く跳ぶランゲーム。アイテムを集めて自己ベストに挑戦。", controls:"スマホ：タップ・長押し / PC：クリック", url:"games/hashire_aobee_v3.2.html", img:"assets/title-covers/runner.jpg?v=official20261030"},
+{id:"fishing", name:"あおびーのピコピコフィッシング", cat:"釣り", feat:"2つの操作モード", desc:"クラシックとOCEAN HUNTの2つの操作で釣りに挑戦。キャストと巻き取りを使い分け、魚の図鑑と記録を集めよう。", controls:"スマホ・PC：左右ボタン＋長押しキャスト", url:"games/aobee_pico_fishing_v68_portal.html", img:"assets/title-covers/fishing.jpg?v=official20261030"},
+{id:"temple", name:"あおびーと星の神殿 REMASTER", cat:"アクション", feat:"全5章 · 本編収録", desc:"全5章のメインストーリーを収録。村・森・港・島を旅し、仲間と星の神殿へ。エンディング後も各地を探索できる。", controls:"スマホ：横画面・左スティック＋右ボタン / PC：WASD・Space", url:"games/temple-remaster/remaster.html?v=43.1", img:"assets/title-covers/temple.jpg?v=iphone1"},
+{id:"puzzle", name:"押して！あおびー", cat:"パズル", feat:"一手戻す・ヒント", desc:"箱は押せるけれど引けない。すべての歯車ブロックを星へ運ぶ、4段階の倉庫番パズル。", controls:"スマホ：方向ボタン・スワイプ / PC：矢印", url:"games/oshite_aobee_superhard_reina_v15_hint.html?v=progress16", img:"assets/title-covers/puzzle.jpg?v=official20261030"},
+{id:"yabou", name:"あおびー群星絵巻", cat:"SLG", feat:"城の発展・兵糧見込み", desc:"城ごとに発展方針を選び、兵糧の見込みを比べて前線を支える戦国戦略ゲーム。城下の市や武将たちの物語も楽しもう。", controls:"スマホ：城をタップ / PC：クリック", url:"games/yabou/index.html?v=logistics111d", img:"assets/title-covers/yabou-gunsei-v1.jpg?v=market111a", alias:"あおびーの野望 七色戦国記"},
+{id:"golf", name:"あおびーゴルフ", cat:"スポーツ", feat:"18H・9H・3H / 途中再開", desc:"風・バウンド・ランとグリーンの傾斜を読むゴルフ。18H・9H・3Hを選んで、あおびーと青空カップへ。途中再開と5球練習にも対応。", controls:"スマホ：地面で狙い＋ショット3回 / PC：矢印・Space", url:"games/aobee_golf.html?v=golf10", img:"assets/title-covers/golf.jpg?v=iphone1", flag:"開発中"},
+{id:"hoshi", name:"あおびーのほしあつめ", cat:"バラエティ", feat:"30秒・コンボ倍率", desc:"落ちてくる星（10点）と金の歯車（30点）をタップで集める、30秒の反射神経ゲーム。コンボで倍率アップ、見逃しとイジワル星でコンボ消滅。残り10秒はフィーバー、日替わりで全員同じパターン。", controls:"スマホ・PC：タップ / クリック", url:"games/aobee_hoshiatsume_v1.html", img:"assets/title-covers/hoshi.jpg?v=official20261030"},
+{id:"star", name:"あおびー 星降る大冒険", cat:"アクション", feat:"WORLD 1 · 全5ステージ", desc:"WORLD 1の全5ステージを収録。可変ジャンプ、踏みつけ、スターチャージ、ギアリンクを使い、草原の守護者グランモールへ挑もう。", controls:"スマホ：左右＋ジャンプ・ダッシュ / PC：A・D、Z、X", url:"games/aobee_star_adventure_v01.html?v=0133", img:"assets/title-covers/star-adventure-v2.jpg?v=keyart-v2", flag:"NEW"}
 ];
-details.push([
-  "風・バウンド・ランとグリーンの傾斜を読むゴルフ。18H・9H・3Hを選んで、あおびーと青空カップへ。途中再開と５球練習にも対応。",
-  "スマホ：地面で狙い＋ショット3回 / PC：矢印・Space",
-  "18H・9H・3H / 途中再開",
-  "golf",
-]);
-details.push([
-  "落ちてくる星（10点）と金の歯車（30点）をタップで集める、30秒の反射神経ゲーム。コンボで倍率アップ、見逃しとイジワル星でコンボ消滅。残り10秒はフィーバー、日替わりで全員同じパターン。",
-  "スマホ・PC：タップ / クリック",
-  "30秒・コンボ倍率",
-  "hoshi",
-]);
-details.push([
-  "WORLD 1の全5ステージを収録。可変ジャンプ、踏みつけ、スターチャージ、ギアリンクを使い、草原の守護者グランモールへ挑もう。",
-  "スマホ：左右＋ジャンプ・ダッシュ / PC：A・D、Z、X",
-  "WORLD 1 · 全5ステージ",
-  "star-adventure-v2",
-]);
-games.forEach((game, i) => {
-  if (game.url.includes("aobee_city")) game.newRelease = true;
-  if (game.url.includes("aobee_golf")) game.development = true;
-  if (game.url.includes("aobee_star_adventure")) game.newRelease = true;
-  if (game.category === "SLG") game.aliases = "あおびーの野望 七色戦国記";
-  [game.description, game.controls, game.feature, game.preview] = details[i];
-});
-let selected = "すべて";
-const filters = document.querySelector("#filters"),
-  list = document.querySelector("#game-list"),
-  search = document.querySelector("#search");
-for (const category of ["すべて", ...new Set(games.map((g) => g.category))]) {
-  const button = document.createElement("button");
-  button.textContent = category;
-  button.type = "button";
-  button.setAttribute("aria-pressed", String(category === selected));
-  button.onclick = () => {
-    selected = category;
-    for (const b of filters.children)
-      b.setAttribute("aria-pressed", String(b === button));
-    render();
-  };
-  filters.append(button);
-}
-function render() {
-  const term = search.value.trim().toLocaleLowerCase();
-  const visible = games.filter(
-    (g) =>
-      (selected === "すべて" || selected === g.category) &&
-      (g.name + " " + g.category + " " + (g.aliases || ""))
-        .toLocaleLowerCase()
-        .includes(term),
-  );
-  list.replaceChildren();
-  for (const g of visible) {
-    const card = document.createElement("a");
-    card.className = "card";
-    card.href = g.url;
-    card.target = "_blank";
-    card.rel = "noopener";
-    card.setAttribute("aria-label", g.name + "を遊ぶ（別タブで開きます）");
-    card.style.setProperty("--color", g.color);
-    card.style.setProperty("--light", g.light);
-    const coverStage = g.preview === "city"
-      ? `<div class="preview-stage"><img class="game-preview" src="games/aobee_city_title.webp?v=211" alt="${g.name}のタイトルイラスト" width="1600" height="900" loading="eager"></div>`
-      : `<div class="preview-stage"><picture><source type="image/webp" srcset="assets/title-covers/${g.preview}.webp?v=${g.preview.startsWith("star-adventure") ? "keyart-v2" : g.preview.startsWith("yabou") ? "market111a" : ["temple", "golf"].includes(g.preview) ? "iphone1" : "official20261030"}"><img class="game-preview" src="assets/title-covers/${g.preview}.jpg?v=${g.preview.startsWith("star-adventure") ? "keyart-v2" : g.preview.startsWith("yabou") ? "market111a" : ["temple", "golf"].includes(g.preview) ? "iphone1" : "official20261030"}" alt="${g.name}のタイトルイラスト" width="1672" height="941" loading="eager"></picture></div>`;
-    card.innerHTML = `<div class="cover">${coverStage}<div class="preview-meta"><span class="preview-feature">${g.feature}</span><span class="number">${String(g.number).padStart(2, "0")} / AOBEE</span></div></div><div class="body"><span class="tag">${g.category}</span>${g.newRelease ? '<span class="tag development-tag">NEW</span>' : ""}${g.development ? '<span class="tag development-tag">開発中</span>' : ""}<h3>${g.name}</h3><p>${g.description}</p><p class="game-controls">${g.controls}</p><div class="play">${g.development ? "開発中版をあそぶ" : "あそぶ"} ↗</div></div>`;
-    const preview = card.querySelector(".game-preview");
-    if (preview)
-      preview.addEventListener(
-        "error",
-        () => {
-          const source = preview.parentElement.querySelector("source");
-          if (source) source.remove();
-        },
-        { once: true },
-      );
-    list.append(card);
-  }
-  document.querySelector("#count").textContent =
-    `${visible.length} / ${games.length} 作品`;
-  document.querySelector("#empty").hidden = visible.length !== 0;
-}
-search.addEventListener("input", render);
-render();
+const byId={}; GAMES.forEach(g=>byId[g.id]=g);
 
-// portal polish 20261107: きょうのあおびー（日替わり一言）＋フッター作品数
-(() => {
-  const lines = [
-    "あおびーに任せてよ！",
-    "……仕様です。",
-    "失敗したって、もういっかい！",
-    "きょうも、あそび日和。",
-    "おもしろそうなこと、やってみたい！",
-    "星は逃げないよ。たぶん。",
-    "ひと遊びしてから、考えよう。",
-  ];
-  const quote = document.querySelector("#dailyQuote");
-  if (quote) {
-    const now = new Date();
-    const day = Math.floor(
-      (now - new Date(now.getFullYear(), 0, 0)) / 86400000,
-    );
-    let idx = day % lines.length;
-    quote.textContent = "きょうのあおびー「" + lines[idx] + "」";
-    const art = document.querySelector(".hero-art img");
-    if (art) {
-      art.title = "あおびーをタップ！";
-      art.addEventListener("click", () => {
-        let next = idx;
-        while (next === idx) next = Math.floor(Math.random() * lines.length);
-        idx = next;
-        quote.textContent = "きょうのあおびー「" + lines[idx] + "」";
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          art.classList.remove("hop");
-          void art.offsetWidth;
-          art.classList.add("hop");
-        }
-      });
-    }
-  }
-  const fc = document.querySelector("#footCount");
-  if (fc) fc.textContent = String(games.length);
-})();
+const FEATURED=[
+{id:"city",tag:"この街を、育てよう。",long:"8つのシナリオから街を選び、道路・住宅・産業・公共施設を整備。火災や地震、沿岸都市では津波への備えも街の未来を左右する、ポータルの看板都市開発シム。"},
+{id:"srpg",tag:"世界を、回し直せ！",long:"止まった世界をめぐる戦記。12機の仲間を育て、改造して出撃させるスパロボ風SLG。全36面（1周27面）、分岐ルートと合体攻撃、クリア後の後日談EXも収録。"},
+{id:"grand",tag:"歯車を、取りもどせ！",long:"止まってしまった村の大歯車と、消えた7つの星歯を取りもどす長編RPG。全14章、釣り・レース・星集めのミニゲームや、てき＆なかま図鑑のコレクションも。"}
+];
+const AREAS=[
+{name:"はぐるまタウン",sub:"街づくりと、のんびり暮らしの中心地",ac:"#3a967b",ids:["city","farm"]},
+{name:"森と星の神殿",sub:"探索と冒険の森、その奥の神殿",ac:"#3b7d78",ids:["temple","adventure"]},
+{name:"うみかぜ港",sub:"釣りとレースの港町",ac:"#168db5",ids:["fishing","race"]},
+{name:"歯車工房と戦場",sub:"作って、育てて、戦う場所",ac:"#b3541e",ids:["srpg","yabou","mix","shooter"]},
+{name:"星空の高原",sub:"星をめぐる物語の丘",ac:"#5058a4",ids:["rpg","grand","guard","hoshi"]},
+{name:"あそび広場",sub:"サクッと遊べる、みんなの広場",ac:"#c19333",ids:["runner","quiz","rhythm","puzzle","golf","star"]}
+];
+
+const DAILY_LINES=[
+"ぼくが街や村を守ってるから、安心して遊んでね。",
+"今日はどんな冒険にでかけよう？",
+"釣りもレースも、ぼくに任せてよ！",
+"星がきれいな日は、高原でぼーっとするのもいいよね。",
+"工房の歯車は今日も元気に回ってるよ。",
+"広場のベンチでのんびりするのも、立派な冒険だよ。",
+"港の風は気持ちいいよ。釣り竿、持った？"
+];
+const todayLine=DAILY_LINES[Math.floor(Date.now()/86400000)%DAILY_LINES.length];
+document.getElementById("dailyQuote").textContent=todayLine;
+
+let featIdx=0,featTimer=null;
+const featTabs=document.getElementById("featTabs");
+FEATURED.forEach((f,i)=>{const g=byId[f.id];const b=document.createElement("button");b.className="ftab";b.type="button";b.setAttribute("role","tab");b.innerHTML=`<b>${g.name}</b><span>${g.feat}</span>`;b.onclick=()=>{showFeat(i);restartFeat()};featTabs.append(b)});
+function showFeat(i){featIdx=i;const f=FEATURED[i],g=byId[f.id];const img=document.getElementById("featImg");img.src=g.img;img.alt=g.name+"のタイトルイラスト";document.getElementById("featName").textContent=g.name;document.getElementById("featTag").textContent=f.tag;document.getElementById("featBadge").textContent=g.feat;document.getElementById("featDesc").textContent=f.long;const p=document.getElementById("featPlay");p.href=g.url;p.firstChild.textContent="あそぶ ";[...featTabs.children].forEach((b,j)=>{b.setAttribute("aria-selected",String(j===i));b.classList.toggle("ftab-on",j===i)})}
+function restartFeat(){if(featTimer)clearInterval(featTimer);featTimer=setInterval(()=>showFeat((featIdx+1)%FEATURED.length),7000)}
+showFeat(0);restartFeat();
+
+function placeHTML(g){const flag=g.flag?`<span class="place-flag">${g.flag}</span>`:"";return `<a class="place" href="${g.url}" target="_blank" rel="noopener" aria-label="${g.name}を遊ぶ（別タブで開きます）"><img src="${g.img}" alt="${g.name}のタイトルイラスト" loading="lazy"><span class="place-txt"><span class="place-name">${g.name}</span>${flag}<br><span class="place-feat">${g.feat}</span><br><span class="place-desc">${g.desc}</span></span></a>`}
+document.getElementById("mapBoard").innerHTML=AREAS.map((a,i)=>`<section class="area" style="--ac:${a.ac}"><div class="area-head"><span class="area-pin"><span>${i+1}</span></span><h3 class="area-name">${a.name}</h3></div><p class="area-sub">${a.sub}</p>${a.ids.map(id=>placeHTML(byId[id])).join("")}</section>`).join("");
+
+function libCardHTML(g){const flag=g.flag?`<span class="lib-flag">${g.flag}</span>`:"";return `<a class="lib-card" href="${g.url}" target="_blank" rel="noopener" aria-label="${g.name}を遊ぶ（別タブで開きます）"><div class="lib-cover"><img src="${g.img}" alt="${g.name}のタイトルイラスト" loading="lazy"></div><div class="lib-body"><span class="lib-cat">${g.cat}</span>${flag}<span class="lib-name">${g.name}</span><p class="lib-feat">${g.feat}</p><p class="lib-desc">${g.desc}</p><span class="lib-ctrl">${g.controls}</span><span class="lib-go">あそぶ ↗</span></div></a>`}
+const grid=document.getElementById("grid"),search=document.getElementById("search");
+function renderGrid(){const term=search.value.trim().toLocaleLowerCase();const vis=GAMES.filter(g=>!term||(g.name+" "+g.cat+" "+g.feat+" "+g.desc+" "+g.controls+" "+(g.alias||"")).toLocaleLowerCase().includes(term));grid.innerHTML=vis.map(libCardHTML).join("");document.getElementById("count").textContent=`${vis.length} / ${GAMES.length} 作品`;document.getElementById("empty").hidden=vis.length!==0}
+search.addEventListener("input",renderGrid);renderGrid();
+
+document.getElementById("footCount").textContent=`© 2026 AOBEE GAMES · 全${GAMES.length}作品`;
