@@ -508,6 +508,7 @@ if(stage20){
  );
  Object.assign(moving,{x:4280,y:385,w:170,h:28,base:385,t:0,axis:'y'});platforms.push(moving);
  Object.assign(gearNode,{x:4480,y:FLOOR-62,active:false,pulse:0});
+  Object.assign(gearBridge,{x:4590,y:FLOOR,w:120,h:140,active:false});platforms.push(gearBridge);
  starItems.splice(0,starItems.length,...[[300,430],[760,305],[1160,190],[1600,450],[2010,335],[2400,215],[2860,445],[3330,295],[4470,310],[4860,320],[5300,375],[6300,360]].map(([x,y])=>({x,y,taken:false,phase:Math.random()*6.28})));
  resonanceStars.splice(0,resonanceStars.length,...[[1160,225],[4360,310],[5680,320]].map(([x,y],i)=>({x,y,id:i,taken:false,phase:i*2.1})));
  Object.assign(checkpoint,{x:4350,y:FLOOR-86});Object.assign(chest,{x:4950,y:FLOOR-42});
@@ -641,7 +642,8 @@ if(stage25){
   {x:5200,y:430,w:240,h:28},{x:5560,y:385,w:220,h:28},{x:6200,y:430,w:240,h:28}
  );
  Object.assign(moving,{x:4280,y:385,w:170,h:28,base:385,t:0,axis:'y'});platforms.push(moving);
- Object.assign(gearNode,{x:4480,y:FLOOR-62,active:false,pulse:0});
+ Object.assign(gearNode,{x:2380,y:FLOOR-62,active:false,pulse:0});
+ Object.assign(gearBridge,{x:2560,y:598,w:280,h:12,active:false});platforms.push(gearBridge);
  starItems.splice(0,starItems.length,...[[300,430],[760,305],[1160,190],[1600,450],[2010,335],[2400,215],[2860,445],[3330,295],[4470,310],[4860,320],[5300,375],[6300,360]].map(([x,y])=>({x,y,taken:false,phase:Math.random()*6.28})));
  resonanceStars.splice(0,resonanceStars.length,...[[1160,225],[4360,310],[5680,320]].map(([x,y],i)=>({x,y,id:i,taken:false,phase:i*2.1})));
  Object.assign(checkpoint,{x:4350,y:FLOOR-86});Object.assign(chest,{x:4950,y:FLOOR-42});
@@ -653,7 +655,7 @@ if(stage25){
   {x:4600,y:552,w:58,h:58,min:4450,max:5100,vx:92,alive:true,type:'slime'}
  );
  signs.splice(0,signs.length,
-  {x:180,text:'5-5　炎の竜の火口'},{x:850,text:'竜の炎の息が聞こえる…'},{x:3900,text:'上の回廊に共鳴星がある'},{x:5050,text:'CHECK！ 竜の間は目前'}
+  {x:180,text:'5-5　炎の竜の火口'},{x:850,text:'竜の炎の息が聞こえる…'},{x:3900,text:'上の回廊に共鳴星がある'},{x:5050,text:'CHECK！ 竜の間は目前'},{x:2200,text:'GEARで炎の橋をかけよう'}
  );
 }
 if(stage26){
@@ -762,11 +764,12 @@ if(stage29){
 }
 if(stage30){
  platforms.splice(0,platforms.length,
-  {x:0,y:FLOOR,w:6800,h:140},
+  {x:0,y:FLOOR,w:1150,h:140},{x:1250,y:FLOOR,w:5550,h:140},
   {x:260,y:490,w:180,h:24},{x:620,y:385,w:170,h:24},{x:1010,y:280,w:170,h:24},{x:1500,y:385,w:170,h:24},{x:1860,y:490,w:180,h:24},
   {x:2400,y:470,w:170,h:24},{x:3050,y:455,w:180,h:24},{x:3800,y:470,w:170,h:24},{x:4450,y:455,w:180,h:24},
  {x:5290,y:395,w:110,h:24},{x:6440,y:395,w:110,h:24}
- );
+  );
+  Object.assign(gearNode,{x:1000,y:FLOOR-62,active:false,pulse:0});Object.assign(gearBridge,{x:1140,y:FLOOR,w:120,h:140,active:false});platforms.push(gearBridge);
  starItems.splice(0,starItems.length,...[[350,430],[705,330],[1095,225],[1585,330],[2010,415],[2470,415],[3130,400],[3560,540],[3880,415],[4530,400],[4920,540],[5560,415]].map(([x,y])=>({x,y,taken:false,phase:Math.random()*6.28})));
  resonanceStars.splice(0,resonanceStars.length,...[[1095,190],[2470,380],[4530,365]].map(([x,y])=>({x,y,taken:false,phase:Math.random()*6.28})));
  Object.assign(checkpoint,{x:2650,y:FLOOR-78,active:false});Object.assign(chest,{x:4750,y:FLOOR-42,opened:false});
@@ -782,7 +785,7 @@ if(stage30){
   {x:2600,y:562,w:52,h:48,min:2440,max:2812,vx:-26,alive:true,type:'arm'},
   {x:4600,y:562,w:52,h:48,min:4440,max:4812,vx:26,alive:true,type:'arm'}
  );
- signs.splice(0,signs.length,{x:200,text:'6-5 機械都市の支配者'},{x:800,text:'時計塔の主が眠っている…'},{x:5050,text:'ギガクロックを起こすな…！'});
+ signs.splice(0,signs.length,{x:200,text:'6-5 機械都市の支配者'},{x:800,text:'時計塔の主が眠っている…'},{x:950,text:'GEARで歯車の橋を！'},{x:5050,text:'ギガクロックを起こすな…！'});
 }
 const skyEnemy=(x,y,type='puff',vx=58,min=x-150,max=x+210)=>({x,y,w:type==='guardian'?58:48,h:type==='guardian'?58:46,min,max,vx,alive:true,type});
 if(stage31){
