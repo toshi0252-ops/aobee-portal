@@ -1,0 +1,2 @@
+# Cloudflare Pages は1ファイル25MiBまで。葵版RPGの単一ファイル版(49.2MiB)は対象外にし、github.io側で配信する（_redirects で誘導）。
+games/rpg/aobee_rpg_final_v122.html
