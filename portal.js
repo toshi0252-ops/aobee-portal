@@ -3,7 +3,7 @@
    作品データは1作品1オブジェクトに統合（旧 games/details の位置対応は廃止）。
    作品追加時は GAMES に1件足すだけ。マップ掲載は AREAS の ids へ id を追加。 */
 const GAMES=[
-{id:"city", name:"AOBEE CITY", cat:"街づくり", feat:"8シナリオ · 災害・交通・観光", desc:"8つのシナリオから街を選び、道路・住宅・産業・公共施設を整備。火災や地震、沿岸都市では津波への備えも街の未来を左右する。", controls:"スマホ・PC：タップ／クリックで建設・整備", url:"games/aobee_city.html", img:"games/aobee_city_title.webp?v=211", flag:"NEW"},
+{id:"city", name:"AOBEE CITY", cat:"街づくり", feat:"8シナリオ · 災害・交通・観光", desc:"8つのシナリオから街を選び、道路・住宅・産業・公共施設を整備。火災や、沿岸都市では津波への備えも街の未来を左右する。", controls:"スマホ・PC：タップ／クリックで建設・整備", url:"games/aobee_city.html", img:"games/aobee_city_title.webp?v=211", flag:"NEW"},
 {id:"adventure", name:"あおびーの冒険", cat:"アクション", feat:"迷宮探索", desc:"敵も一緒に動くターン制の迷宮探索。食料・装備を使いながら、階段を探して次のフロアへ。", controls:"スマホ：方向ボタン / PC：画面の案内", url:"games/aobee_adventure_v641_portal.html?v=ui49", img:"assets/title-covers/adventure.jpg?v=official20261030"},
 {id:"farm", name:"あおびー牧場", cat:"くらし", feat:"のんびり育成", desc:"畑を耕し、種をまき、水をやって収穫。住人との交流や動物のお世話も楽しめる牧場。", controls:"スマホ：マップをタップ / PC：矢印・WASD", url:"games/aobee_farm_v48_soil_water.html?v=ui49", img:"assets/title-covers/farm.jpg?v=official20261030"},
 {id:"rpg", name:"あおびー RPG", cat:"RPG", feat:"物語と冒険", desc:"星と記憶をめぐる物語を、仲間と旅するRPG。探索・会話・戦闘を進めよう。", controls:"スマホ：タップ・スティック / PC：矢印・WASD", url:"games/rpg/index.html", img:"assets/title-covers/rpg.jpg?v=official20261030"},
@@ -21,14 +21,14 @@ const GAMES=[
 {id:"temple", name:"あおびーと星の神殿 REMASTER", cat:"アクション", feat:"全5章 · 本編収録", desc:"全5章のメインストーリーを収録。村・森・港・島を旅し、仲間と星の神殿へ。エンディング後も各地を探索できる。", controls:"スマホ：横画面・左スティック＋右ボタン / PC：WASD・Space", url:"games/temple-remaster/remaster.html?v=43.1", img:"assets/title-covers/temple.jpg?v=iphone1"},
 {id:"puzzle", name:"押して！あおびー", cat:"パズル", feat:"一手戻す・ヒント", desc:"箱は押せるけれど引けない。すべての歯車ブロックを星へ運ぶ、4段階の倉庫番パズル。", controls:"スマホ：方向ボタン・スワイプ / PC：矢印", url:"games/oshite_aobee_superhard_reina_v15_hint.html?v=progress16", img:"assets/title-covers/puzzle.jpg?v=official20261030"},
 {id:"yabou", name:"あおびー群星絵巻", cat:"SLG", feat:"城の発展・兵糧見込み", desc:"城ごとに発展方針を選び、兵糧の見込みを比べて前線を支える戦国戦略ゲーム。城下の市や武将たちの物語も楽しもう。", controls:"スマホ：城をタップ / PC：クリック", url:"games/yabou/index.html?v=logistics111d", img:"assets/title-covers/yabou-gunsei-v1.jpg?v=market111a", alias:"あおびーの野望 七色戦国記"},
-{id:"golf", name:"あおびーゴルフ", cat:"スポーツ", feat:"18H・9H・3H / 途中再開", desc:"風・バウンド・ランとグリーンの傾斜を読むゴルフ。18H・9H・3Hを選んで、あおびーと青空カップへ。途中再開と5球練習にも対応。", controls:"スマホ：地面で狙い＋ショット3回 / PC：矢印・Space", url:"games/aobee_golf.html?v=golf10", img:"assets/title-covers/golf.jpg?v=iphone1", flag:"開発中"},
+{id:"golf", name:"あおびーゴルフ", cat:"スポーツ", feat:"18H・9H・3H / 途中再開", desc:"風・バウンド・ランとグリーンの傾斜を読むゴルフ。18H・9H・3Hを選んで、あおびーと青空カップへ。途中再開と5球練習にも対応。", controls:"スマホ：地面で狙い＋ショット3回 / PC：矢印・Space", url:"games/aobee_golf.html?v=golf10", img:"assets/title-covers/golf.jpg?v=iphone1"},
 {id:"hoshi", name:"あおびーのほしあつめ", cat:"バラエティ", feat:"30秒・コンボ倍率", desc:"落ちてくる星（10点）と金の歯車（30点）をタップで集める、30秒の反射神経ゲーム。コンボで倍率アップ、見逃しとイジワル星でコンボ消滅。残り10秒はフィーバー、日替わりで全員同じパターン。", controls:"スマホ・PC：タップ / クリック", url:"games/aobee_hoshiatsume_v1.html", img:"assets/title-covers/hoshi.jpg?v=official20261030"},
-{id:"star", name:"あおびー 星降る大冒険", cat:"アクション", feat:"WORLD 1 · 全5ステージ", desc:"WORLD 1の全5ステージを収録。可変ジャンプ、踏みつけ、スターチャージ、ギアリンクを使い、草原の守護者グランモールへ挑もう。", controls:"スマホ：左右＋ジャンプ・ダッシュ / PC：A・D、Z、X", url:"games/aobee_star_adventure_v01.html?v=0180", img:"assets/title-covers/star-adventure-v2.jpg?v=keyart-v2", flag:"NEW"}
+{id:"star", name:"あおびー 星降る大冒険", cat:"アクション", feat:"全8ワールド · 全40ステージ完結", desc:"全8ワールド・40ステージの王道横スクロール。雪山・火山・機械都市・天空を越え、星の城の最終ボス、ノクス・ギアへ。可変ジャンプ、踏みつけ、バネやコンベアの仕掛けを使い分け、星と共鳴星を集めて進もう。", controls:"スマホ：左右＋ジャンプ・ダッシュ / PC：A・D、Z、X", url:"games/aobee_star_adventure_v01.html?v=0180", img:"assets/title-covers/star-adventure-v2.jpg?v=keyart-v2", flag:"NEW"}
 ];
 const byId={}; GAMES.forEach(g=>byId[g.id]=g);
 
 const FEATURED=[
-{id:"city",tag:"この街を、育てよう。",long:"8つのシナリオから街を選び、道路・住宅・産業・公共施設を整備。火災や地震、沿岸都市では津波への備えも街の未来を左右する、ポータルの看板都市開発シム。"},
+{id:"city",tag:"この街を、育てよう。",long:"8つのシナリオから街を選び、道路・住宅・産業・公共施設を整備。火災や津波への備えも街の未来を左右する、ポータルの看板都市開発シム。"},
 {id:"srpg",tag:"世界を、回し直せ！",long:"止まった世界をめぐる戦記。12機の仲間を育て、改造して出撃させるスパロボ風SLG。全36面（1周27面）、分岐ルートと合体攻撃、クリア後の後日談EXも収録。"},
 {id:"grand",tag:"歯車を、取りもどせ！",long:"止まってしまった村の大歯車と、消えた7つの星歯を取りもどす長編RPG。全14章、釣り・レース・星集めのミニゲームや、てき＆なかま図鑑のコレクションも。"}
 ];
