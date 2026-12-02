@@ -991,6 +991,9 @@ if(stage40){
  signs.splice(0,signs.length,
   {x:300,text:'はじまりの星の間'},{x:5200,text:'奥に黒い歯車の気配…'});
 }
+// 星・共鳴星の初期値補完：phaseが無いエントリは描画Y座標がNaNになって透明化するため、ここで必ず補う
+for(const s of starItems){if(s.taken===undefined)s.taken=false;if(typeof s.phase!=='number')s.phase=Math.random()*6.28}
+for(const s of resonanceStars){if(s.taken===undefined)s.taken=false;if(typeof s.phase!=='number')s.phase=Math.random()*6.28}
 const icicles=stage39?[{x:1000},{x:1900},{x:2800},{x:3600},{x:4700},{x:5500},{x:6800},{x:7600}].map(o=>({x:o.x,y:70,state:'hang',t:0,vy:0})):stage27?[{x:900},{x:1750},{x:2600},{x:3450},{x:4300},{x:5150},{x:6000},{x:6850}].map(o=>({x:o.x,y:70,state:'hang',t:0,vy:0})):stage23?[{x:900},{x:1750},{x:2600},{x:3450},{x:4300},{x:5150},{x:6000},{x:6850}].map(o=>({x:o.x,y:70,state:'hang',t:0,vy:0})):stage17?[{x:980},{x:1650},{x:2400},{x:3150},{x:3900},{x:4700},{x:5450},{x:6100},{x:6900}].map(o=>({x:o.x,y:70,state:'hang',t:0,vy:0})):[];
 const avalanche=stage18?{x:-1500,t:0}:null;
 const conveyorZones=stage39?[{x:2400,w:700,dir:-1,speed:140}]:stage38?[{x:3700,w:800,dir:1,speed:140},{x:5900,w:900,dir:-1,speed:150}]:stage28?[{x:1500,w:800,dir:1,speed:130},{x:2900,w:800,dir:-1,speed:130},{x:4300,w:900,dir:1,speed:160},{x:6100,w:900,dir:-1,speed:160}]:[];
