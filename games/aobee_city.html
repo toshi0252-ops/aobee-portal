@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>AOBEE CITY v2.14.0</title>
+  /><title>AOBEE CITY v2.15.0</title>
   <style>
     * {
       box-sizing: border-box;
@@ -635,7 +635,7 @@
     }
   </style>
   <header>
-    <b>★ AOBEE CITY v2.14.0</b>
+    <b>★ AOBEE CITY v2.15.0</b>
     <span id="stats"></span><button onclick="newCity()">新規都市</button
     ><button onclick="audioSettings()">音設定</button
     ><button onclick="exportCity()">書出</button
@@ -985,7 +985,7 @@
       ><button onclick="openScenarios()">シナリオモード</button
       ><button onclick="startCity('sandbox')">資金無制限モード</button
       ><button data-bgm onclick="toggleMusic(this)">♪ BGM：OFF</button>
-      <small> CITY BUILDING SIMULATION · v2.14.0</small>
+      <small> CITY BUILDING SIMULATION · v2.15.0</small>
     </div>
   </section>
   <script>
@@ -1012,7 +1012,8 @@
       cap = 0,
       need = 0,
       dem = [0.7, 0.5, 0.7],
-      net = 0;
+      net = 0,
+      cityScaleCost = 0;
     const defs = {
         move: ["移動", 0],
         road: ["道路", 20],
@@ -1027,7 +1028,7 @@
         school: ["学校", 550],
         hospital: ["病院", 800],
         shelter: ["避難施設", 900],
-        seawall: ["防潮堤", 200],
+        seawall: ["防潮堤", 300],
         rail: ["鉄道", 80],
         station: ["駅", 600],
         leisure: ["娯楽", 500],
@@ -1201,7 +1202,15 @@
           grid.filter((a) => a.t === "plant").length * 45 -
           grid.filter((a) => a.t === "park").length * 3,
       );
-      net += tourism - cost - Math.ceil(debt * 0.006) + effectSum("income");
+      cityScaleCost = Math.round(
+        Math.max(0, pop - 1000) * (pop >= 4000 ? 0.14 : 0.08),
+      );
+      net +=
+        tourism -
+        cost -
+        cityScaleCost -
+        Math.ceil(debt * 0.006) +
+        effectSum("income");
       if (debt && net > 0 && cash + net > 1000) {
         let p = Math.min(
           debt,
@@ -1255,7 +1264,7 @@
             : mode === "recovery"
               ? won
                 ? "目標達成！"
-                : "目標：36か月以内に資金$10000・月間黒字"
+                : "目標：48か月以内に資金$10000・月間黒字"
               : "";
       $("metrics").textContent =
         "幸福 " +
@@ -1264,6 +1273,7 @@
         tourism +
         "｜借入 $" +
         debt +
+        (cityScaleCost > 0 ? "｜行政維持 $" + cityScaleCost : "") +
         "｜" +
         rank();
       $("event").textContent =
@@ -2182,7 +2192,7 @@
       },
       recovery: {
         name: "赤字都市を救え！",
-        limit: 36,
+        limit: 48,
         goal: "借金完済・資金10000・月間黒字",
         ok: () => debt === 0 && cash >= 10000 && net > 0,
         end: "借金を完済しました！ 市役所に祝福の拍手が響きます。",
@@ -2196,7 +2206,7 @@
       },
       traffic: {
         name: "渋滞パニック",
-        limit: 60,
+        limit: 72,
         goal: "人口800以上・幸福80%以上・住宅平均交通負荷15以下・駅2か所接続・12か月維持",
         ok: () =>
           pop >= 800 &&
@@ -2319,14 +2329,20 @@
             )
             .join("、");
         for (let i of exposed) grid[i].l = Math.max(0, grid[i].l - 1);
-        cash -= 1200;
+        const tsunamiCost =
+          1200 +
+          exposed.length * 100 +
+          Math.min(1600, Math.round(pop * 0.4));
+        cash -= tsunamiCost;
         let text =
           "津波被害！ " +
           exposed.length +
           "区画が損傷（" +
           places +
           (exposed.length > 3 ? "ほか" : "") +
-          "）、復旧費 $1200。防潮堤24区画と避難施設2棟を急ごう";
+          "）、復旧費 $" +
+          tsunamiCost +
+          "。防潮堤24区画と避難施設2棟を急ごう";
         logEvent(text);
         showMajorEvent("津波被害発生", text, exposed, "wave");
       }
@@ -2649,7 +2665,7 @@
         }
       }
       if (mode === "coastal") {
-        cash = 32000;
+        cash = 24000;
         for (let y = 0; y < N; y++)
           for (let x = 0; x < 10; x++) grid[y * N + x] = { t: "sea", l: 0 };
         for (let y = 4; y < 58; y += 9)
@@ -3472,7 +3488,10 @@
         grid[i].l = Math.max(0, grid[i].l - 1);
         damaged.push(i);
       }
-      const baseCost = damaged.length * (90 + intensity * 25),
+      const cityDamageScale = 1 + Math.min(1.5, pop / 5000),
+        baseCost = Math.round(
+          damaged.length * (90 + intensity * 25) * cityDamageScale,
+        ),
         medicalReduction = Math.min(0.45, hospitals * 0.15),
         repairCost = Math.round(baseCost * (1 - medicalReduction));
       cash -= repairCost;
@@ -3544,13 +3563,17 @@
             );
           if (!covered) {
             grid[i].l--;
-            cash -= 120;
+            const fireCost = Math.round(
+              120 + Math.min(480, pop * 0.08),
+            );
+            cash -= fireCost;
             let text =
               "火災発生！ 第" +
               ((i % N) + 1) +
               "列・第" +
               (((i / N) | 0) + 1) +
-              "行の建物が損傷、復旧費 $120";
+              "行の建物が損傷、復旧費 $" +
+              fireCost;
             logEvent(text);
             showMajorEvent("火災発生", text, [i], "fire");
           } else {
