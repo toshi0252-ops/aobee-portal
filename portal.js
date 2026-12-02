@@ -13,6 +13,7 @@ const GAMES=[
 {id:"mix", name:"AOBEE MIX POWER", cat:"バラエティ", feat:"連鎖パズル", desc:"同じブロックを4つつなげて消す、落ちものパズル。連鎖と4つのPOWERでわるびーに対抗。", controls:"スマホ：移動・回転ボタン / PC：遊び方参照", url:"games/AOBEE_MIX_POWER_v2.32_4GAUGE.html", img:"assets/title-covers/mix.jpg?v=official20261030"},
 {id:"quiz", name:"あおびーの雑学クイズ！", cat:"クイズ", feat:"知識で挑戦", desc:"9ジャンルの雑学に挑戦。問題数・難易度・制限時間を選んで、自分に合ったクイズを。", controls:"スマホ・PC：答えを選択", url:"games/aobee_quiz_v126_timer_gauge_motion_fix.html", img:"assets/title-covers/quiz.jpg?v=official20261030"},
 {id:"rhythm", name:"あおびーのリズムパーティ！", cat:"リズム", feat:"6つのリズム", desc:"星キャッチ、ホームラン、お寿司など6つのリズム遊び。好きなステージからも遊べる。", controls:"スマホ：タップ / PC：Space", url:"games/aobee_rhythm_game_v300_complete.html", img:"assets/title-covers/rhythm.jpg?v=official20261030"},
+{id:"rhythm-kobo", name:"あおびー リズム工房！", cat:"リズム", feat:"全6ステージ＋ツアー", desc:"リズム天国風のリズムゲーム。星キャッチ、ねじ巻き、郵便配達、イカ釣り、ベルのまねっこ、歌いきるLIVE！まで、遊び方の違う6ステージと、全ステージを通して遊ぶツアーモードを収録。市販クオリティを目指して磨き中の試作版。", controls:"スマホ：タップ・長押し / PC：クリック・Space", url:"games/aobee_rhythm_kobo.html", img:"assets/title-covers/rhythm-kobo.jpg?v=rhythm-kobo1", flag:"試作"},
 {id:"shooter", name:"あおびー STAR SHOOTER", cat:"シューティング", feat:"自動ショット", desc:"自動ショットで敵を撃退。弾をかわしてゲージをため、スターラッシュで切り抜けよう。", controls:"スマホ：下のパッドをスライド / PC：遊び方参照", url:"games/aobee_shooter_v18_star_rush.html", img:"assets/title-covers/shooter.jpg?v=official20261030"},
 {id:"guard", name:"あおびーの星守り", cat:"バラエティ", feat:"タワー防衛", desc:"あおびーとわるびーを道のそばに配置して星を守る防衛ゲーム。仲間と配置で作戦を立てよう。", controls:"スマホ・PC：仲間を選んで配置", url:"games/aobee_star_guard_v1_complete.html", img:"assets/title-covers/guard.jpg?v=official20261030"},
 {id:"runner", name:"走れ！あおびー", cat:"アクション", feat:"ジャンプで進む", desc:"タップでジャンプ、長押しで高く跳ぶランゲーム。アイテムを集めて自己ベストに挑戦。", controls:"スマホ：タップ・長押し / PC：クリック", url:"games/hashire_aobee_v3.2.html", img:"assets/title-covers/runner.jpg?v=official20261030"},
@@ -37,7 +38,7 @@ const AREAS=[
 {name:"うみかぜ港",sub:"釣りとレースの港町",ac:"#168db5",ids:["fishing","race"]},
 {name:"歯車工房と戦場",sub:"作って、育てて、戦う場所",ac:"#b3541e",ids:["srpg","yabou","mix","shooter"]},
 {name:"星空の高原",sub:"星をめぐる物語の丘",ac:"#5058a4",ids:["rpg","grand","guard","hoshi"]},
-{name:"あそび広場",sub:"サクッと遊べる、みんなの広場",ac:"#c19333",ids:["runner","quiz","rhythm","puzzle","golf","star"]}
+{name:"あそび広場",sub:"サクッと遊べる、みんなの広場",ac:"#c19333",ids:["runner","quiz","rhythm","rhythm-kobo","puzzle","golf","star"]}
 ];
 
 const DAILY_LINES=[
