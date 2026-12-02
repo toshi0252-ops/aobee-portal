@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>AOBEE CITY v2.13.0</title>
+  /><title>AOBEE CITY v2.14.0</title>
   <style>
     * {
       box-sizing: border-box;
@@ -152,15 +152,32 @@
       font-family: system-ui;
     }
     @keyframes cityQuake {
-      0%,100% { transform: translate(0,0) }
-      12% { transform: translate(-7px,3px) }
-      25% { transform: translate(6px,-4px) }
-      38% { transform: translate(-5px,-2px) }
-      52% { transform: translate(7px,4px) }
-      68% { transform: translate(-4px,2px) }
-      84% { transform: translate(3px,-2px) }
+      0%,
+      100% {
+        transform: translate(0, 0);
+      }
+      12% {
+        transform: translate(-7px, 3px);
+      }
+      25% {
+        transform: translate(6px, -4px);
+      }
+      38% {
+        transform: translate(-5px, -2px);
+      }
+      52% {
+        transform: translate(7px, 4px);
+      }
+      68% {
+        transform: translate(-4px, 2px);
+      }
+      84% {
+        transform: translate(3px, -2px);
+      }
     }
-    #c.quaking { animation: cityQuake .12s linear 0s 9 }
+    #c.quaking {
+      animation: cityQuake 0.12s linear 0s 9;
+    }
     #titleScreen[hidden] {
       display: none !important;
     }
@@ -618,7 +635,7 @@
     }
   </style>
   <header>
-    <b>★ AOBEE CITY v2.13.0</b>
+    <b>★ AOBEE CITY v2.14.0</b>
     <span id="stats"></span><button onclick="newCity()">新規都市</button
     ><button onclick="audioSettings()">音設定</button
     ><button onclick="exportCity()">書出</button
@@ -651,7 +668,12 @@
       <p id="metrics"></p>
       <p id="event"></p>
       <p id="goal"></p>
-      <label><input id="disasters" type="checkbox" checked />災害（火災・地震・津波）</label
+      <label
+        ><input
+          id="disasters"
+          type="checkbox"
+          checked
+        />災害（火災・地震・津波）</label
       ><button onclick="consult()">秘書に相談</button
       ><button onclick="openStats()">都市統計・市民の声</button
       ><button onclick="openEventHistory()">イベント履歴</button
@@ -963,7 +985,7 @@
       ><button onclick="openScenarios()">シナリオモード</button
       ><button onclick="startCity('sandbox')">資金無制限モード</button
       ><button data-bgm onclick="toggleMusic(this)">♪ BGM：OFF</button>
-      <small> CITY BUILDING SIMULATION · v2.13.0</small>
+      <small> CITY BUILDING SIMULATION · v2.14.0</small>
     </div>
   </section>
   <script>
@@ -1389,6 +1411,32 @@
               }
             rect("#694b3d", x + w * 0.43, y + h - 0.13, w * 0.15, 0.13);
           }
+          function lamp(x, y) {
+            rect("#42565b", x, y, 0.035, 0.23);
+            rect("#f5dda0", x - 0.035, y - 0.035, 0.1, 0.07);
+            if (dusk) {
+              g.fillStyle = `rgba(255,226,143,${0.18 + pulse * 0.12})`;
+              g.beginPath();
+              g.arc(X + s * (x + 0.015), Y + s * y, s * 0.15, 0, Math.PI * 2);
+              g.fill();
+            }
+          }
+          function tank(x, y, z, color) {
+            rect("#4e5c5f55", x + 0.04, y + 0.06, z, z * 0.55);
+            rect(color, x, y, z, z * 0.55);
+            g.fillStyle = "#d7d5c6";
+            g.beginPath();
+            g.ellipse(
+              X + s * (x + z / 2),
+              Y + s * y,
+              (s * z) / 2,
+              s * z * 0.13,
+              0,
+              0,
+              Math.PI * 2,
+            );
+            g.fill();
+          }
           if (a.t === "sea") {
             rect(["#4d9fbd", "#57a9c5", "#4794b4"][seed % 3], 0, 0, 1, 1);
             for (let k = 0; k < 4; k++)
@@ -1533,8 +1581,28 @@
                 );
               }
             }
+            if (!rail && s >= 22 && seed % 2 === 0) {
+              lamp(0.13, 0.18);
+              if (linked.length >= 2) lamp(0.84, 0.72);
+            }
           }
           if (["r", "c", "i"].includes(a.t)) {
+            const variant = seed % 3,
+              residential = [
+                ["#f1d5a5", "#ad5147"],
+                ["#d9e4ce", "#547a68"],
+                ["#e7d0bd", "#7f6687"],
+              ][variant],
+              commercial = [
+                ["#8dbed1", "#527e99"],
+                ["#b4a8d3", "#6c6094"],
+                ["#8fc8bc", "#447d78"],
+              ][variant],
+              industrial = [
+                ["#bda68d", "#777d80"],
+                ["#a9b6b2", "#647879"],
+                ["#c5aa86", "#8a695b"],
+              ][variant];
             rect(
               { r: "#a9ce7a", c: "#91bacb", i: "#d0b77b" }[a.t],
               0.04,
@@ -1545,43 +1613,139 @@
             if (!a.l) {
               for (let k = 0; k < 3; k++)
                 rect("#ffffff33", 0.12, 0.2 + k * 0.24, 0.76, 0.035);
+              if (s >= 20) {
+                rect("#6f8065", 0.16, 0.12, 0.035, 0.7);
+                rect("#6f8065", 0.81, 0.12, 0.035, 0.7);
+                rect("#eadb9a", 0.12, 0.18 + variant * 0.2, 0.76, 0.06);
+              }
             } else if (a.t === "r") {
               if (a.l === 1) {
-                building(0.18, 0.38, 0.6, 0.46, "#f1d5a5", "#ad5147", 1);
-                tree(0.74, 0.56, 0.22);
+                if (variant === 2) {
+                  building(
+                    0.1,
+                    0.44,
+                    0.42,
+                    0.4,
+                    residential[0],
+                    residential[1],
+                    1,
+                  );
+                  building(0.56, 0.38, 0.32, 0.46, "#f1e0bd", "#596f83", 1);
+                } else {
+                  building(
+                    0.18,
+                    0.38,
+                    0.6,
+                    0.46,
+                    residential[0],
+                    residential[1],
+                    1,
+                  );
+                  tree(variant ? 0.03 : 0.74, 0.56, 0.22);
+                }
               } else if (a.l === 2) {
-                building(0.08, 0.24, 0.42, 0.65, "#e9d5b4", "#a94e43", 2);
-                building(0.55, 0.43, 0.34, 0.44, "#e4c8a2", "#647e90", 1);
+                building(
+                  0.08,
+                  0.24,
+                  0.42,
+                  0.65,
+                  residential[0],
+                  residential[1],
+                  2,
+                );
+                building(
+                  0.55,
+                  0.39 + variant * 0.025,
+                  0.34,
+                  0.48,
+                  "#e4c8a2",
+                  variant === 1 ? "#5d806e" : "#647e90",
+                  1,
+                );
+                if (variant === 2) rect("#81a86d", 0.12, 0.17, 0.3, 0.08);
               } else {
-                building(0.12, 0.17, 0.73, 0.72, "#d6c5aa", "#647e90", 4);
-                rect("#a9b9bd", 0.25, 0.07, 0.42, 0.11);
+                building(
+                  0.12,
+                  0.17,
+                  0.73,
+                  0.72,
+                  residential[0],
+                  variant === 0 ? "#647e90" : residential[1],
+                  4,
+                );
+                rect(
+                  variant === 1 ? "#7eaa72" : "#a9b9bd",
+                  0.25,
+                  0.07,
+                  0.42,
+                  0.11,
+                );
+                if (variant === 2) {
+                  rect("#506b78", 0.43, 0, 0.05, 0.18);
+                  rect("#f2d878", 0.39, 0, 0.13, 0.045);
+                }
                 rect("#e8d9b7", 0.18, 0.79, 0.61, 0.06);
                 tree(0.76, 0.69, 0.19);
               }
             } else if (a.t === "c") {
               building(
-                0.12,
-                0.34 - a.l * 0.07,
-                0.76,
-                0.55 + a.l * 0.07,
-                a.l === 3 ? "#729db7" : "#8dbed1",
-                "#527e99",
+                variant === 2 && a.l === 3 ? 0.2 : 0.12,
+                0.34 - a.l * 0.07 - (a.l === 3 ? variant * 0.025 : 0),
+                variant === 2 && a.l === 3 ? 0.6 : 0.76,
+                0.55 + a.l * 0.07 + (a.l === 3 ? variant * 0.025 : 0),
+                a.l === 3 ? commercial[1] : commercial[0],
+                commercial[1],
                 a.l + 1,
               );
-              rect("#e9c96e", 0.16, 0.77, 0.58, 0.08);
+              rect(
+                ["#e9c96e", "#eaa4bc", "#8ce0d0"][variant],
+                0.16,
+                0.77,
+                0.58,
+                0.08,
+              );
               if (a.l === 3) {
                 rect("#b9dce1", 0.26, 0.06, 0.48, 0.08);
-                rect("#e5e9d9", 0.48, 0.01, 0.035, 0.12);
+                rect(
+                  "#e5e9d9",
+                  0.48,
+                  variant === 1 ? -0.06 : 0.01,
+                  0.035,
+                  variant === 1 ? 0.2 : 0.12,
+                );
+                if (variant === 2) {
+                  building(0.06, 0.38, 0.28, 0.49, "#91b9c9", "#496f85", 2);
+                  building(0.67, 0.46, 0.27, 0.41, "#a7c9cf", "#567c8b", 1);
+                }
               } else if (a.l === 1) {
-                rect("#b95147", 0.13, 0.64, 0.74, 0.09);
+                rect(
+                  ["#b95147", "#8159a0", "#3e8f80"][variant],
+                  0.13,
+                  0.64,
+                  0.74,
+                  0.09,
+                );
                 for (let k = 0; k < 5; k++)
                   rect("#f3e3bb", 0.15 + k * 0.14, 0.64, 0.06, 0.09);
               }
             } else {
-              building(0.08, 0.39, 0.77, 0.46, "#bda68d", "#777d80", 1);
+              building(0.08, 0.39, 0.77, 0.46, industrial[0], industrial[1], 1);
               for (let k = 0; k < a.l; k++) {
-                rect("#9b6655", 0.16 + k * 0.24, 0.12, 0.12, 0.39);
+                rect(
+                  ["#9b6655", "#687b78", "#a17358"][variant],
+                  0.16 + k * 0.24,
+                  0.12,
+                  0.12,
+                  0.39,
+                );
                 rect("#d6c8ae", 0.15 + k * 0.24, 0.1, 0.14, 0.06);
+              }
+              if (variant === 1) {
+                tank(0.58, 0.55, 0.25, "#91a5a1");
+                rect("#657579", 0.49, 0.61, 0.12, 0.06);
+              } else if (variant === 2) {
+                rect("#6e7e80", 0.1, 0.66, 0.78, 0.08);
+                rect("#d7b467", 0.43, 0.57, 0.08, 0.22);
               }
             }
           }
@@ -1718,14 +1882,23 @@
               }
               g.fillStyle = "#342f3077";
               g.beginPath();
-              g.arc(X + s * 0.55, Y + s * 0.22, s * (0.13 + pulse * 0.05), 0, Math.PI * 2);
+              g.arc(
+                X + s * 0.55,
+                Y + s * 0.22,
+                s * (0.13 + pulse * 0.05),
+                0,
+                Math.PI * 2,
+              );
               g.fill();
             } else if (hazard.type === "wave") {
               g.fillStyle = `rgba(96,205,232,${0.44 + pulse * 0.25})`;
               g.beginPath();
               g.moveTo(X, Y + s * 0.72);
               for (let k = 0; k <= 5; k++)
-                g.lineTo(X + (k * s) / 5, Y + s * (0.54 + Math.sin(now / 180 + k) * 0.09));
+                g.lineTo(
+                  X + (k * s) / 5,
+                  Y + s * (0.54 + Math.sin(now / 180 + k) * 0.09),
+                );
               g.lineTo(X + s, Y + s);
               g.lineTo(X, Y + s);
               g.fill();
@@ -1744,6 +1917,15 @@
               g.arc(X + s * 0.3, Y + s * 0.28, s * 0.16, 0, Math.PI * 2);
               g.arc(X + s * 0.72, Y + s * 0.42, s * 0.13, 0, Math.PI * 2);
               g.fill();
+              for (let k = 0; k < 6; k++) {
+                rect(
+                  ["#756b5f", "#9a8d7a", "#c1b39d"][k % 3],
+                  0.12 + ((seed + k * 23) % 68) / 100,
+                  0.72 + ((seed + k * 17) % 18) / 100,
+                  0.08 + (k % 2) * 0.035,
+                  0.06,
+                );
+              }
             }
           }
           let mode = $("overlay").value;
@@ -3267,8 +3449,7 @@
         intensity = pop >= 4000 ? 6 : pop >= 1200 ? 5 : 4,
         radius = intensity + 2,
         distance = (i, j) =>
-          Math.abs((i % N) - (j % N)) +
-          Math.abs(((i / N) | 0) - ((j / N) | 0)),
+          Math.abs((i % N) - (j % N)) + Math.abs(((i / N) | 0) - ((j / N) | 0)),
         shelters = grid
           .map((a, i) => (a.t === "shelter" ? i : -1))
           .filter((i) => i >= 0),
@@ -3297,24 +3478,39 @@
       cash -= repairCost;
       const places = damaged
           .slice(0, 3)
-          .map((i) => "第" + ((i % N) + 1) + "列・第" + (((i / N) | 0) + 1) + "行")
+          .map(
+            (i) => "第" + ((i % N) + 1) + "列・第" + (((i / N) | 0) + 1) + "行",
+          )
           .join("、"),
         mitigation =
-          (protectedCount ? " 避難施設が" + protectedCount + "区画を保護。" : "") +
-          (hospitals ? " 病院により復旧費を" + Math.round(medicalReduction * 100) + "%軽減。" : ""),
+          (protectedCount
+            ? " 避難施設が" + protectedCount + "区画を保護。"
+            : "") +
+          (hospitals
+            ? " 病院により復旧費を" +
+              Math.round(medicalReduction * 100) +
+              "%軽減。"
+            : ""),
         text =
           "震度" +
           intensity +
           "の地震発生！ " +
           damaged.length +
           "区画が損傷" +
-          (places ? "（" + places + (damaged.length > 3 ? "ほか" : "") + "）" : "") +
+          (places
+            ? "（" + places + (damaged.length > 3 ? "ほか" : "") + "）"
+            : "") +
           "、復旧費 $" +
           repairCost +
           "。" +
           mitigation;
       logEvent(text);
-      showMajorEvent("地震発生・震度" + intensity, text, damaged.length ? damaged : [ey * N + ex], "quake");
+      showMajorEvent(
+        "地震発生・震度" + intensity,
+        text,
+        damaged.length ? damaged : [ey * N + ex],
+        "quake",
+      );
       return true;
     }
     function events() {
