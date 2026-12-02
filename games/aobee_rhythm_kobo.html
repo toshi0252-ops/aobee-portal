@@ -1022,6 +1022,95 @@
       @media (prefers-reduced-motion: reduce) {
         #lAudience svg, .i-glitter { animation: none !important; }
       }
+      /* ================= 改善パス：分かりやすさ＋爽快感（ステージ2〜6） ================= */
+      /* ---- コンボ表示（全ステージ共通・右上に小さく） ---- */
+      .combo-badge {
+        position: absolute; right: 12px; top: 10px; z-index: 8; pointer-events: none;
+        font-size: 1.12rem; font-weight: 900; color: var(--gold); letter-spacing: .03em;
+        text-shadow: 0 2px 0 rgba(10,16,44,.65), 0 0 14px rgba(255,217,59,.55); min-height: 1.4em;
+      }
+      .combo-badge.pop { animation: comboPop .3s ease-out; }
+      .combo-badge.hot { color: #FFE873; text-shadow: 0 2px 0 rgba(10,16,44,.65), 0 0 20px rgba(255,217,59,.9); }
+      /* ---- 失敗理由タグ（本番でも小さく・合図の邪魔にならない位置） ---- */
+      .reason-tag {
+        position: absolute; left: 50%; transform: translateX(-50%); top: calc(22% + 3.6rem); z-index: 7;
+        background: rgba(5,8,26,.78); border: 1.5px solid rgba(255,255,255,.35); color: #FDE8E8;
+        font-size: .88rem; font-weight: 800; padding: 4px 14px; border-radius: 999px;
+        pointer-events: none; opacity: 0; transition: opacity .18s; white-space: nowrap; max-width: 92vw;
+      }
+      .reason-tag.show { opacity: 1; }
+      /* ---- PERFECTのヒットストップ感（描画だけ・判定時計には触らない） ---- */
+      .hitstop { animation: hitShake .15s ease-out; }
+      @keyframes hitShake {
+        0% { transform: scale(1.012); filter: brightness(1.22); }
+        35% { transform: scale(1.012) translateX(1.5px); filter: brightness(1.12); }
+        100% { transform: none; filter: none; }
+      }
+      /* ---- 成功の積み上がり（巻けたバネ／配達済み／釣果／共鳴の星） ---- */
+      .done-row { position: absolute; left: 10px; bottom: 8px; z-index: 6; display: flex; gap: 4px; flex-wrap: wrap; max-width: 46vw; pointer-events: none; }
+      .done-row span { width: 17px; height: 17px; opacity: 0; transform: scale(.3); transition: opacity .25s, transform .25s; line-height: 0; }
+      .done-row span.on { opacity: .95; transform: scale(1); }
+      .done-row span svg { width: 100%; height: 100%; display: block; }
+      .done-row .mini-letter { background: #FFF7E8; border: 1.5px solid #D8C9A8; border-radius: 3px; width: 19px; height: 14px; margin-top: 2px; }
+      .done-row .mini-squid { color: #BAE6FD; font-size: 15px; line-height: 17px; text-align: center; }
+      #gDoneRow, #pDoneRow { left: auto; right: 10px; justify-content: flex-end; }
+      /* ---- ステージ2：PERFECTゾーン帯＋次バネ予告バッジ ---- */
+      #gGaugeZone { fill: none; stroke: #4ADE80; stroke-width: 15; stroke-linecap: round; opacity: 0; transition: opacity .2s; }
+      #gGaugeZone.show { opacity: .9; animation: targetPulse .45s ease-in-out infinite alternate; }
+      #gGaugeZone.faint { opacity: .38; animation: none; }
+      #gNextBadge {
+        position: absolute; left: 50%; transform: translateX(-50%); top: 64px; z-index: 6; pointer-events: none;
+        background: rgba(20,12,4,.82); border: 2px solid rgba(253,186,116,.8); color: #FFE9A8;
+        font-weight: 900; font-size: .95rem; padding: 5px 16px; border-radius: 999px; opacity: 0; transition: opacity .18s; white-space: nowrap;
+      }
+      #gNextBadge.show { opacity: 1; }
+      #gNextBadge.rust { border-color: rgba(248,113,113,.9); color: #FECACA; background: rgba(40,6,6,.85); }
+      #gNextBadge.long { border-color: rgba(125,211,252,.85); color: #BAE6FD; }
+      #gSpringWrap.next-long #gSpringGear { color: #FDBA74; filter: drop-shadow(0 10px 16px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(253,186,116,.45)); }
+      #gSpringWrap.pre { animation: gPrePulse .5s ease-in-out infinite alternate; }
+      @keyframes gPrePulse { from { transform: translate(-50%,-50%) scale(1); } to { transform: translate(-50%,-50%) scale(1.035); } }
+      /* ---- ステージ3：束の数字バッジ＋あと何回 ---- */
+      #pBundleNum {
+        position: absolute; left: -13px; top: -13px; z-index: 5; width: 34px; height: 34px; border-radius: 50%;
+        background: #DB2777; color: #fff; font-weight: 900; font-size: 1.15rem; line-height: 34px; text-align: center;
+        border: 2.5px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.45);
+      }
+      #pBundle.fake #pBundleNum { background: #1F2937; border-color: #9CA3AF; }
+      #pRemain {
+        position: absolute; left: 0; right: 0; top: calc(15% + 6.6rem); z-index: 6; text-align: center;
+        font-size: 1rem; font-weight: 900; color: #FFE4F0; text-shadow: 0 2px 8px rgba(0,0,0,.6); pointer-events: none; min-height: 1.3em;
+      }
+      #pTapDots span { font-size: .72rem; font-weight: 900; color: rgba(255,255,255,.75); display: flex; align-items: center; justify-content: center; }
+      #pTapDots span.hit { color: #3A2A00; }
+      /* ---- ステージ4：波紋＋完全沈み ---- */
+      .i-ripple {
+        position: absolute; left: 56%; top: 46.5%; z-index: 3; border: 2.5px solid rgba(186,230,253,.75); border-radius: 50%;
+        width: 34px; height: 12px; transform: translate(-50%,-50%) scale(.4); opacity: 0; pointer-events: none;
+      }
+      .i-ripple.go-s { animation: rippleS .55s ease-out; }
+      .i-ripple.go-l { animation: rippleL .7s ease-out; border-color: rgba(255,217,59,.9); }
+      @keyframes rippleS { 0% { opacity: .9; transform: translate(-50%,-50%) scale(.4); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(1.5); } }
+      @keyframes rippleL { 0% { opacity: 1; transform: translate(-50%,-50%) scale(.5); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(3.1); } }
+      #iBobber.pre { animation: bobberPre .24s ease-in-out infinite alternate; }
+      @keyframes bobberPre { from { margin-top: 0; } to { margin-top: 3px; } }
+      #iBobber.sunk .btop { background: #FDE047; }
+      /* ---- ステージ5：番号マーカー＋お手本の光 ---- */
+      #bMarkers span { display: flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 900; color: rgba(255,255,255,.8); }
+      #bMarkers span.next { border-color: var(--gold); transform: scale(1.22); box-shadow: 0 0 10px rgba(255,217,59,.7); }
+      #bMarkers.faint span { opacity: .55; }
+      #bMarkers.faint span.rung, #bMarkers.faint span.hit { opacity: 1; }
+      #bBellWrap.demo-glow { filter: drop-shadow(0 0 20px rgba(255,217,59,.85)); }
+      #bBellWrap.myturn { filter: drop-shadow(0 0 13px rgba(196,181,253,.65)); }
+      /* ---- ステージ6：レーン発光＋ロングノート充填 ---- */
+      #lStaff.glow .line { background: rgba(255,240,190,.75); box-shadow: 0 -16px 0 rgba(255,240,190,.3), 0 16px 0 rgba(255,240,190,.3), 0 0 18px rgba(255,217,59,.5); }
+      .l-note .l-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 99px; background: rgba(255,255,255,.55); pointer-events: none; }
+      .l-note.holding-note { box-shadow: 0 0 22px rgba(255,217,59,1), 0 0 6px #fff; }
+      /* ---- リザルト：コンボ欄 ---- */
+      .breakdown .c-combo .n { color: #FDE047; }
+      body.anim-off .hitstop, body.anim-off .i-ripple, body.anim-off #gSpringWrap.pre, body.anim-off #iBobber.pre { animation: none !important; }
+      @media (prefers-reduced-motion: reduce) {
+        .hitstop, .i-ripple.go-s, .i-ripple.go-l, #gSpringWrap.pre, #iBobber.pre { animation: none !important; }
+      }
     </style>
   </head>
   <body>
@@ -1315,6 +1404,7 @@
           <div id="gSpringWrap" aria-hidden="true">
             <svg id="gGauge" viewBox="0 0 280 280">
               <circle class="gauge-bg" cx="140" cy="140" r="118" />
+              <circle id="gGaugeZone" cx="140" cy="140" r="118" transform="rotate(-90 140 140)" stroke-dasharray="66.7 674.7" stroke-dashoffset="33.4" />
               <circle class="gauge-fill" id="gGaugeFill" cx="140" cy="140" r="118" transform="rotate(-90 140 140)" stroke-dasharray="741.4" stroke-dashoffset="741.4" />
               <circle id="gGaugeTarget" cx="140" cy="22" r="9" />
             </svg>
@@ -1322,7 +1412,10 @@
             <div id="gSpringCore"></div>
           </div>
           <div id="gCueBanner" aria-hidden="true"></div>
+          <div id="gNextBadge" aria-hidden="true"></div>
           <div id="gSubFeedback" aria-hidden="true"></div>
+          <div id="gCombo" class="combo-badge" aria-hidden="true"></div>
+          <div id="gDoneRow" class="done-row" aria-hidden="true"></div>
           <div id="gSparkLayer" aria-hidden="true"></div>
           <div id="gAobeeWrap">
             <div id="gBubble"></div>
@@ -1401,9 +1494,13 @@
           <div class="p-counter" aria-hidden="true"></div>
           <div id="pPost" aria-hidden="true"><div class="slot"></div><div class="plabel">POST</div></div>
           <div class="p-plane" aria-hidden="true"></div>
-          <div id="pBundle" aria-hidden="true"><div class="letter"></div></div>
+          <div id="pBundle" aria-hidden="true"><div class="letter"></div><div id="pBundleNum">3</div></div>
           <div id="pCallout" aria-hidden="true"></div>
           <div id="pTapDots" aria-hidden="true"></div>
+          <div id="pRemain" aria-hidden="true"></div>
+          <div id="pCombo" class="combo-badge" aria-hidden="true"></div>
+          <div id="pDoneRow" class="done-row" aria-hidden="true"></div>
+          <div id="pReason" class="reason-tag" aria-hidden="true"></div>
           <div id="pAobeeWrap" class="charwrap">
             <div class="cbubble" id="pBubble"></div>
             <svg class="sweat l" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 C12 2 4 12 4 16 A8 8 0 0 0 20 16 C20 12 12 2 12 2Z" fill="#7DD3FC" /></svg>
@@ -1451,7 +1548,7 @@
             <div class="panel">
               <h3>れんしゅう おわり！</h3>
               <p class="aobee-line" id="pDoneLine">合図は覚えたかな？</p>
-              <p class="explain">ほんばんは回数の目印なし。掛け声と束の大きさだけが頼りだよ。</p>
+              <p class="explain">ほんばんでも数字バッジと拍ドットは出るよ。掛け声とセットで数えていこう。</p>
               <div class="btns">
                 <button class="btn" id="btnPostToMain" type="button">ほんばんへ</button>
                 <button class="btn sub" id="btnPostPracticeAgain" type="button">もういちど れんしゅう</button>
@@ -1484,8 +1581,12 @@
           <div id="iRod" aria-hidden="true"></div>
           <div id="iLine" aria-hidden="true"></div>
           <div id="iBobber" aria-hidden="true"><div class="btop"></div><div class="bbot"></div></div>
+          <div id="iRipple" class="i-ripple" aria-hidden="true"></div>
           <svg id="iSquid" viewBox="0 0 60 80" aria-hidden="true"><path d="M30 4 C40 16 44 26 44 38 L40 38 L42 56 L36 44 L33 62 L30 46 L27 62 L24 44 L18 56 L20 38 L16 38 C16 26 20 16 30 4Z" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="2"/><circle cx="24" cy="30" r="3" fill="#0B2B4A"/><circle cx="36" cy="30" r="3" fill="#0B2B4A"/></svg>
           <div id="iCallout" aria-hidden="true"></div>
+          <div id="iCombo" class="combo-badge" aria-hidden="true"></div>
+          <div id="iCaughtRow" class="done-row" aria-hidden="true"></div>
+          <div id="iReason" class="reason-tag" aria-hidden="true"></div>
           <div id="iAobeeWrap" class="charwrap">
             <div class="cbubble" id="iBubble"></div>
             <svg class="sweat l" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 C12 2 4 12 4 16 A8 8 0 0 0 20 16 C20 12 12 2 12 2Z" fill="#7DD3FC" /></svg>
@@ -1533,7 +1634,7 @@
             <div class="panel">
               <h3>れんしゅう おわり！</h3>
               <p class="aobee-line" id="iDoneLine">我慢のコツは掴めたかな？</p>
-              <p class="explain">ほんばんは声かけなし。ウキの動きだけを見て、静かに待ってね。</p>
+              <p class="explain">ほんばんは最初の2回だけ声かけあり。ウキが全部沈む瞬間を見て、静かに待ってね。</p>
               <div class="btns">
                 <button class="btn" id="btnIkaToMain" type="button">ほんばんへ</button>
                 <button class="btn sub" id="btnIkaPracticeAgain" type="button">もういちど れんしゅう</button>
@@ -1583,6 +1684,9 @@
           </div>
           <div id="bPhase" aria-hidden="true"></div>
           <div id="bMarkers" aria-hidden="true"></div>
+          <div id="bCombo" class="combo-badge" aria-hidden="true"></div>
+          <div id="bDoneRow" class="done-row" aria-hidden="true"></div>
+          <div id="bReason" class="reason-tag" aria-hidden="true"></div>
           <div id="bAobeeWrap" class="charwrap">
             <div class="cbubble" id="bBubble"></div>
             <svg class="sweat l" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 C12 2 4 12 4 16 A8 8 0 0 0 20 16 C20 12 12 2 12 2Z" fill="#7DD3FC" /></svg>
@@ -1671,6 +1775,7 @@
           <div id="lMic" aria-hidden="true"></div>
           <div id="lCallout" aria-hidden="true"></div>
           <div id="lCombo" aria-hidden="true"></div>
+          <div id="lReason" class="reason-tag" aria-hidden="true"></div>
           <div id="lAobeeWrap" class="charwrap">
             <div class="cbubble" id="lBubble"></div>
             <svg class="sweat l" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 C12 2 4 12 4 16 A8 8 0 0 0 20 16 C20 12 12 2 12 2Z" fill="#7DD3FC" /></svg>
@@ -1745,6 +1850,7 @@
           <div class="cell c-perfect"><span class="n" id="nPerfect">0</span><span class="l">PERFECT</span></div>
           <div class="cell c-good"><span class="n" id="nGood">0</span><span class="l">GOOD</span></div>
           <div class="cell c-miss"><span class="n" id="nMiss">0</span><span class="l">MISS</span></div>
+          <div class="cell c-combo"><span class="n" id="nMaxCombo">―</span><span class="l">MAX COMBO</span></div>
         </div>
         <p id="bestNote"></p>
         <div class="result-btns">
@@ -1956,6 +2062,45 @@
       if (!AC) return; var t = AC.currentTime + 0.05;
       var seq = [72, 76, 79, 84, 79, 84];
       for (var i = 0; i < seq.length; i++) tone({ t: t + i * 0.13, type: 'square', f0: midiHz(seq[i]), dur: 0.16, gain: 0.09 });
+    }
+    /* ================= 改善パス共通：コンボ／ヒットストップ（描画と音だけ。判定・補正時計には一切触らない） ================= */
+    function sndComboRise(combo) {
+      if (!AC) return;
+      var steps = Math.min(Math.max(combo - 1, 0), 12);
+      var base = 1047 * Math.pow(2, steps / 12);
+      var t = AC.currentTime;
+      tone({ t: t + 0.02, type: 'sine', f0: base, dur: 0.13, gain: 0.07 });
+      tone({ t: t + 0.02, type: 'sine', f0: base * 2, dur: 0.1, gain: 0.032 });
+      tone({ t: t, type: 'sine', f0: 196, dur: 0.1, gain: 0.06 });
+    }
+    function fxHitStop(el) {
+      if (!el || !optAnimOn) return;
+      el.classList.remove('hitstop'); void el.offsetWidth; el.classList.add('hitstop');
+      setTimeout(function () { el.classList.remove('hitstop'); }, 160);
+    }
+    function comboUp(sess, el) {
+      if (!sess) return;
+      sess.combo = (sess.combo || 0) + 1;
+      if (sess.combo > (sess.maxCombo || 0)) sess.maxCombo = sess.combo;
+      if (el) {
+        el.textContent = sess.combo >= 2 ? sess.combo + ' コンボ！' : '';
+        el.classList.toggle('hot', sess.combo >= 6);
+        el.classList.remove('pop'); void el.offsetWidth;
+        if (sess.combo >= 2) el.classList.add('pop');
+      }
+      if (sess.combo >= 2) sndComboRise(sess.combo);
+    }
+    function comboReset(sess, el) {
+      if (!sess) return;
+      sess.combo = 0;
+      if (el) { el.textContent = ''; el.classList.remove('hot'); }
+    }
+    function showReason(el, text, ms) {
+      if (!el) return;
+      el.textContent = text;
+      el.classList.add('show');
+      if (el._rt) clearTimeout(el._rt);
+      el._rt = setTimeout(function () { el.classList.remove('show'); }, ms || 1500);
     }
 
     /* ================= 楽曲データ（BPM112・チップチューン風ループ） ================= */
@@ -2649,6 +2794,8 @@
       $('nPerfect').textContent = counts.perfect;
       $('nGood').textContent = counts.good;
       $('nMiss').textContent = counts.miss;
+      var mcEl = $('nMaxCombo');
+      if (mcEl) mcEl.textContent = (extra && typeof extra.maxCombo === 'number') ? String(extra.maxCombo) : '―';
       // ベスト評価の保存（ステージごとに別キー）
       var bestKey = stage === 'gear' ? 'aobeeGearBest'
         : stage === 'post' ? 'aobeePostBest'
@@ -2837,6 +2984,7 @@
         diffs: [], caught: 0, finished: false,
         schedTimer: null, rafId: null, lastCount: -1, lastFrame: 0,
         holding: null, angle: 0, vel: 0, fill: 0, lastTickStep: -1,
+        combo: 0, maxCombo: 0, _badge: null,
         subOverride: null, _banner: null, _sub: null
       };
       $('gCueTotal').textContent = cues.length;
@@ -2864,10 +3012,14 @@
     }
     function resetSpringVisuals() {
       var wrap = $('gSpringWrap');
-      if (wrap) wrap.classList.remove('rust', 'ready', 'holding', 'popped');
+      if (wrap) wrap.classList.remove('rust', 'ready', 'holding', 'popped', 'pre', 'next-long');
       var gearEl = $('gSpringGear'); if (gearEl) gearEl.style.transform = 'rotate(0deg)';
       var fillEl = $('gGaugeFill'); if (fillEl) { fillEl.style.strokeDashoffset = String(GAUGE_C); fillEl.style.stroke = ''; }
       var tgt = $('gGaugeTarget'); if (tgt) tgt.classList.remove('show');
+      var zone = $('gGaugeZone'); if (zone) zone.classList.remove('show', 'faint');
+      var badge = $('gNextBadge'); if (badge) { badge.textContent = ''; badge.className = ''; }
+      var cb = $('gCombo'); if (cb) cb.textContent = '';
+      var dr = $('gDoneRow'); if (dr) dr.innerHTML = '';
       var b = $('gCueBanner'); if (b) { b.textContent = ''; b.classList.remove('rust'); }
       var sb = $('gSubFeedback'); if (sb) sb.textContent = '';
       var ci = $('gCountIn'); if (ci) ci.textContent = '';
@@ -2932,10 +3084,10 @@
       }
       // 見た目の反映
       var wrap = $('gSpringWrap');
-      $('gSpringGear').style.transform = 'rotate(' + s.angle.toFixed(1) + 'deg)';
+      $('gSpringGear').style.transform = 'rotate(' + s.angle.toFixed(1) + 'deg)' + (s.holding ? ' scale(' + (1 + Math.min(1, s.fill) * 0.07).toFixed(3) + ')' : '');
       var fillEl = $('gGaugeFill');
       fillEl.style.strokeDashoffset = (GAUGE_C * (1 - Math.min(1.18, s.fill))).toFixed(1);
-      fillEl.style.stroke = s.fill > 1 ? '#F87171' : '';
+      fillEl.style.stroke = s.fill > 1 ? '#F87171' : (s.holding && s.fill > 0.8 ? '#FFE873' : '');
       // さびゼンマイ接近で錆色に／合図接近で光る
       var rust = false, ready = false, nextCue = null;
       for (i = 0; i < s.cues.length; i++) {
@@ -2948,9 +3100,28 @@
       wrap.classList.toggle('rust', rust);
       wrap.classList.toggle('ready', ready && !rust);
       wrap.classList.toggle('holding', !!s.holding);
-      // 練習のみ：離す位置の目印（ゲージ上端の丸）
+      // 予告：次の合図が近いと軽く鼓動し、なが巻きは色で予告する
+      wrap.classList.toggle('pre', !!(!s.holding && nextCue && nextCue.type !== 'f' && now >= nextCue.preT && now < nextCue.pressT));
+      wrap.classList.toggle('next-long', !!(!s.holding && nextCue && nextCue.type === 'l' && now >= nextCue.preT - SPB_G && now < nextCue.pressT));
+      // PERFECTゾーン帯：巻き中は常時表示、合図前は練習＋本番の最初3回だけ薄く予告
+      var zone = $('gGaugeZone');
+      var zoneShow = !!s.holding;
+      var zoneFaint = !zoneShow && !!nextCue && nextCue.type !== 'f' && (s.mode === 'practice' || nextCue.idx < 3) && now >= nextCue.pressT - 2 * SPB_G && now <= nextCue.relT;
+      zone.classList.toggle('show', zoneShow);
+      zone.classList.toggle('faint', zoneFaint);
+      // 次バネ予告バッジ（短い／長い／錆を、押す前に色と文字で区別）
+      var badge = $('gNextBadge'), bTxt = '', bCls = '';
+      if (!s.holding && nextCue) {
+        if (nextCue.type === 'f' && rust) { bTxt = 'さびゼンマイ！ さわっちゃダメ'; bCls = 'rust'; }
+        else if (nextCue.type !== 'f' && now >= nextCue.preT - SPB_G && now < nextCue.pressT) {
+          bTxt = nextCue.type === 's' ? 'つぎ：みじか巻き（2拍まく）' : 'つぎ：なが巻き（4拍まく）';
+          bCls = nextCue.type === 'l' ? 'long' : '';
+        }
+      }
+      if (s._badge !== bTxt) { s._badge = bTxt; badge.textContent = bTxt; badge.className = bTxt ? 'show ' + bCls : ''; }
+      // 練習＋本番の最初3回：離す位置の目印（ゲージ上端の丸）
       var tgt = $('gGaugeTarget');
-      var showTgt = s.mode === 'practice' && nextCue && nextCue.type !== 'f' && now >= nextCue.pressT - 2 * SPB_G && now <= nextCue.relT + GOOD_MS / 1000;
+      var showTgt = nextCue && nextCue.type !== 'f' && (s.mode === 'practice' || nextCue.idx < 3) && now >= nextCue.pressT - 2 * SPB_G && now <= nextCue.relT + GOOD_MS / 1000;
       tgt.classList.toggle('show', !!showTgt);
       gearBannerUpdate(now, nextCue, rust);
       if (now >= s.endT && !s.finished) { finishGearSession(); return; }
@@ -2961,10 +3132,9 @@
       var txt = '', cls = '', sub = '';
       if (s.holding) {
         var cue = s.holding.cue;
-        if (s.mode === 'practice') {
-          if (now >= cue.relT - GOOD_MS / 1000) txt = 'はなす！';
-          else { txt = 'まいて…'; sub = 'あと ' + Math.max(1, Math.ceil((cue.relT - now) / SPB_G)) + ' 拍'; }
-        } else txt = 'まいて…';
+        var guided = s.mode === 'practice' || cue.idx < 3;
+        if (now >= cue.relT - GOOD_MS / 1000) txt = 'はなす！';
+        else { txt = 'まいて…'; if (guided) sub = 'あと ' + Math.max(1, Math.ceil((cue.relT - now) / SPB_G)) + ' 拍'; }
       } else if (nextCue) {
         if (nextCue.type === 'f') {
           if (rust && s.mode === 'practice') { txt = 'さびゼンマイ…'; cls = 'rust'; sub = 'さわっちゃダメ！'; }
@@ -3041,12 +3211,23 @@
     }
     /* ---- 工房の判定（判定されるのは「離した瞬間」） ---- */
     function gRegisterDiff(cue, diffMs) { cue.diffMs = diffMs; gSession.diffs.push(diffMs); }
+    function gAddDone() {
+      var row = $('gDoneRow'); if (!row) return;
+      var sp = document.createElement('span');
+      sp.innerHTML = '<svg viewBox="-14 -14 28 28" aria-hidden="true"><use href="#gearShape" style="color:#FFC93B" /></svg>';
+      row.appendChild(sp);
+      void sp.offsetWidth;
+      sp.classList.add('on');
+    }
     function gJudgeRelease(cue, grade, diffMs) {
       cue.judged = true; cue.result = grade;
       gRegisterDiff(cue, diffMs);
       if (grade === 'PERFECT') { gSession.counts.perfect++; sndReleasePerfect(); } else { gSession.counts.good++; sndReleaseGood(); }
       gSession.caught += 1;
       $('gCatchCount').textContent = String(gSession.caught);
+      comboUp(gSession, $('gCombo'));
+      if (grade === 'PERFECT') fxHitStop($('gWorkshop'));
+      gAddDone();
       gSession.vel = 760; // 溜めた分だけ歯車が一気に回る
       gSparks();
       gAobeeReact(grade === 'PERFECT' ? 'perfect' : 'spinjump');
@@ -3059,12 +3240,13 @@
       cue.judged = true; cue.result = 'MISS';
       gRegisterDiff(cue, diffMs);
       gSession.counts.miss++;
+      comboReset(gSession, $('gCombo'));
       sndUnderwind();
       gSession.vel = -560;
       gAobeeReact('pulled');
+      gSession.subOverride = { text: 'はなし時：はやい（巻き不足）', until: AC.currentTime - calibSec + 1.4 };
       if (gSession.mode === 'practice') {
         gShowFeedback('はやい！', 'fb-early');
-        gSession.subOverride = { text: 'はなし時：はやい（巻き不足）', until: AC.currentTime - calibSec + 1.4 };
       } else gShowFeedback('MISS', 'fb-miss');
       if (gSession.mode === 'main' && gSession.counts.miss % 3 === 0) gSetBubble('……仕様です', 1300);
     }
@@ -3073,6 +3255,7 @@
       cue.judged = true; cue.result = 'MISS';
       gRegisterDiff(cue, diffMs);
       gSession.counts.miss++;
+      comboReset(gSession, $('gCombo'));
       sndOverwind();
       gSession.vel = 0;
       var wrap = $('gSpringWrap');
@@ -3080,9 +3263,9 @@
       setTimeout(function () { wrap.classList.remove('popped'); }, 540);
       gAobeeReact('biyoon');
       gShake();
+      gSession.subOverride = { text: 'はなし時：おそい（巻きすぎ）', until: AC.currentTime - calibSec + 1.4 };
       if (gSession.mode === 'practice') {
         gShowFeedback('おそい！', 'fb-late');
-        gSession.subOverride = { text: 'はなし時：おそい（巻きすぎ）', until: AC.currentTime - calibSec + 1.4 };
       } else gShowFeedback('MISS', 'fb-miss');
       if (gSession.mode === 'main' && gSession.counts.miss % 3 === 0) gSetBubble('……仕様です', 1300);
     }
@@ -3090,25 +3273,29 @@
       // 押し始め自体を逃した
       cue.judged = true; cue.result = 'MISS';
       gSession.counts.miss++;
+      comboReset(gSession, $('gCombo'));
       sndMiss();
       gAobeeReact(pickFailKind());
+      gSession.subOverride = { text: 'おしはじめ：おそい（合図で押しはじめる）', until: AC.currentTime - calibSec + 1.4 };
       if (gSession.mode === 'practice') {
         gShowFeedback('おそい！', 'fb-late');
-        gSession.subOverride = { text: '合図で押しはじめるんだよ', until: AC.currentTime - calibSec + 1.4 };
       } else gShowFeedback('MISS', 'fb-miss');
     }
     function gJudgeRustHit(cue) {
       cue.judged = true; cue.result = 'MISS';
       gSession.counts.miss++;
+      comboReset(gSession, $('gCombo'));
       sndRustHit();
       gAobeeReact(pickFailKind());
       gShake();
+      gSession.subOverride = { text: 'さびゼンマイは押さない（見送りが正解）', until: AC.currentTime - calibSec + 1.4 };
       gShowFeedback(gSession.mode === 'practice' ? 'フェイント！' : 'MISS', 'fb-miss');
       if (gSession.mode === 'practice') gSetBubble('さびゼンマイは押さないんだよ', 1500);
     }
     function gJudgeAvoided(cue) {
       cue.judged = true; cue.result = 'PERFECT';
       gSession.counts.perfect++;
+      comboUp(gSession, $('gCombo'));
       sndPoof();
       if (gSession.mode === 'practice') gShowFeedback('よけた！', 'fb-good');
     }
@@ -3192,6 +3379,7 @@
       var counts = { perfect: gSession.counts.perfect, good: gSession.counts.good, miss: gSession.counts.miss };
       var diffs = gSession.diffs.slice();
       var total = gSession.cues.length;
+      var maxC = gSession.maxCombo || 0;
       var sRef = gSession;
       setTimeout(function () {
         if (gSession !== sRef) return;
@@ -3202,7 +3390,7 @@
           $('gDonePanel').classList.remove('hidden');
         } else {
           gSession = null;
-          showResult(counts, diffs, total, 'gear');
+          showResult(counts, diffs, total, 'gear', { maxCombo: maxC });
         }
       }, 650);
     }
@@ -3222,14 +3410,14 @@
         $('gIntroTitle').textContent = 'はぐるま工房・ねじ巻き ・ れんしゅう';
         $('gIntroLine').textContent = 'あおびーに任せてよ！';
         $('gIntroCues').classList.remove('hidden');
-        $('gIntroNote').textContent = 'れんしゅうでは、離す目印と「おしはじめ／はなし時」の早い・遅いが出るよ。';
-        $('gHintBar').textContent = '押しっぱなし → ピッタリの拍で離す！（指が画面の外に出たら離した扱い）／ スペース長押しでもOK';
+        $('gIntroNote').textContent = 'れんしゅうでは、離す目印と「おしはじめ／はなし時」の早い・遅いが出るよ。巻き中はゲージの緑の帯が「離すゾーン」だよ。';
+        $('gHintBar').textContent = '押しっぱなし → ゲージが緑の帯に届いたら離す！（指が画面の外に出たら離した扱い）／ スペース長押しでもOK';
       } else {
         chip.textContent = 'ほんばん'; chip.className = 'chip gear';
         $('gIntroTitle').textContent = 'はぐるま工房・ねじ巻き ・ ほんばん';
         $('gIntroLine').textContent = 'あおびーに任せてよ！';
         $('gIntroCues').classList.add('hidden');
-        $('gIntroNote').textContent = '目印はなし。合図と音楽の拍だけを頼りに、ピッタリの拍で離してね。全16回の合図、最後まで集中！';
+        $('gIntroNote').textContent = '巻き中はゲージの緑の帯が離す目印。最初の3回だけ薄いガイドも出るよ。失敗すると理由が小さく出るよ。全16回の合図、最後まで集中！';
         $('gHintBar').textContent = '押しっぱなし → ピッタリの拍で離す！（指が画面の外に出たら離した扱い）／ スペース長押しでもOK';
       }
       $('gCatchCount').textContent = '0';
@@ -3408,7 +3596,7 @@
         counts: { perfect: 0, good: 0, miss: 0 },
         diffs: [], caught: 0, finished: false,
         schedTimer: null, rafId: null, lastCount: -1,
-        countMiss: 0, timingMiss: 0, _call: null, _dotsKey: ''
+        countMiss: 0, timingMiss: 0, _call: null, _dotsKey: '', combo: 0, maxCombo: 0, _remain: ''
       };
       $('pCueTotal').textContent = cues.length;
       $('pCatchCount').textContent = '0';
@@ -3434,9 +3622,13 @@
     }
     function resetPostVisuals() {
       var b = $('pBundle');
-      if (b) { b.className = ''; b.innerHTML = '<div class="letter"></div>'; delete b.dataset.idx; }
+      if (b) { b.className = ''; b.innerHTML = '<div class="letter"></div><div id="pBundleNum">3</div>'; delete b.dataset.idx; }
       var c = $('pCallout'); if (c) c.textContent = '';
       var d = $('pTapDots'); if (d) d.innerHTML = '';
+      var rm = $('pRemain'); if (rm) rm.textContent = '';
+      var cb = $('pCombo'); if (cb) cb.textContent = '';
+      var dr = $('pDoneRow'); if (dr) dr.innerHTML = '';
+      var rs = $('pReason'); if (rs) rs.classList.remove('show');
       var ci = $('pCountIn'); if (ci) ci.textContent = '';
     }
     function postCallText(cue) {
@@ -3474,14 +3666,19 @@
         }
         var ct = postCallText(showCue);
         if (s._call !== ct) { s._call = ct; callEl.textContent = ct; }
-        if (s.mode === 'practice' && showCue.n > 0) {
-          var key = showCue.idx + ':' + showCue.hits;
+        var numEl = $('pBundleNum');
+        if (numEl) numEl.textContent = showCue.n === 0 ? '✕' : String(showCue.n);
+        var rmTxt = showCue.n === 0 ? '黒い封筒は見送る！（叩かない）' : ('あと ' + Math.max(0, showCue.n - showCue.hits) + ' 回');
+        if (s._remain !== rmTxt) { s._remain = rmTxt; $('pRemain').textContent = rmTxt; }
+        if (showCue.n > 0) {
+          var nextNow = showCue.hits < showCue.n && now >= showCue.times[showCue.hits] - SPB_P * 0.5 ? 1 : 0;
+          var key = showCue.idx + ':' + showCue.hits + ':' + nextNow;
           if (s._dotsKey !== key) {
             s._dotsKey = key;
             var html = '';
             for (i = 0; i < showCue.n; i++) {
               var cls = i < showCue.hits ? 'hit' : (i === showCue.hits && now >= showCue.times[i] - SPB_P * 0.5 ? 'now' : '');
-              html += '<span class="' + cls + '"></span>';
+              html += '<span class="' + cls + '">' + (i + 1) + '</span>';
             }
             dotsEl.innerHTML = html;
           }
@@ -3489,6 +3686,7 @@
       } else {
         if (bundle.className && bundle.className.indexOf('fly') < 0 && bundle.className.indexOf('scatter') < 0) { bundle.className = ''; delete bundle.dataset.idx; }
         if (s._call !== '') { s._call = ''; callEl.textContent = ''; }
+        if (s._remain) { s._remain = ''; $('pRemain').textContent = ''; }
         if (dotsEl.innerHTML) dotsEl.innerHTML = '';
         s._dotsKey = '';
       }
@@ -3516,6 +3714,10 @@
       sndDeliver();
       pSession.caught += 1;
       $('pCatchCount').textContent = String(pSession.caught);
+      comboUp(pSession, $('pCombo'));
+      if (grade === 'PERFECT') fxHitStop($('pOffice'));
+      var dr = $('pDoneRow');
+      if (dr) { var dsp = document.createElement('span'); dsp.className = 'mini-letter'; dr.appendChild(dsp); void dsp.offsetWidth; dsp.classList.add('on'); }
       var b = $('pBundle');
       var postEl = $('pPost');
       if (postEl) { // 見た目専用：束の中心→ポスト投入口の中心までの移動量を実測して放物線飛行に渡す
@@ -3531,6 +3733,7 @@
     function pJudgeScatter(cue, kind) {
       cue.judged = true; cue.result = 'MISS';
       pSession.counts.miss++;
+      comboReset(pSession, $('pCombo'));
       if (kind === 'count') pSession.countMiss++; else pSession.timingMiss++;
       sndScatter();
       var b = $('pBundle');
@@ -3544,25 +3747,29 @@
       if (pSession.mode === 'practice') {
         cShowFb($('pFeedback'), kind === 'count' ? '回数がちがう！' : '拍がズレた！', 'fb-miss');
         if (kind === 'count') cSetBubble($('pBubble'), '回数を数えて叩くんだよ', 1500);
-      } else cShowFb($('pFeedback'), 'MISS', 'fb-miss');
+      } else cShowFb($('pFeedback'), kind === 'count' ? '回数がちがう！' : '拍がズレた！', 'fb-miss');
+      showReason($('pReason'), kind === 'count' ? ('叩いた回数：' + cue.hits + '回（正解は' + cue.n + '回）') : '拍がズレた（音楽の拍に合わせて叩いて）', 1500);
       if (pSession.mode === 'main' && pSession.counts.miss % 3 === 0) cSetBubble($('pBubble'), '……仕様です', 1300);
     }
     function pJudgeIncomplete(cue) { pJudgeScatter(cue, 'count'); }
     function pJudgeFakeHit(cue) {
       cue.judged = true; cue.result = 'MISS';
       pSession.counts.miss++;
+      comboReset(pSession, $('pCombo'));
       pSession.countMiss++;
       sndScatter();
       sndMiss();
       var b = $('pBundle');
       if (b.dataset.idx === String(cue.idx)) { b.className = 'show scatter fake'; pClearBundleLater(cue.idx); }
       cReact($('pAobeeWrap'), pickFailKind());
-      cShowFb($('pFeedback'), pSession.mode === 'practice' ? 'フェイント！' : 'MISS', 'fb-miss');
+      cShowFb($('pFeedback'), 'フェイント！', 'fb-miss');
+      showReason($('pReason'), '黒い封筒（✕）は叩かず見送るのが正解', 1500);
       if (pSession.mode === 'practice') cSetBubble($('pBubble'), '黒い封筒は見送るんだよ', 1500);
     }
     function pJudgeAvoided(cue) {
       cue.judged = true; cue.result = 'PERFECT';
       pSession.counts.perfect++;
+      comboUp(pSession, $('pCombo'));
       sndPoof();
       if (pSession.mode === 'practice') cShowFb($('pFeedback'), '見送った！', 'fb-good');
     }
@@ -3614,7 +3821,7 @@
       var counts = { perfect: pSession.counts.perfect, good: pSession.counts.good, miss: pSession.counts.miss };
       var diffs = pSession.diffs.slice();
       var total = pSession.cues.length;
-      var extra = { countMiss: pSession.countMiss, timingMiss: pSession.timingMiss };
+      var extra = { countMiss: pSession.countMiss, timingMiss: pSession.timingMiss, maxCombo: pSession.maxCombo || 0 };
       var sRef = pSession;
       setTimeout(function () {
         if (pSession !== sRef) return;
@@ -3645,14 +3852,14 @@
         $('pIntroTitle').textContent = 'テルの郵便配達 ・ れんしゅう';
         $('pIntroLine').textContent = 'あおびーに任せてよ！';
         $('pIntroCues').classList.remove('hidden');
-        $('pIntroNote').textContent = 'れんしゅうでは、残り回数の丸と「つぎの拍」の目印が出るよ。';
+        $('pIntroNote').textContent = 'れんしゅうでは、残り回数の丸と「つぎの拍」の目印が出るよ。束の数字バッジ（2／3／4）が叩く回数だよ。';
         $('pHintBar').textContent = '束が出たら、拍に合わせて数えてタップ！（ボタン以外）／ スペースキーでもOK';
       } else {
         chip.textContent = 'ほんばん'; chip.className = 'chip post';
         $('pIntroTitle').textContent = 'テルの郵便配達 ・ ほんばん';
         $('pIntroLine').textContent = 'あおびーに任せてよ！';
         $('pIntroCues').classList.add('hidden');
-        $('pIntroNote').textContent = '目印はなし。掛け声と束の大きさだけを頼りにしてね。全15束、最後まで集中！';
+        $('pIntroNote').textContent = '束の数字バッジと拍ドット（あと何回）は本番でも出るよ。黒い封筒（✕）は見送ってね。全15束、最後まで集中！';
         $('pHintBar').textContent = '束が出たら、拍に合わせて数えてタップ！（ボタン以外）／ スペースキーでもOK';
       }
       $('pCatchCount').textContent = '0';
@@ -3749,7 +3956,7 @@
         events: events, evIdx: 0, cues: cues,
         counts: { perfect: 0, good: 0, miss: 0 },
         diffs: [], caught: 0, finished: false,
-        schedTimer: null, rafId: null, lastCount: -1, earlyTaps: 0, _call: null
+        schedTimer: null, rafId: null, lastCount: -1, earlyTaps: 0, _call: null, combo: 0, maxCombo: 0, _dipState: ''
       };
       $('iCueTotal').textContent = cues.length;
       $('iCatchCount').textContent = '0';
@@ -3774,8 +3981,11 @@
       resetIkaVisuals();
     }
     function resetIkaVisuals() {
-      var b = $('iBobber'); if (b) b.style.transform = 'translate(-50%, 0px)';
+      var b = $('iBobber'); if (b) { b.style.transform = 'translate(-50%, 0px)'; b.classList.remove('sunk', 'pre'); }
       var c = $('iCallout'); if (c) c.textContent = '';
+      var cb = $('iCombo'); if (cb) cb.textContent = '';
+      var cr = $('iCaughtRow'); if (cr) cr.innerHTML = '';
+      var rs = $('iReason'); if (rs) rs.classList.remove('show');
       var ci = $('iCountIn'); if (ci) ci.textContent = '';
       var sea = $('iSea'); if (sea) sea.classList.remove('inked');
       var sq = $('iSquid'); if (sq) sq.classList.remove('jump');
@@ -3815,12 +4025,22 @@
         if (dh >= -0.06 && dh <= 0.34) dip += 22 * (dh < 0 ? 0.4 : (1 - Math.max(0, dh - 0.1) / 0.24));
       }
       $('iBobber').style.transform = 'translate(-50%, ' + dip.toFixed(1) + 'px)';
+      // 沈み込みの段階を波紋と色で視覚化（ツンツン＝小さい波紋／本アタリ＝大きい波紋＋ウキが金色に）
+      var bobEl = $('iBobber');
+      bobEl.classList.toggle('sunk', dip > 15);
+      bobEl.classList.toggle('pre', !!(act && now < act.honT && now >= act.honT - SPB_I));
+      var dipState = dip > 15 ? 'l' : dip > 3.5 ? 's' : '';
+      if (dipState && dipState !== s._dipState) {
+        var rp = $('iRipple');
+        if (rp) { rp.classList.remove('go-s', 'go-l'); void rp.offsetWidth; rp.classList.add(dipState === 'l' ? 'go-l' : 'go-s'); }
+      }
+      s._dipState = dipState;
       // ツンツン中はあおびーが前のめりに緊張（見た目のみ）
       var tense = !!(act && now < act.honT - GOOD_MS / 1000);
       if (s._tense !== tense) { s._tense = tense; $('iAobeeWrap').classList.toggle('tense', tense); }
-      // 練習の声かけ
+      // 声かけ（練習は常時、本番は最初の2回だけフェード式ガイド）
       var call = '';
-      if (s.mode === 'practice' && act) {
+      if (act && (s.mode === 'practice' || act.idx < 2)) {
         if (now >= act.honT - GOOD_MS / 1000) call = 'いまだ！';
         else if (now >= act.tsunT[0] - 0.1) call = 'まって… ツンツンだよ';
       }
@@ -3835,6 +4055,10 @@
       sndSplash();
       iSession.caught += 1;
       $('iCatchCount').textContent = String(iSession.caught);
+      comboUp(iSession, $('iCombo'));
+      if (grade === 'PERFECT') fxHitStop($('iSea'));
+      var cr = $('iCaughtRow');
+      if (cr) { var csp = document.createElement('span'); csp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 C15 6 16 9 16 12 L14 12 L15 18 L13 14 L12 20 L11 14 L9 18 L10 12 L8 12 C8 9 9 6 12 2Z" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.2"/></svg>'; cr.appendChild(csp); void csp.offsetWidth; csp.classList.add('on'); }
       var sq = $('iSquid');
       sq.classList.remove('jump'); void sq.offsetWidth; sq.classList.add('jump');
       cReact($('iAobeeWrap'), grade === 'PERFECT' ? 'perfect' : 'pull');
@@ -3843,22 +4067,26 @@
     function iJudgeEarly(cue) {
       cue.judged = true; cue.result = 'MISS';
       iSession.counts.miss++;
+      comboReset(iSession, $('iCombo'));
       iSession.earlyTaps++;
       sndInk();
       var sea = $('iSea');
       sea.classList.remove('inked'); void sea.offsetWidth; sea.classList.add('inked');
       setTimeout(function () { sea.classList.remove('inked'); }, 1050);
       cReact($('iAobeeWrap'), pickFailKind());
-      cShowFb($('iFeedback'), iSession.mode === 'practice' ? '早アワセ！' : 'MISS', 'fb-miss');
+      cShowFb($('iFeedback'), '早アワセ！', 'fb-miss');
+      showReason($('iReason'), 'まだツンツンだった（小さく沈むだけ。本アタリはウキが全部沈むよ）', 1700);
       if (iSession.mode === 'practice') cSetBubble($('iBubble'), 'ツンツンは我慢だよ', 1500);
       if (iSession.mode === 'main' && iSession.counts.miss % 3 === 0) cSetBubble($('iBubble'), '……仕様です', 1300);
     }
     function iJudgeEscaped(cue) {
       cue.judged = true; cue.result = 'MISS';
       iSession.counts.miss++;
+      comboReset(iSession, $('iCombo'));
       sndPoof();
       cReact($('iAobeeWrap'), pickFailKind());
-      cShowFb($('iFeedback'), iSession.mode === 'practice' ? 'にげた…' : 'MISS', 'fb-miss');
+      cShowFb($('iFeedback'), 'にげた…', 'fb-miss');
+      showReason($('iReason'), 'おそい（大きく沈んだら、すぐアワセ！）', 1500);
     }
     function handleIkaTap() {
       if (!iSession || iSession.finished || !AC) return;
@@ -3885,7 +4113,7 @@
       var counts = { perfect: iSession.counts.perfect, good: iSession.counts.good, miss: iSession.counts.miss };
       var diffs = iSession.diffs.slice();
       var total = iSession.cues.length;
-      var extra = { earlyTaps: iSession.earlyTaps };
+      var extra = { earlyTaps: iSession.earlyTaps, maxCombo: iSession.maxCombo || 0 };
       var sRef = iSession;
       setTimeout(function () {
         if (iSession !== sRef) return;
@@ -3916,14 +4144,14 @@
         $('iIntroTitle').textContent = 'イカ釣りナイト ・ れんしゅう';
         $('iIntroLine').textContent = 'あおびーに任せてよ！';
         $('iIntroCues').classList.remove('hidden');
-        $('iIntroNote').textContent = 'れんしゅうでは「まって…」「いまだ！」の声かけが出るよ。';
+        $('iIntroNote').textContent = 'れんしゅうでは「まって…」「いまだ！」の声かけが出るよ。波紋の大きさでも区別できるよ。';
         $('iHintBar').textContent = 'ツンツンは我慢、本アタリの拍でタップ！（ボタン以外）／ スペースキーでもOK';
       } else {
         chip.textContent = 'ほんばん'; chip.className = 'chip ika';
         $('iIntroTitle').textContent = 'イカ釣りナイト ・ ほんばん';
         $('iIntroLine').textContent = 'あおびーに任せてよ！';
         $('iIntroCues').classList.add('hidden');
-        $('iIntroNote').textContent = '声かけはなし。ウキの動きだけを見てね。全13回のアタリ、静かに集中！';
+        $('iIntroNote').textContent = '最初の2回だけ声かけが出るよ。ウキが全部沈んで金色になるのが本アタリ。全13回のアタリ、静かに集中！';
         $('iHintBar').textContent = 'ツンツンは我慢、本アタリの拍でタップ！（ボタン以外）／ スペースキーでもOK';
       }
       $('iCatchCount').textContent = '0';
@@ -4020,7 +4248,7 @@
         counts: { perfect: 0, good: 0, miss: 0 },
         diffs: [], caught: 0, finished: false,
         schedTimer: null, rafId: null, lastCount: -1,
-        rings: [], _phase: null, _marksKey: '', demoBubbleAt: 0
+        rings: [], _phase: null, _marksKey: '', demoBubbleAt: 0, combo: 0, maxCombo: 0, _glow: false
       };
       $('bCueTotal').textContent = cues.length;
       $('bCatchCount').textContent = '0';
@@ -4046,8 +4274,12 @@
     }
     function resetBellVisuals() {
       var sw = $('bBellSwing'); if (sw) sw.style.transform = 'rotate(0deg)';
+      var bw = $('bBellWrap'); if (bw) bw.classList.remove('demo-glow', 'myturn');
       var ph = $('bPhase'); if (ph) ph.textContent = '';
-      var mk = $('bMarkers'); if (mk) mk.innerHTML = '';
+      var mk = $('bMarkers'); if (mk) { mk.innerHTML = ''; mk.classList.remove('faint'); }
+      var cb = $('bCombo'); if (cb) cb.textContent = '';
+      var dr = $('bDoneRow'); if (dr) dr.innerHTML = '';
+      var rs = $('bReason'); if (rs) rs.classList.remove('show');
       var ci = $('bCountIn'); if (ci) ci.textContent = '';
     }
     function bellActiveCue(now) {
@@ -4068,7 +4300,7 @@
       var cue = bellActiveCue(now);
       // まねっこ時間切れ
       if (cue && now > cue.expected[cue.expected.length - 1] + GOOD_MS / 1000 && cue.hits < cue.expected.length) {
-        bJudgeFail(cue);
+        bJudgeFail(cue, 'time');
         cue = bellActiveCue(now);
       }
       // 鐘の揺れ：お手本の打点＋自分の打点から減衰振動
@@ -4082,25 +4314,35 @@
         if (dr > 0 && dr < 1.4) swing += Math.sin(dr * 13) * 10 * Math.exp(-dr * 2.6);
       }
       $('bBellSwing').style.transform = 'rotate(' + swing.toFixed(2) + 'deg)';
-      // フェイズ表示とマーカー
+      // お手本の打点でベルが金色に光る／自分の番は紫に光る（見た目のみ）
+      var bwEl = $('bBellWrap'), glowNow = false;
+      if (cue) for (i = 0; i < cue.demoT.length; i++) { if (Math.abs(now - cue.demoT[i]) < 0.15) glowNow = true; }
+      if (s._glow !== glowNow) { s._glow = glowNow; bwEl.classList.toggle('demo-glow', glowNow); }
+      bwEl.classList.toggle('myturn', !!(cue && now >= cue.playerT - SPB_B * 0.5 && now <= cue.expected[cue.expected.length - 1] + GOOD_MS / 1000));
+      // フェイズ表示と番号マーカー（練習は常時、本番は最初の3パターンだけ薄く）
       var phase = '', marksHtml = null;
+      var showMarks = cue && (s.mode === 'practice' || cue.idx < 3);
       if (cue) {
         if (now < cue.playerT - SPB_B * 0.5) {
           phase = now >= cue.demoT[0] - SPB_B ? 'お手本… よく聞いて' : '';
-          if (s.mode === 'practice' && now >= cue.demoT[0] - SPB_B) {
+          if (showMarks && now >= cue.demoT[0] - SPB_B) {
             marksHtml = '';
-            for (i = 0; i < cue.demoT.length; i++) marksHtml += '<span class="' + (now >= cue.demoT[i] ? 'rung' : '') + '"></span>';
+            for (i = 0; i < cue.demoT.length; i++) marksHtml += '<span class="' + (now >= cue.demoT[i] ? 'rung' : '') + '">' + (i + 1) + '</span>';
           }
         } else if (now <= cue.expected[cue.expected.length - 1] + GOOD_MS / 1000) {
           phase = 'まねっこ！';
-          if (s.mode === 'practice') {
+          if (showMarks) {
             marksHtml = '';
-            for (i = 0; i < cue.expected.length; i++) marksHtml += '<span class="' + (i < cue.hits ? 'hit' : '') + '"></span>';
+            for (i = 0; i < cue.expected.length; i++) {
+              var mcls = i < cue.hits ? 'hit' : (i === cue.hits && now >= cue.expected[i] - SPB_B * 0.5 ? 'next' : '');
+              marksHtml += '<span class="' + mcls + '">' + (i + 1) + '</span>';
+            }
           }
         }
       }
       if (s._phase !== phase) { s._phase = phase; $('bPhase').textContent = phase; }
       var mk = $('bMarkers');
+      mk.classList.toggle('faint', s.mode === 'main');
       if (marksHtml !== null) {
         if (s._marksKey !== marksHtml) { s._marksKey = marksHtml; mk.innerHTML = marksHtml; }
       } else if (mk.innerHTML) { mk.innerHTML = ''; s._marksKey = ''; }
@@ -4119,18 +4361,24 @@
       if (grade === 'PERFECT') { bSession.counts.perfect++; sndPerfect(); } else { bSession.counts.good++; sndGood(); }
       bSession.caught += 1;
       $('bCatchCount').textContent = String(bSession.caught);
+      comboUp(bSession, $('bCombo'));
+      if (grade === 'PERFECT') fxHitStop($('bTemple'));
+      var dr = $('bDoneRow');
+      if (dr) { var bsp = document.createElement('span'); bsp.innerHTML = '<svg viewBox="-14 -14 28 28" aria-hidden="true"><polygon points="0,-12 2.9,-4 11.4,-3.7 4.8,1.5 7.1,9.7 0,5 -7.1,9.7 -4.8,1.5 -11.4,-3.7 -2.9,-4" fill="#C4B5FD" /></svg>'; dr.appendChild(bsp); void bsp.offsetWidth; bsp.classList.add('on'); }
       cReact($('bAobeeWrap'), grade === 'PERFECT' ? 'perfect' : 'jump');
       var halo = $('bHalo');
       if (halo) { halo.classList.remove('go'); void halo.offsetWidth; halo.classList.add('go'); }
       cShowFb($('bFeedback'), grade === 'PERFECT' ? 'PERFECT!' : 'GOOD', grade === 'PERFECT' ? 'fb-perfect' : 'fb-good');
     }
-    function bJudgeFail(cue) {
+    function bJudgeFail(cue, reason) {
       cue.judged = true; cue.result = 'MISS';
       bSession.counts.miss++;
+      comboReset(bSession, $('bCombo'));
       sndBellNow(true);
       if (bSession) bSession.rings.push(AC.currentTime - calibSec);
       cReact($('bAobeeWrap'), 'tilt');
-      cShowFb($('bFeedback'), bSession.mode === 'practice' ? 'ちがった…' : 'MISS', 'fb-miss');
+      cShowFb($('bFeedback'), 'ちがった…', 'fb-miss');
+      showReason($('bReason'), reason === 'time' ? '時間切れ（最後の1打まで鳴らしきって）' : '拍がちがう（お手本の間隔どおりに叩いて）', 1600);
       if (bSession.mode === 'main' && bSession.counts.miss % 3 === 0) cSetBubble($('bBubble'), '……仕様です', 1300);
     }
     function handleBellTap() {
@@ -4160,7 +4408,7 @@
         if (cue.hits >= cue.expected.length) bJudgeSuccess(cue);
       } else {
         // 拍がズレた打・余分な打は、その場でパターン失敗（鈍い鐘はbJudgeFail側で鳴らす）
-        bJudgeFail(cue);
+        bJudgeFail(cue, 'timing');
       }
     }
     $('scr-bell').addEventListener('pointerdown', function (ev) {
@@ -4177,6 +4425,7 @@
       var counts = { perfect: bSession.counts.perfect, good: bSession.counts.good, miss: bSession.counts.miss };
       var diffs = bSession.diffs.slice();
       var total = bSession.cues.length;
+      var maxC = bSession.maxCombo || 0;
       var sRef = bSession;
       setTimeout(function () {
         if (bSession !== sRef) return;
@@ -4187,7 +4436,7 @@
           $('bDonePanel').classList.remove('hidden');
         } else {
           bSession = null;
-          showResult(counts, diffs, total, 'bell', null);
+          showResult(counts, diffs, total, 'bell', { maxCombo: maxC });
         }
       }, 650);
     }
@@ -4207,14 +4456,14 @@
         $('bIntroTitle').textContent = '神殿のまねっこベル ・ れんしゅう';
         $('bIntroLine').textContent = 'あおびーに任せてよ！';
         $('bIntroCues').classList.remove('hidden');
-        $('bIntroNote').textContent = 'れんしゅうでは、お手本の拍の位置にマーカーが出るよ。';
+        $('bIntroNote').textContent = 'れんしゅうでは、お手本の打に番号マーカーが出て、ベルが光るよ。パターンは2音から少しずつ増えるよ。';
         $('bHintBar').textContent = 'お手本を聞いて、「まねっこ」で同じリズムをタップ！（ボタン以外）／ スペースキーでもOK';
       } else {
         chip.textContent = 'ほんばん'; chip.className = 'chip bell';
         $('bIntroTitle').textContent = '神殿のまねっこベル ・ ほんばん';
         $('bIntroLine').textContent = 'あおびーに任せてよ！';
         $('bIntroCues').classList.add('hidden');
-        $('bIntroNote').textContent = 'マーカーはなし。音だけを頼りにしてね。全9パターン、最後まで集中！';
+        $('bIntroNote').textContent = '最初の3パターンだけ薄く番号マーカーが出るよ。お手本の打ではベルが金色に光るよ。全9パターン、最後まで集中！';
         $('bHintBar').textContent = 'お手本を聞いて、「まねっこ」で同じリズムをタップ！（ボタン以外）／ スペースキーでもOK';
       }
       $('bCatchCount').textContent = '0';
@@ -4414,7 +4663,7 @@
         var el = document.createElement('div');
         if (n.l > 1) {
           el.className = 'l-note long';
-          el.innerHTML = '<span class="l-head"></span>';
+          el.innerHTML = '<span class="l-head"></span><span class="l-fill"></span>';
         } else {
           el.className = 'l-note';
         }
@@ -4432,7 +4681,7 @@
         counts: { perfect: 0, good: 0, miss: 0 },
         diffs: [], startDiffs: [], endDiffs: [], caught: 0, finished: false,
         schedTimer: null, rafId: null, lastCount: -1,
-        holding: null, combo: 0, _call: null, _comboTxt: null
+        holding: null, combo: 0, maxCombo: 0, _call: null, _comboTxt: null
       };
       $('lCueTotal').textContent = cues.length;
       $('lCatchCount').textContent = '0';
@@ -4463,6 +4712,9 @@
       var n = $('lNotes'); if (n) n.innerHTML = '';
       var c = $('lCallout'); if (c) c.textContent = '';
       var cb = $('lCombo'); if (cb) cb.textContent = '';
+      var rs = $('lReason'); if (rs) rs.classList.remove('show');
+      var sf = $('lStaff'); if (sf) sf.classList.remove('glow');
+      var jd = $('lJudge'); if (jd) jd.style.transform = '';
       var ci = $('lCountIn'); if (ci) ci.textContent = '';
       var st = $('lStage'); if (st) st.classList.remove('dim');
       var cf = $('lConfetti'); if (cf) cf.classList.remove('go');
@@ -4482,7 +4734,9 @@
       var box = $('lLights');
       if (!box.children.length) buildLights();
       var combo = lSession ? lSession.combo : 0;
-      var lit = Math.min(24, 4 + (combo >= 2 ? combo * 2 : 0));
+      if (lSession && combo > (lSession.maxCombo || 0)) lSession.maxCombo = combo;
+      var caughtN = lSession ? lSession.caught : 0;
+      var lit = Math.min(24, Math.max(4 + (combo >= 2 ? combo * 2 : 0), 4 + caughtN));
       for (var i = 0; i < box.children.length; i++) box.children[i].classList.toggle('on', i < lit);
       box.style.setProperty('--penDur', Math.max(0.22, 0.5 - combo * 0.03).toFixed(2) + 's');
       var ct = combo >= 2 ? combo + ' コンボ！' : '';
@@ -4508,6 +4762,10 @@
       var mic = $('lMic');
       mic.style.left = (judgeX - 5) + 'px';
       mic.style.top = Math.round(stageH * 0.34 + 34) + 'px';
+      // 判定ラインの拍パルス＋コンボ中のレーン発光（見た目のみ・判定には不干渉）
+      var beatPhase = now >= s.musicStart ? ((now - s.musicStart) / SPB_L) % 1 : 1;
+      $('lJudge').style.transform = 'scale(' + (1 + 0.3 * Math.exp(-beatPhase * 5)).toFixed(3) + ')';
+      staff.classList.toggle('glow', s.combo >= 4);
       // 見逃し・保持しすぎ判定（曲は止めない）
       var i, cue;
       for (i = 0; i < s.cues.length; i++) {
@@ -4534,7 +4792,17 @@
         cue.el.style.display = '';
         cue.el.style.width = cue.len > 1 ? wpx + 'px' : '';
         cue.el.style.transform = 'translateX(' + Math.round(x - 15) + 'px)';
-        if (s.mode === 'practice') cue.el.classList.toggle('guide', cue === nextCue && (cue.startT - now) < SPB_L * 4);
+        cue.el.classList.toggle('guide', cue === nextCue && (cue.startT - now) < SPB_L * 4 && (s.mode === 'practice' || cue.idx < 4));
+        // ロングノート：押している間だけ中身が満ちていく（保持が正しいと一目で分かる）
+        if (cue.len > 1) {
+          var holdingThis = !!(s.holding && s.holding.cue === cue);
+          cue.el.classList.toggle('holding-note', holdingThis);
+          var fillEl = cue.el.querySelector('.l-fill');
+          if (fillEl) {
+            var fp = holdingThis ? Math.max(0, Math.min(1, (now - cue.startT) / Math.max(0.05, cue.endT - cue.startT))) : 0;
+            fillEl.style.width = (fp * 100).toFixed(1) + '%';
+          }
+        }
       }
       // 客席コール
       var call = '';
@@ -4552,6 +4820,8 @@
       $('lCatchCount').textContent = String(lSession.caught);
       lSession.combo++;
       lUpdateLights();
+      if (grade === 'PERFECT') fxHitStop($('lStage'));
+      if (lSession.combo >= 4 && lSession.combo % 4 === 0) sndComboRise(lSession.combo);
       cue.el.classList.add('hit');
       cReact($('lAobeeWrap'), grade === 'PERFECT' ? 'perfect' : 'jump');
       cShowFb($('lFeedback'), grade === 'PERFECT' ? 'PERFECT!' : 'GOOD', grade === 'PERFECT' ? 'fb-perfect' : 'fb-good');
@@ -4582,6 +4852,7 @@
         if (lSession.mode === 'practice') {
           cShowFb($('lFeedback'), Math.abs(endDiffMs) >= Math.abs(sMs) ? (endDiffMs < 0 ? 'おわり：はやい！' : 'おわり：おそい！') : (sMs < 0 ? '歌い出し：はやい！' : '歌い出し：おそい！'), endDiffMs < 0 ? 'fb-early' : 'fb-late');
         }
+        showReason($('lReason'), Math.abs(endDiffMs) >= Math.abs(sMs) ? (endDiffMs < 0 ? '離すのが はやい（終わりまで伸ばして）' : '離すのが おそい（終わりの拍で離して）') : (sMs < 0 ? '歌い出しが はやい' : '歌い出しが おそい'), 1400);
       }
     }
     function lMissCommon(cue) {
@@ -4608,6 +4879,7 @@
       if (cue.len > 1) voiceStop();
       lMissCommon(cue);
       cShowFb($('lFeedback'), lSession.mode === 'practice' ? 'おそい！' : 'MISS', 'fb-miss');
+      showReason($('lReason'), typeof diffMs === 'number' ? (diffMs < 0 ? 'はやい（ラインに届く前に叩いた）' : 'おそい（ラインを過ぎてから叩いた）') : 'おそい（音符がラインを過ぎた）', 1300);
     }
     /* ---- 入力：短音符はタップ、長音符は押し始め→離す ---- */
     function handleLiveDown() {
@@ -4698,7 +4970,7 @@
       var diffs = lSession.diffs.slice();
       var total = lSession.cues.length;
       function avgOf(arr) { if (!arr.length) return null; var t = 0; for (var i = 0; i < arr.length; i++) t += arr[i]; return t / arr.length; }
-      var extra = { startAvg: avgOf(lSession.startDiffs), endAvg: avgOf(lSession.endDiffs), longCount: lSession.endDiffs.length };
+      var extra = { startAvg: avgOf(lSession.startDiffs), endAvg: avgOf(lSession.endDiffs), longCount: lSession.endDiffs.length, maxCombo: lSession.maxCombo || 0 };
       var sRef = lSession;
       setTimeout(function () {
         if (lSession !== sRef) return;
@@ -4738,7 +5010,7 @@
         $('lIntroTitle').textContent = 'あおびーLIVE！ ・ ほんばん';
         $('lIntroLine').textContent = 'あおびーに任せてよ！';
         $('lIntroCues').classList.add('hidden');
-        $('lIntroNote').textContent = 'ガイドはなし。曲を通しで歌いきってね。ミスしても曲は止まらないよ。全' + LIVE_NOTES.length + '音、最後まで集中！';
+        $('lIntroNote').textContent = 'ガイドは最初の4音だけ薄く出るよ。曲を通しで歌いきってね。ミスしても曲は止まらないよ。全' + LIVE_NOTES.length + '音、最後まで集中！';
         $('lHintBar').textContent = '短い音符はタップ、長い音符は押し続けて終わりで離す！（ボタン以外）／ スペースキーでもOK';
       }
       $('lCatchCount').textContent = '0';
