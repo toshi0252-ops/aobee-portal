@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>AOBEE CITY v2.12.0</title>
+  /><title>AOBEE CITY v2.13.0</title>
   <style>
     * {
       box-sizing: border-box;
@@ -151,6 +151,16 @@
       color: #fff;
       font-family: system-ui;
     }
+    @keyframes cityQuake {
+      0%,100% { transform: translate(0,0) }
+      12% { transform: translate(-7px,3px) }
+      25% { transform: translate(6px,-4px) }
+      38% { transform: translate(-5px,-2px) }
+      52% { transform: translate(7px,4px) }
+      68% { transform: translate(-4px,2px) }
+      84% { transform: translate(3px,-2px) }
+    }
+    #c.quaking { animation: cityQuake .12s linear 0s 9 }
     #titleScreen[hidden] {
       display: none !important;
     }
@@ -608,7 +618,7 @@
     }
   </style>
   <header>
-    <b>★ AOBEE CITY v2.12.0</b>
+    <b>★ AOBEE CITY v2.13.0</b>
     <span id="stats"></span><button onclick="newCity()">新規都市</button
     ><button onclick="audioSettings()">音設定</button
     ><button onclick="exportCity()">書出</button
@@ -641,7 +651,7 @@
       <p id="metrics"></p>
       <p id="event"></p>
       <p id="goal"></p>
-      <label><input id="disasters" type="checkbox" checked />災害</label
+      <label><input id="disasters" type="checkbox" checked />災害（火災・地震・津波）</label
       ><button onclick="consult()">秘書に相談</button
       ><button onclick="openStats()">都市統計・市民の声</button
       ><button onclick="openEventHistory()">イベント履歴</button
@@ -953,7 +963,7 @@
       ><button onclick="openScenarios()">シナリオモード</button
       ><button onclick="startCity('sandbox')">資金無制限モード</button
       ><button data-bgm onclick="toggleMusic(this)">♪ BGM：OFF</button>
-      <small> CITY BUILDING SIMULATION · v2.12.0</small>
+      <small> CITY BUILDING SIMULATION · v2.13.0</small>
     </div>
   </section>
   <script>
@@ -1718,6 +1728,21 @@
                 g.lineTo(X + (k * s) / 5, Y + s * (0.54 + Math.sin(now / 180 + k) * 0.09));
               g.lineTo(X + s, Y + s);
               g.lineTo(X, Y + s);
+              g.fill();
+            } else if (hazard.type === "quake") {
+              g.strokeStyle = `rgba(255,226,151,${0.62 + pulse * 0.3})`;
+              g.lineWidth = Math.max(2, s * 0.07);
+              g.beginPath();
+              g.moveTo(X + s * 0.08, Y + s * 0.18);
+              g.lineTo(X + s * 0.38, Y + s * 0.43);
+              g.lineTo(X + s * 0.27, Y + s * 0.63);
+              g.lineTo(X + s * 0.58, Y + s * 0.82);
+              g.lineTo(X + s * 0.9, Y + s * 0.68);
+              g.stroke();
+              g.fillStyle = `rgba(202,183,151,${0.2 + pulse * 0.18})`;
+              g.beginPath();
+              g.arc(X + s * 0.3, Y + s * 0.28, s * 0.16, 0, Math.PI * 2);
+              g.arc(X + s * 0.72, Y + s * 0.42, s * 0.13, 0, Math.PI * 2);
               g.fill();
             }
           }
@@ -2678,6 +2703,12 @@
     function showMajorEvent(title, text, ids, type) {
       resumeSpeed = speed || 1;
       speed = 0;
+      if (type === "quake") {
+        C.classList.remove("quaking");
+        void C.offsetWidth;
+        C.classList.add("quaking");
+        setTimeout(() => C.classList.remove("quaking"), 1300);
+      }
       for (let i of ids) hazards.push({ i, type, until: Date.now() + 10000 });
       if (ids.length) {
         let i = ids[0];
@@ -3225,6 +3256,67 @@
       $("policyDialog").oncancel = (e) => e.preventDefault();
       $("policyDialog").showModal();
     }
+    function runEarthquake() {
+      const built = grid
+        .map((a, i) => (a.l > 0 ? i : -1))
+        .filter((i) => i >= 0);
+      if (!built.length) return false;
+      const epicenter = built[(Math.random() * built.length) | 0],
+        ex = epicenter % N,
+        ey = (epicenter / N) | 0,
+        intensity = pop >= 4000 ? 6 : pop >= 1200 ? 5 : 4,
+        radius = intensity + 2,
+        distance = (i, j) =>
+          Math.abs((i % N) - (j % N)) +
+          Math.abs(((i / N) | 0) - ((j / N) | 0)),
+        shelters = grid
+          .map((a, i) => (a.t === "shelter" ? i : -1))
+          .filter((i) => i >= 0),
+        hospitals = grid.filter((a) => a.t === "hospital").length;
+      let candidates = built
+          .filter((i) => distance(i, epicenter) <= radius)
+          .sort(() => Math.random() - 0.5),
+        shelterCapacity = shelters.length * 2,
+        targetCount = Math.min(candidates.length, 2 + intensity),
+        damaged = [],
+        protectedCount = 0;
+      for (let i of candidates) {
+        if (damaged.length >= targetCount) break;
+        const covered = shelters.some((j) => distance(i, j) <= 8);
+        if (covered && shelterCapacity > 0 && Math.random() < 0.75) {
+          shelterCapacity--;
+          protectedCount++;
+          continue;
+        }
+        grid[i].l = Math.max(0, grid[i].l - 1);
+        damaged.push(i);
+      }
+      const baseCost = damaged.length * (90 + intensity * 25),
+        medicalReduction = Math.min(0.45, hospitals * 0.15),
+        repairCost = Math.round(baseCost * (1 - medicalReduction));
+      cash -= repairCost;
+      const places = damaged
+          .slice(0, 3)
+          .map((i) => "第" + ((i % N) + 1) + "列・第" + (((i / N) | 0) + 1) + "行")
+          .join("、"),
+        mitigation =
+          (protectedCount ? " 避難施設が" + protectedCount + "区画を保護。" : "") +
+          (hospitals ? " 病院により復旧費を" + Math.round(medicalReduction * 100) + "%軽減。" : ""),
+        text =
+          "震度" +
+          intensity +
+          "の地震発生！ " +
+          damaged.length +
+          "区画が損傷" +
+          (places ? "（" + places + (damaged.length > 3 ? "ほか" : "") + "）" : "") +
+          "、復旧費 $" +
+          repairCost +
+          "。" +
+          mitigation;
+      logEvent(text);
+      showMajorEvent("地震発生・震度" + intensity, text, damaged.length ? damaged : [ey * N + ex], "quake");
+      return true;
+    }
     function events() {
       if (
         mode === "coastal" &&
@@ -3243,6 +3335,7 @@
         cash += Math.round(pop * 0.4);
         logEvent("星祭り開催！");
       } else if ($("disasters").checked && pop > 100 && Math.random() < 0.025) {
+        if (pop >= 300 && Math.random() < 0.35 && runEarthquake()) return;
         let list = grid.map((a, i) => (a.l > 0 ? i : -1)).filter((i) => i >= 0);
         if (list.length) {
           let i = list[(Math.random() * list.length) | 0],
