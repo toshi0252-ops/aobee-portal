@@ -18,3 +18,10 @@ html.aobee-puzzle #stageScreen{padding:8px 4px}
 html.aobee-puzzle .stageHead h2{font-size:20px}
 html.aobee-puzzle .modal .card{max-height:calc(100dvh - 80px)}
 @media(max-height:500px) and (min-width:600px){html.aobee-puzzle .controls{grid-template-columns:repeat(4,52px);grid-template-rows:44px}html.aobee-puzzle .controls button{grid-column:auto!important}html.aobee-puzzle .gameTitle{display:none}}
+
+#aobeeWorkshop:not([hidden]){
+  display:block;margin:6px auto 12px;padding:9px 15px;min-height:44px;
+  border:2px solid #8251bd;background:#f7ecff;color:#552684;border-radius:14px;
+  font-weight:800;
+}
+#aobeeWorkshop[hidden]{display:none}
