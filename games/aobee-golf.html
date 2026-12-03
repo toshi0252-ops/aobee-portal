@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>あおびーゴルフ · 青空カップ</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#123e37;color:#fff6dc;font:16px system-ui,sans-serif}
+main{padding:20px;text-align:center}a{color:#ffe18c}button{font:inherit;padding:8px 14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>あおびーゴルフ</h1>
+  <p id="loading" role="status">青空カップを準備中…</p>
+  <button id="retry" type="button" hidden>もう一度読み込む</button>
+  <p><a href="../#games">ポータルへ戻る</a></p>
+  <noscript>遊ぶには JavaScript を有効にしてね。</noscript>
+</main>
+<script>
+(async () => {
+  // Load the existing same-origin game and art; keep its original URL working.
+  try {
+    const response = await fetch('aobee_golf.html?v=golf10',{mode:'same-origin'});
+    if (!response.ok) throw new Error('Game document unavailable');
+    const page = await response.text();
+    const end = '</body></html>';
+    if (!page.includes('function powerMeterPosition(') || !page.trimEnd().endsWith(end)) {
+      throw new Error('Game document mismatch');
+    }
+    const patch = '<script src="../assets/golf-short-putt11.js"><\/script>';
+    document.open();
+    document.write(page.trimEnd().slice(0,-end.length) + patch + end);
+    document.close();
+  } catch {
+    document.getElementById('loading').textContent = '読み込めなかったよ。もう一度試してね。';
+    const retry = document.getElementById('retry');
+    retry.hidden = false;
+    retry.onclick = () => location.reload();
+  }
+})();
+</script>
+</body>
+</html>
