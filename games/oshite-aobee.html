@@ -34,6 +34,10 @@ main{text-align:center;padding:24px}a{color:#165e9c}button{font:inherit;padding:
       if (!page.includes('"'+oldPath+'"')) throw new Error('Game document mismatch');
       page = page.replace('"'+oldPath+'"','"'+newPath+'"');
     }
+    const menu = '<link rel="stylesheet" href="../assets/puzzle-menu19.css">'
+      + '<script defer src="../assets/puzzle-menu19.js"><\/script>';
+    if (!page.includes('</head>')) throw new Error('Game header missing');
+    page = page.replace('</head>',menu+'</head>');
     document.open();
     document.write(page);
     document.close();
