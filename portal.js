@@ -24,7 +24,7 @@ const GAMES=[
 {id:"yabou", name:"あおびー群星絵巻", cat:"SLG", feat:"城の発展・兵糧見込み", desc:"城ごとに発展方針を選び、兵糧の見込みを比べて前線を支える戦国戦略ゲーム。城下の市や武将たちの物語も楽しもう。", controls:"スマホ：城をタップ / PC：クリック", url:"games/yabou/index.html?v=logistics111d", img:"assets/title-covers/yabou-gunsei-v1.jpg?v=market111a", alias:"あおびーの野望 七色戦国記"},
 {id:"golf", name:"あおびーゴルフ", cat:"スポーツ", feat:"18H・9H・3H / 途中再開", desc:"風・バウンド・ランとグリーンの傾斜を読むゴルフ。18H・9H・3Hを選んで、あおびーと青空カップへ。途中再開と5球練習にも対応。", controls:"スマホ：地面で狙い＋ショット3回 / PC：矢印・Space", url:"games/aobee-golf.html?v=golf12", img:"assets/title-covers/golf.jpg?v=iphone1"},
 {id:"hoshi", name:"あおびーのほしあつめ", cat:"バラエティ", feat:"30秒・コンボ倍率", desc:"落ちてくる星（10点）と金の歯車（30点）をタップで集める、30秒の反射神経ゲーム。コンボで倍率アップ、見逃しとイジワル星でコンボ消滅。残り10秒はフィーバー、日替わりで全員同じパターン。", controls:"スマホ・PC：タップ / クリック", url:"games/aobee_hoshiatsume_v1.html", img:"assets/title-covers/hoshi.jpg?v=official20261030"},
-{id:"star", name:"あおびー 星降る大冒険", alias:"スターアドベンチャー スター アドベンチャー", cat:"アクション", feat:"全8ワールド · 全40ステージ完結", desc:"全8ワールド・40ステージの王道横スクロール。雪山・火山・機械都市・天空を越え、星の城の最終ボス、ノクス・ギアへ。可変ジャンプ、踏みつけ、バネやコンベアの仕掛けを使い分け、星と共鳴星を集めて進もう。", controls:"スマホ：左右＋ジャンプ・ダッシュ / PC：A・D、Z、X", url:"games/aobee_star_adventure_v01.html?v=0180", img:"assets/title-covers/star-adventure-v2.jpg?v=keyart-v2", flag:"NEW"}
+{id:"star", name:"あおびー 星降る大冒険", alias:"スターアドベンチャー スター アドベンチャー", cat:"アクション", feat:"全8ワールド · 全40ステージ完結", desc:"全8ワールド・40ステージの王道横スクロール。雪山・火山・機械都市・天空を越え、星の城の最終ボス、ノクス・ギアへ。可変ジャンプ、踏みつけ、バネやコンベアの仕掛けを使い分け、星と共鳴星を集めて進もう。", controls:"スマホ：左右＋ジャンプ・ダッシュ / PC：A・D、Z、X", url:"games/aobee_star_adventure_v01.html?v=0260", img:"assets/title-covers/star-adventure-v2.jpg?v=keyart-v2", flag:"NEW"}
 ];
 const byId={}; GAMES.forEach(g=>byId[g.id]=g);
 
