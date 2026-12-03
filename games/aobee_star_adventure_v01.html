@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>あおびー 星降る大冒険 v0.25.0</title>
+<title>あおびー 星降る大冒険 v0.26.0</title>
 <style>
   :root{color-scheme:dark;--sky:#73cef2;--navy:#173b68;--gold:#ffd84a;--panel:rgba(12,35,68,.82)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -77,7 +77,7 @@
 (()=>{'use strict';
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),msg=document.querySelector('#message');
 const params=new URLSearchParams(location.search),hashParams=new URLSearchParams(location.hash.slice(1)),requestedStage=params.get('stage')||hashParams.get('stage'),stageId=requestedStage||'1';
-const titleScreen=document.querySelector('#titleScreen'),debugOverlay=document.querySelector('#debugOverlay'),debugStages=document.querySelector('#debugStages'),storyOverlay=document.querySelector('#storyOverlay'),storyArt=document.querySelector('#storyArt'),storyKicker=document.querySelector('#storyKicker'),storyTitle=document.querySelector('#storyTitle'),storyText=document.querySelector('#storyText'),storyNext=document.querySelector('#storyNext');titleScreen.hidden=Boolean(requestedStage);const stageUrl=stage=>location.pathname+'?stage='+stage+'&v=0250';debugStages.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{location.href=stageUrl(button.dataset.stage)});const setDebug=open=>{debugOverlay.classList.toggle('open',open);debugOverlay.setAttribute('aria-hidden',String(!open));if(open)document.querySelector('#debugClose').focus()};document.querySelector('#debugClose').onclick=()=>setDebug(false);debugOverlay.addEventListener('pointerdown',e=>{if(e.target===debugOverlay)setDebug(false)});
+const titleScreen=document.querySelector('#titleScreen'),debugOverlay=document.querySelector('#debugOverlay'),debugStages=document.querySelector('#debugStages'),storyOverlay=document.querySelector('#storyOverlay'),storyArt=document.querySelector('#storyArt'),storyKicker=document.querySelector('#storyKicker'),storyTitle=document.querySelector('#storyTitle'),storyText=document.querySelector('#storyText'),storyNext=document.querySelector('#storyNext');titleScreen.hidden=Boolean(requestedStage);const stageUrl=stage=>location.pathname+'?stage='+stage+'&v=0260';debugStages.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{location.href=stageUrl(button.dataset.stage)});const setDebug=open=>{debugOverlay.classList.toggle('open',open);debugOverlay.setAttribute('aria-hidden',String(!open));if(open)document.querySelector('#debugClose').focus()};document.querySelector('#debugClose').onclick=()=>setDebug(false);debugOverlay.addEventListener('pointerdown',e=>{if(e.target===debugOverlay)setDebug(false)});
 const stage1=stageId==='1',stage2=stageId==='2',stage3=stageId==='3',stage4=stageId==='4',stage5=stageId==='5',stage6=stageId==='6',stage7=stageId==='7',stage8=stageId==='8',stage9=stageId==='9',stage10=stageId==='10',stage11=stageId==='11',stage12=stageId==='12',stage13=stageId==='13',stage14=stageId==='14',stage15=stageId==='15',stage16=stageId==='16',stage17=stageId==='17',stage18=stageId==='18',stage19=stageId==='19',stage20=stageId==='20',stage26=stageId==='26',stage27=stageId==='27',stage28=stageId==='28',stage29=stageId==='29',stage30=stageId==='30',stage31=stageId==='31',stage32=stageId==='32',stage33=stageId==='33',stage34=stageId==='34',stage36=stageId==='36',stage37=stageId==='37',stage38=stageId==='38',stage39=stageId==='39',stage40=stageId==='40',stage35=stageId==='35',stage21=stageId==='21',stage22=stageId==='22',stage23=stageId==='23',stage24=stageId==='24',stage25=stageId==='25';
 const stageIndex=Number(stageId),unlockGlide=stageIndex>=6,unlockDive=stageIndex>=11,unlockAirDash=stageIndex>=16,unlockShield=stageIndex>=21,lateScale=stageIndex>=36?1.42:stageIndex>=26?1.3:stageIndex>=21?1.23:stageIndex>=16?1.14:1;
 const worldNo=Math.min(8,Math.ceil(stageIndex/5)),worldStartStages=new Set([1,6,11,16,21,26,31,36]),worldBossStages=new Set([5,10,15,20,25,30,35,40]);
@@ -1008,7 +1008,132 @@ if(stage40){
   if(Math.hypot(cx-4520,cy-(FLOOR-62))<145){if(!s40.liftOn){s40.liftOn=true;screenShake=5;sfx('gear');say('ギアリンク！ リフトが動き出した！',1.4)}return true}
   if(Math.hypot(cx-5620,cy-(FLOOR-62))<145){if(!s40.arena){s40.arena=true;for(const p of aSteps)p.active=true;screenShake=5;sfx('gear');say('扉のロックが外れ、突進をよける足場が上がった！',1.4)}return true}
   return false};
-}// 星・共鳴星の初期値補完：phaseが無いエントリは描画Y座標がNaNになって透明化するため、ここで必ず補う
+}
+// 1–7：必ず通る道と、星・宝箱を取りに行く寄り道を分ける。
+function routeStep(x,y,w,flags={}){platforms.push({x,y,w,h:22,...flags})}
+function discardSteps(xs){for(let i=platforms.length-1;i>=0;i--)if(platforms[i].y<FLOOR&&platforms[i]!==moving&&xs.includes(platforms[i].x))platforms.splice(i,1)}
+function routeStar(i,x,y){Object.assign(starItems[i],{x,y})}
+function routeCue(x,text){
+ const existing=signs.findIndex(z=>Math.abs(z.x-x)<220);
+ if(existing>=0)signs[existing]={x,text};else signs.push({x,text});
+}
+function linkRoute(x,end,width){
+ Object.assign(gearNode,{x,y:FLOOR-62,active:false,pulse:0});
+ Object.assign(gearBridge,{x:end,y:FLOOR,w:width,h:140,active:false});
+ if(!platforms.includes(gearBridge))platforms.push(gearBridge);
+}
+if(stageIndex<=35){
+ switch(stageIndex){
+  case 1:
+   routeStep(445,548,135);routeStar(0,338,540);routeStar(11,6200,431);
+   routeCue(250,'まず短いJUMPで小さな段差へ');routeCue(916,'下は本線。星の高台は寄り道');break;
+  case 2:
+   routeStep(708,560,130);routeStar(3,1250,485);
+   routeCue(490,'風車の手前で小さく跳んでみよう');routeCue(2740,'歯車で橋。風を使えば上の星へ');break;
+  case 3:
+   routeStep(634,545,96);routeStep(1803,548,116);routeStar(0,340,537);
+   routeCue(370,'灯りの下で着地。ひびの床は止まらない');break;
+  case 4:
+   routeStep(523,553,100);routeStep(1710,548,135);routeStep(5268,550,123);
+   routeCue(370,'弾む葉は星のある高い枝へ。下は本線');break;
+  case 5:
+   routeStar(7,3300,540);routeStar(9,4420,536);
+   routeCue(3820,'星でチャージをためたら、守護者の扉へ');break;
+  case 6:
+   routeStep(876,550,86);routeStep(1480,548,90);routeStep(4320,553,103);routeStep(5130,554,104);
+   routeCue(1260,'下の枝で着地。ツタなら長押しで上へ');break;
+  case 7:
+   routeStep(786,549,100);routeStep(1480,553,92);routeStep(4325,551,106);
+   routeStar(1,438,434);routeCue(626,'まず低いキノコ。次は胞子の風をつなごう');break;
+  case 8:
+   routeStep(635,540,115);routeStep(1270,543,110);routeStar(5,1745,546);
+   routeCue(510,'紫の沼の手前に、休める葉がある');routeCue(2420,'歯車を回したら、向こうの水の色を見よう');break;
+  case 9:
+   routeStep(1500,553,110);routeStar(0,265,536);routeStar(8,2696,541);
+   routeCue(3290,'台が低い間に乗って、次の枝に渡ろう');break;
+  case 10:
+   linkRoute(1460,1540,106);routeStep(647,543,115);
+   routeStep(1558,546,105);routeStep(1820,514,143);
+   routeStar(2,740,493);routeStar(5,1840,455);routeStar(8,4050,308);
+   routeCue(405,'枝の上に星。根元を走れば先へ');routeCue(1300,'GEARで根の橋。一度伸ばせば安全に渡れる');
+   routeCue(4160,'森の声が途切れた。奥の扉へ');break;
+  case 11:
+   routeStep(918,533,102);routeStar(2,1165,553);
+   routeCue(649,'水に入ったらJUMPで浮く。次は岩礁へ');break;
+  case 12:
+   routeStar(0,303,540);routeStep(2720,515,160);
+   routeCue(3660,'GEARで向こう岸の横潮が弱まる');break;
+  case 13:
+   routeStep(2210,543,155);routeStar(0,300,538);
+   routeCue(2010,'暗い船倉は本線。上のマストには星');break;
+  case 14:
+   routeStep(4415,546,167);routeStar(0,309,535);
+   routeCue(4520,'歯車はすぐそこ。GEARで海底の灯りが広がる');break;
+  case 15:
+   routeStar(9,5060,443);routeCue(5200,'光る扉はGEARかタップ。水の中から入れる');break;
+  case 16:
+   discardSteps([515]);routeStep(850,545,135,{ice:true});routeStar(0,280,540);
+   routeCue(360,'溝の手前の広い氷で止まり方を試そう');break;
+  case 17:
+   routeStep(2130,542,148,{ice:true});
+   routeCue(2880,'歯車を回すと、この先の氷柱が止まる');break;
+  case 18:
+   discardSteps([410]);routeStep(4468,547,154,{ice:true});
+   routeCue(4330,'歯車で雪崩が遅くなる。ここで止まりすぎない');break;
+  case 19:
+   discardSteps([340]);routeStep(2995,535,145,{ice:true});
+   routeCue(2970,'歯車で風が弱まる。上昇気流は強まる');break;
+  case 20:
+   routeStep(2440,548,135,{ice:true});routeStar(0,285,538);
+   routeCue(4270,'橋をつないだら、巨人の扉まで進もう');break;
+  case 21:
+   discardSteps([515]);routeStep(1460,545,140);
+   routeCue(2480,'歯車から先の溶岩を冷やせる');break;
+  case 22:
+   discardSteps([375]);routeStep(4310,539,155);routeStar(0,275,540);
+   routeCue(970,'歯車で手前の島から溶岩を冷やそう');break;
+  case 23:
+   discardSteps([375]);routeStep(2780,555,145);
+   routeCue(4050,'歯車につなぐと、奥の落石が止まる');break;
+  case 24:
+   discardSteps([375]);routeStep(1490,541,115);
+   routeCue(2420,'歯車で先の噴火の間隔が延びる');break;
+  case 25:
+   routeStep(5030,536,157);routeStar(8,5185,449);
+   routeCue(4940,'上の棚にも、地面にも扉への入口がある');break;
+  case 26:
+   discardSteps([515]);linkRoute(3015,3150,360);
+   routeStar(0,360,540);routeCue(2875,'歯車で谷に橋。奥のベルトも反転する');break;
+  case 27:
+   discardSteps([515]);linkRoute(5350,5650,360);
+   routeCue(5140,'橋をつなぐと、先の落下部品が止まる');break;
+  case 28:
+   discardSteps([515]);Object.assign(gearNode,{x:2810,y:FLOOR-62});
+   routeCue(2610,'GEARで奥のベルトが逆向きに変わる');routeStar(0,445,533);break;
+  case 29:
+   discardSteps([515]);Object.assign(gearNode,{x:1950,y:FLOOR-62});
+   routeCue(1690,'奥の蒸気を強めたいときはGEAR');
+   routeCue(5510,'星が並ぶ蒸気の中から上へ。歩く道は下');break;
+  case 30:
+   routeStar(0,348,539);routeCue(2450,'同じ指令が響く。時計塔の主は奥の扉にいる');break;
+  case 31:
+   routeStep(926,551,111,{cloud:true});Object.assign(gearNode,{x:2300,y:FLOOR-62});
+   routeCue(2090,'GEARで後半の突風を弱め、上昇気流を強く');break;
+  case 32:
+   routeStep(906,549,147,{cloud:true});Object.assign(gearNode,{x:2220,y:FLOOR-62});
+   routeCue(2060,'向かい風が強いなら、歯車で風を弱められる');break;
+  case 33:
+   routeStep(852,553,140,{cloud:true});routeStar(0,307,541);
+   routeCue(3760,'下は歯車の橋。上の浮島は共鳴星への近道');break;
+  case 34:
+   routeStep(862,551,151,{cloud:true});Object.assign(gearNode,{x:2250,y:FLOOR-62});
+   routeCue(2120,'GEARで横風を弱めても、動く雲の向きは変わらない');break;
+  case 35:
+   routeStep(516,542,130,{cloud:true});routeStar(9,4935,537);
+   routeCue(4780,'光の扉の先が騎士の部屋。入る前に星をためよう');break;
+ }
+}
+// 星・共鳴星の初期値補完：phaseが無いエントリは描画Y座標がNaNになって透明化するため、ここで必ず補う
 for(const s of starItems){if(s.taken===undefined)s.taken=false;if(typeof s.phase!=='number')s.phase=Math.random()*6.28}
 for(const s of resonanceStars){if(s.taken===undefined)s.taken=false;if(typeof s.phase!=='number')s.phase=Math.random()*6.28}
 const icicles=stage39?[{x:1000},{x:1900},{x:2800},{x:3600},{x:4700},{x:5500},{x:6800},{x:7600}].map(o=>({x:o.x,y:70,state:'hang',t:0,vy:0})):stage27?[{x:900},{x:1750},{x:2600},{x:3450},{x:4300},{x:5150},{x:6000},{x:6850}].map(o=>({x:o.x,y:70,state:'hang',t:0,vy:0})):stage23?[{x:900},{x:1750},{x:2600},{x:3450},{x:4300},{x:5150},{x:6000},{x:6850}].map(o=>({x:o.x,y:70,state:'hang',t:0,vy:0})):stage17?[{x:980},{x:1650},{x:2400},{x:3150},{x:3900},{x:4700},{x:5450},{x:6100},{x:6900}].map(o=>({x:o.x,y:70,state:'hang',t:0,vy:0})):[];
@@ -1036,7 +1161,7 @@ roomDoorAction.onclick=()=>{roomRequested=true};
 const roomColors=[null,['#242541','#636d9b','#ffd07d'],['#102e30','#396952','#b8ee91'],['#071c42','#245578','#83e8ff'],['#192b54','#4d7296','#cfedff'],['#310e24','#803137','#ffb36d'],['#162032','#4a6274','#9be0eb'],['#161734','#645999','#e6d3ff'],['#0d1330','#38365f','#a8f3ff']];
 const roomTitle=()=>stage40?'はじまりの星の間':bossName+'の間';
 const enterReady=()=>bossStage&&!bossRoom&&!boss.dead&&(!stage40||s40.arena);
-const doorClose=()=>Math.abs(player.x-bossDoorStop)<=120&&player.y+player.h>=FLOOR-105;
+const doorClose=()=>Math.abs(player.x-bossDoorStop)<=120&&(stage15||player.y+player.h>=FLOOR-(stage25?235:105));
 const exitSpot=()=>BOSS_RIGHT-108;
 const exitClose=()=>player.x>=exitSpot()-88&&player.y+player.h>=FLOOR-105;
 function updateRoomButton(){
@@ -1072,7 +1197,7 @@ const bossDoorStop=stage40?5780:BOSS_LEFT-300;
 const hasStageGear=!(stage11||stage16||stage35||stage36||stage37||stage39);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const linkedAffects=z=>gearNode.active&&z.x>=gearNode.x-80;
-const gearEffectMessage=()=>stage40?'星の橋がつながった！':stage38?'橋がつながり、向こう岸のベルトが遅くなった！':stageIndex<=5?'ギアリンク！ 橋とリフトが連動した！':stageIndex<=10?'ギアリンク！ 森が目覚め、毒とツタが変化した！':stageIndex<=15?'ギアリンク！ 潮流が穏やかになった！':stageIndex<=20?'ギアリンク！ 吹雪と落氷を抑えた！':stageIndex<=25?'ギアリンク！ 溶岩路を冷却した！':stageIndex<=30?'ギアリンク！ 機械の流れを反転した！':stageIndex<=35?'ギアリンク！ 星風が進路を作った！':'ギアリンク！ 城の重力と機構が安定した！';
+const gearEffectMessage=()=>stage17?'先の氷柱が止まった！':stage18?'雪崩の勢いを弱めた！':stage19?'横風が弱まり、上昇気流が強くなった！':stage23?'先の落石が止まった！':stage24?'火山弾が降る間隔が延びた！':stage26?'橋がつながり、先のベルトが反転した！':stage27?'橋がつながった！ 落下部品が止まり、ベルトが反転！':stage29?'奥の蒸気が強くなった！':stage40?'星の橋がつながった！':stage38?'橋がつながり、向こう岸のベルトが遅くなった！':stageIndex<=5?'ギアリンク！ 橋とリフトが連動した！':stageIndex<=10?'ギアリンク！ 森が目覚め、毒とツタが変化した！':stageIndex<=15?'ギアリンク！ 潮流が穏やかになった！':stageIndex<=20?'ギアリンク！ 吹雪と落氷を抑えた！':stageIndex<=25?'ギアリンク！ 溶岩路を冷却した！':stageIndex<=30?'ギアリンク！ 機械の流れを反転した！':stageIndex<=35?'ギアリンク！ 星風が進路を作った！':'ギアリンク！ 城の重力と機構が安定した！';
 function resize(){const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect(),aspect=r.width/Math.max(1,r.height);W=Math.max(960,H*aspect);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);darkCanvas.width=Math.round(W);darkCanvas.height=H;const scale=canvas.height/H;ctx.setTransform(scale,0,0,scale,0,0)}
 addEventListener('resize',resize);resize();
 function say(text,time=2.2){msg.textContent=text;msg.classList.add('show');messageTimer=time}
@@ -1308,20 +1433,20 @@ function drawCastleLight(){
 function drawS40Ghosts(){if(!s40.steps)return;ctx.save();const a=.30+.10*Math.sin(performance.now()*.006);for(const p of s40.steps){ctx.globalAlpha=a;ctx.fillStyle='#8fd0ff';ctx.fillRect(p.x,p.y,p.w,p.h);ctx.globalAlpha=Math.min(1,a+.30);ctx.fillRect(p.x,p.y,p.w,5)}ctx.restore()}
 function drawS40Nodes(){const drawNode=(nx,act)=>{const x=nx-camera,y=FLOOR-62;if(x<-80||x>W+80)return;ctx.save();ctx.translate(x,y);ctx.rotate(performance.now()*.0015*(act?2:1));ctx.shadowColor=act?'#fff47a':'#8be9ff';ctx.shadowBlur=act?24:12;ctx.fillStyle=act?'#ffd73d':'#8aa9bb';ctx.strokeStyle='#34566e';ctx.lineWidth=4;ctx.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,rr=i%2===0?28:20.16;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#26465f';ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.fill();ctx.restore();ctx.fillStyle='#fff';ctx.font='900 13px sans-serif';ctx.textAlign='center';ctx.fillText(act?'LINKED':'GEAR',x,y-42)};drawNode(4520,s40.liftOn);drawNode(5620,s40.arena);const gx=moving.x-camera+75,gy=moving.y+36;if(gx>-80&&gx<W+80){ctx.save();ctx.translate(gx,gy);ctx.rotate(performance.now()*.002*(s40.liftOn?1:.15));ctx.fillStyle='#ffd73d';ctx.strokeStyle='#34566e';ctx.lineWidth=4;ctx.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,rr=i%2===0?40:28.8;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#26465f';ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.fill();ctx.restore()}}
 function drawGear(){if(!hasStageGear)return;const x=gearNode.x-camera,y=gearNode.y,r=gearNode.pulse>0?34:28;if(x<-80||x>W+80)return;ctx.save();ctx.translate(x,y);ctx.rotate(performance.now()*.0015*(gearNode.active?2:1));ctx.shadowColor=gearNode.active?'#fff47a':'#8be9ff';ctx.shadowBlur=gearNode.active?24:12;ctx.fillStyle=gearNode.active?'#ffd73d':'#8aa9bb';ctx.strokeStyle='#34566e';ctx.lineWidth=4;ctx.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,rr=i%2===0?r:r*.72;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#26465f';ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.fill();ctx.restore();ctx.fillStyle='#fff';ctx.font='900 13px sans-serif';ctx.textAlign='center';ctx.fillText(gearNode.active?'LINKED':'GEAR',x,y-42)}
-function drawRoomArch(x,label,locked){
+function drawRoomArch(x,label,locked,base=FLOOR){
  if(x<-130||x>W+130)return;ctx.save();ctx.translate(x,0);
- const y=FLOOR-182,colors=roomColors[worldNo];
+ const y=base-182,colors=roomColors[worldNo];
  ctx.fillStyle='#111b2b';ctx.strokeStyle=colors[2];ctx.lineWidth=7;
  ctx.beginPath();ctx.roundRect(-57,y,114,181,[46,46,7,7]);ctx.fill();ctx.stroke();
  ctx.fillStyle=locked?'#684951':'#274e65';ctx.beginPath();ctx.roundRect(-41,y+18,82,153,[36,36,3,3]);ctx.fill();
- ctx.strokeStyle='#dae8f16b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y+23);ctx.lineTo(0,FLOOR-12);ctx.stroke();
- ctx.fillStyle=colors[2];ctx.beginPath();ctx.arc(16,FLOOR-71,5,0,7);ctx.fill();
+ ctx.strokeStyle='#dae8f16b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y+23);ctx.lineTo(0,base-12);ctx.stroke();
+ ctx.fillStyle=colors[2];ctx.beginPath();ctx.arc(16,base-71,5,0,7);ctx.fill();
  ctx.textAlign='center';ctx.fillStyle='#fff4d3';ctx.font='900 19px sans-serif';ctx.fillText(label,0,y-17);ctx.restore();
 }
 function drawBossGate(){
  if(!bossStage)return;
  if(bossRoom){if(boss.dead&&bossOutroStep<0)drawRoomArch(exitSpot()+30-camera,'出口',false);return}
- if(!boss.dead)drawRoomArch(bossDoorStop+32-camera,roomTitle(),stage40&&!s40.arena);
+ if(!boss.dead)drawRoomArch(bossDoorStop+32-camera,roomTitle(),stage40&&!s40.arena,stage25?540:FLOOR);
 }
 function drawBossRoomScene(){
  const colors=roomColors[worldNo],g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
@@ -1378,7 +1503,7 @@ function drawBossDialogue(){const intro=bossIntroStep>=0,outro=bossOutroStep>=0;
  }
  function drawStunCue(){if(boss.state!=='stunned'||boss.hp<=0)return;const cx=boss.x-camera+boss.w/2;ctx.save();const pulse=.6+.4*Math.sin(performance.now()*.018);ctx.globalAlpha=.3+.22*Math.sin(performance.now()*.018);ctx.strokeStyle='#ffd52f';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,606,boss.w/2+16,12,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=pulse;const bob=Math.sin(performance.now()*.01)*6,ty=boss.y-58+bob;ctx.fillStyle='#ffd52f';ctx.strokeStyle='#7a4b00';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-16,ty);ctx.lineTo(cx+16,ty);ctx.lineTo(cx,ty+22);ctx.closePath();ctx.fill();ctx.stroke();ctx.font='900 25px sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeText('踏め！',cx,ty-12);ctx.fillStyle='#fff';ctx.fillText('踏め！',cx,ty-12);ctx.restore()}
  let endingPage=0;function drawEnding(){const rs=resonanceStars.filter(s=>s.taken).length;ctx.textAlign='center';if(endingPage===0){if(endingGearArt.complete&&endingGearArt.naturalWidth>0)ctx.drawImage(endingGearArt,W/2-390,46,780,520);ctx.fillStyle='#fff';ctx.font='900 24px sans-serif';ctx.fillText('止まっていた星の鼓動が戻った',W/2,612);ctx.fillText('城から七つの世界へ 光が流れ出した',W/2,650);ctx.fillStyle='#9feaff';ctx.font='900 19px sans-serif';ctx.fillText('JUMP / GEAR で つぎへ',W/2,690)}else{if(endingFinaleArt.complete&&endingFinaleArt.naturalWidth>0)ctx.drawImage(endingFinaleArt,W/2-540,50,1080,360);ctx.fillStyle='#ffe04d';ctx.font='900 30px sans-serif';ctx.fillText('はじまりの星が戻った！ 世界に光が満ちた！',W/2,472);ctx.font='900 25px sans-serif';ctx.fillText('帰り道には、もう星の灯りがともってるよ',W/2,522);ctx.fillStyle='#fff';ctx.font='900 20px sans-serif';ctx.fillText(`小さな星　${stars} / 12　共鳴星　${rs} / 3　宝箱　${chestOpen?'発見！':'未発見'}`,W/2,566);ctx.fillStyle='#cfe8ff';ctx.font='700 15px sans-serif';ctx.fillText('企画・物語：葵　WORLD 4・5・6・8 実装：MUSE　遊んでくれて ありがとう！',W/2,606);ctx.fillStyle='#9feaff';ctx.font='900 20px sans-serif';ctx.fillText('JUMPで、もう一度挑戦',W/2,652)}}  function draw(){ctx.save();if(screenShake>0)ctx.translate((Math.random()-.5)*screenShake,(Math.random()-.5)*screenShake);if(bossRoom){drawBossRoomScene()}else{drawBackground();drawOcean();drawPalace();drawWreck();drawCorals();drawPalaceSpikes();drawCastleLight();drawIcicles();drawDeepLights();drawWorld2Scenery();drawWorld4Scenery();drawWorld5Scenery();drawWorld6Scenery();drawWind();drawLeaves();drawVines();drawTreeVines();drawSpores();drawPoison();for(const p of platforms){drawPlatform(p);drawWorld2Platform(p);drawWorld4Platform(p);drawWorld5Platform(p);drawWorld6Platform(p)}if(stage40&&!s40.arena)drawS40Ghosts();drawLavaZones();drawBombs();drawConveyors();drawUpdrafts();drawMushroomCaps();drawWorld2Details();signs.forEach(drawSign);starItems.forEach(drawStar);resonanceStars.forEach(drawResonance);(stage36||stage37||stage38||stage39||stage40)?enemies.forEach(drawWorld8Enemy):(stage31||stage32||stage33||stage34||stage35)?enemies.forEach(drawSkyEnemy):(stage26||stage27||stage28||stage29||stage30)?enemies.forEach(drawWorld6Enemy):(stage21||stage22||stage23||stage24||stage25)?enemies.forEach(drawWorld5Enemy):(stage16||stage17||stage18||stage19||stage20)?enemies.forEach(drawWorld4Enemy):(stage11||stage12||stage13||stage14||stage15)?enemies.forEach(drawSeaEnemy):(stage6||stage7||stage8||stage9||stage10)?enemies.forEach(drawWorld2Enemy):enemies.forEach(drawEnemy);drawBossGate();drawAvalanche();drawSnowfall();drawEmbers();drawGear();if(stage40)drawS40Nodes();drawCheckpoint();drawChest();drawGoal();drawPlayer();drawWaterFront();drawParticles();drawCaveLights();drawDarkness()}ctx.restore();
- ctx.fillStyle='#ffffffaa';ctx.font='900 17px sans-serif';ctx.textAlign='center';ctx.fillText(`WORLD ${stageNo}　${stageName}　v0.25.0`,W/2,H-18);
+ ctx.fillStyle='#ffffffaa';ctx.font='900 17px sans-serif';ctx.textAlign='center';ctx.fillText(`WORLD ${stageNo}　${stageName}　v0.26.0`,W/2,H-18);
  if((stage5||stage10||stage15||stage20||stage25||stage30||stage35||stage40)&&boss.active&&!boss.dead){ctx.fillStyle='#1b1529d9';ctx.fillRect(W/2-250,22,500,66);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 17px sans-serif';ctx.fillText(stage40?'星を守る大歯車　ノクス・ギア':stage35?'天空の騎士　セレスナイト':stage30?'機械都市の支配者　ギガクロック':stage25?'炎の竜　ヴォルガドラゴン':stage20?'氷の巨人　フロストゴーレム':stage15?'海底宮殿の主　キング・オクト':stage10?'森の女王　フローラ・クイーン':'草原の守護者　グランモール',W/2,45);ctx.fillStyle='#4a2731';ctx.fillRect(W/2-210,57,420,16);ctx.fillStyle=boss.hp<=Math.ceil(boss.maxHp/3)?'#ff594d':'#ffd14a';ctx.fillRect(W/2-210,57,420*(boss.hp/boss.maxHp),16)}
  if(intro>0){ctx.fillStyle=`rgba(7,24,46,${Math.min(.72,intro*.55)})`;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 28px sans-serif';ctx.fillText(`WORLD ${stageNo}`,W/2,H*.38);ctx.fillStyle='#ffe04d';ctx.font='900 60px sans-serif';ctx.fillText(stageName,W/2,H*.49);ctx.fillStyle='#fff';ctx.font='900 20px sans-serif';ctx.fillText(stage40?'はじまりの星を取り戻し、ノクス・ギアを救おう。':stage39?'ベルト、上昇気流、動く足場。城の仕掛けを乗り継ごう。':stage38?'歯車で橋をつなぎ、押し戻すベルトを弱めよう。':stage37?'重力の井戸を登り、迷宮を抜けよう。':stage36?'星屑の回廊を抜け、星の城の奥へ進もう。':stage35?'天空騎士の盾を崩し、王国の星を取り戻そう。':stage34?'星風を渡り、天空城への航路を切り開こう。':stage33?'浮遊島を巡り、星石の橋をつなごう。':stage32?'強風を読み、空の回廊を突破しよう。':stage31?'雲の階段を駆け上がり、天空王国へ向かおう。':stage30?'黒い歯車に操られた支配者を救い、都市の星を取り戻そう。':stage25?'黒い歯車に狂わされた竜を救い、火山の星を取り戻そう。':stage20?'黒い歯車に狂わされた巨人を救おう。':stage15?'宮殿の主を救い、海の星の欠片を取り戻そう。':stage14?'発光生物の光をつなぎ、深海の闇を越えよう。':stage13?'沈没船の船内外を巡り、眠る宝を見つけよう。':stage12?'潮流とサンゴの道を読み、水中迷宮を抜けよう。':stage11?'潮の満ち引きを読み、波打ち際を駆け抜けよう。':stage10?'森の怒りを鎮め、星の欠片を取り戻せ。':stage9?'枝とリフトを駆け、秘密基地を突破しよう。':stage8?'毒沼を見極め、安全な道を切り開こう。':stage7?'跳ねて、舞って、巨大キノコの谷を越えよう。':stage6?'森の声を聞き、ツタと枝の道を見つけよう。':stage5?'大地の怒りを越え、最初の星を取り戻せ。':stage4?'枝を駆け、葉を蹴り、空を目指せ。':stage3?'光の届かない場所ほど、星は強く輝く。':stage2?'風を読めば、空だって道になる。':'小さな勇者の、大きな一歩。',W/2,H*.57)}
  if(finished){const rs=resonanceStars.filter(s=>s.taken).length,perfect=stars===12&&rs===3&&chestOpen;ctx.fillStyle='#07182edb';ctx.fillRect(0,0,W,H);if(stage40){drawEnding()}else{ctx.fillStyle=perfect?'#ffe04d':'#fff';ctx.textAlign='center';ctx.font='900 64px sans-serif';ctx.fillText(stage40?'WORLD 8 CLEAR！':stage35?'WORLD 7 CLEAR！':stage30?'WORLD 6 CLEAR！':stage25?'WORLD 5 CLEAR！':stage20?'WORLD 4 CLEAR！':stage15?'WORLD 3 CLEAR！':stage10?'WORLD 2 CLEAR！':stage5?'WORLD 1 CLEAR！':perfect?'PERFECT CLEAR！':'STAGE CLEAR！',W/2,165);ctx.fillStyle='#fff';ctx.font='900 25px sans-serif';ctx.fillText(`タイム ${finishTime.toFixed(1)}秒`,W/2,245);ctx.fillText(`小さな星　${stars} / 12`,W/2,292);ctx.fillText(`共鳴星　${rs} / 3`,W/2,339);ctx.fillText(`宝箱　${chestOpen?'発見！':'未発見'}`,W/2,386);ctx.fillStyle='#9feaff';ctx.font='900 20px sans-serif';ctx.fillText('JUMPで、もう一度挑戦',W/2,470);ctx.fillStyle='#ffe04d';ctx.fillText(stage40?'はじまりの星が戻った！ 世界に光が満ちた！':stage39?'GEARで最後の扉へ':stage38?'GEARで城の仕掛けを乗り継ぐ通路へ':stage37?'GEARで橋の歯車を探しに行こう':stage36?'GEARで重力の井戸へ':stage35?'天空に星光が戻った！ 次はいよいよ星の城へ':stage34?'GEARで WORLD 7-5「天空の騎士」へ':stage33?'GEARで WORLD 7-4「星空への航路」へ':stage32?'GEARで WORLD 7-3「浮遊する島々」へ':stage31?'GEARで WORLD 7-2「風の回廊」へ':stage30?'都市に時が戻った！ 次は天空の王国へ':stage29?'GEARで WORLD 6-5「機械都市の支配者」へ':stage28?'GEARで WORLD 6-4「中央制御塔」へ':stage27?'GEARで WORLD 6-3「暴走コンベア」へ':stage26?'GEARで WORLD 6-2「歯車工場」へ':stage25?'火山に光が戻った！ 次は歯車の機械都市へ':stage24?'GEARで WORLD 5-5「炎の竜」へ':stage23?'GEARで WORLD 5-4「噴火する山」へ':stage22?'GEARで WORLD 5-3「地底鉱山」へ':stage21?'GEARで WORLD 5-2「溶岩の川」へ':stage20?'雪山に光が戻った！ 次は灼熱の火山へ':stage15?'海に光が戻った！ 次は白銀の雪山へ':stage14?'GEARで「海底宮殿の主」へ':stage13?'GEARで「深海の光」へ':stage12?'GEARで「沈没船の宝物」へ':stage11?'GEARで「サンゴの迷宮」へ':stage10?'森に光が戻った！ 次はきらめきの海へ':stage9?'GEARで WORLD 2-5「森の女王」へ':stage8?'GEARで WORLD 2-4「樹上の秘密基地」へ':stage7?'GEARで WORLD 2-3「毒沼の小径」へ':stage6?'GEARで WORLD 2-2「巨大キノコの谷」へ':stage5?'星の欠片を取り戻した！ GEARで WORLD 2へ':stage4?'GEARで WORLD 1-5「草原の守護者」へ':stage3?'GEARで WORLD 1-4「空へ続く大樹」へ':stage2?'GEARで WORLD 1-3「星明かりの洞窟」へ':'GEARで WORLD 1-2「風車の谷」へ',W/2,515)}}
