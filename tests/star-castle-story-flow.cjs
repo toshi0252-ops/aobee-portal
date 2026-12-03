@@ -1,70 +1,85 @@
-const vm=require('node:vm');
+const {chromium}=require('playwright');
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
-const raw=fs.readFileSync(path.join(__dirname,'../games/aobee_star_adventure_v01.html'),'utf8');
+const root=fs.existsSync(path.join(__dirname,'games'))?__dirname:path.dirname(__dirname);
+const raw=fs.readFileSync(path.join(root,'games/aobee_star_adventure_v01.html'),'utf8');
 const html=raw.replace(' requestAnimationFrame(t=>{last=t;frame(t)});', ` window.testAobee={
   tick(n=1){for(let i=0;i<n;i++)update(STEP);draw()},
   place(x,y=FLOOR-82){Object.assign(player,{x,y,vx:0,vy:0,grounded:true,groundPlat:null});invincible=100;intro=0},
-  setRight(v){keys.right=v},
-  standLift(){Object.assign(player,{x:moving.x+25,y:moving.y-player.h,vx:0,vy:0,grounded:true,groundPlat:moving})},
   simBossWin(){defeatBoss()},
-  state(){return {x:player.x,y:player.y,h:player.h,steps:s40.steps?.filter(p=>p.active).length,plat:platforms.length, liftIsSolid:platforms.includes(moving),
-     liftY:moving.y,liftOn:s40.liftOn, arena:s40.arena,gate:bossGateOpen, before:bossIntroStep, after:bossOutroStep,boss:boss.active, dead:boss.dead,finished,
-     bridge:hasStageGear&&gearBridge.active,falls:icicles.length, canGear:hasStageGear,
+  simLoss(){triggerGameOver()},
+  state(){return {x:player.x,y:player.y,h:player.h,room:bossRoom,fade:roomFade?.t??null,door:bossDoorStop,exit:exitSpot(),camera,bossLeft:BOSS_LEFT,bossRight:BOSS_RIGHT,
+     steps:s40.steps?.filter(p=>p.active).length,plat:platforms.length, liftIsSolid:platforms.includes(moving),liftX:moving.x,
+     liftY:moving.y,liftOn:s40.liftOn, arena:s40.arena,gate:bossGateOpen, before:bossIntroStep, after:bossOutroStep,boss:boss.active,dead:boss.dead,finished,
+     bridge:hasStageGear&&gearBridge.active,fallCount:icicles.length, canGear:hasStageGear, floor:FLOOR, dropEnemies:enemies.filter(e=>e.alive).length,
      gearX:gearNode.x, finishX:FINISH_X, gearEffect:msg.textContent, bossScript:bossTalk?.pre[bossIntroStep], linkedBelts:conveyorZones.filter(linkedAffects).length,
-     endingPage, signTexts:signs.map(s=>s.text), light:storyText.textContent, layout:platforms.map(p=>[p.x,p.y,p.w,p.active!==false]), stars:starItems.length,resonance:resonanceStars.length};
-  }
+     checkpointX:checkpoint.x, stars:starItems.map(s=>s.x),resonance:resonanceStars.length, endingPage, part:stageNo, photo:storyArt.getAttribute('src'),
+     roomPlatforms:platforms.map(p=>[p.x,p.y,p.w,p.active!==false])
+  }},ride(){Object.assign(player,{x:moving.x+25,y:moving.y-player.h,vx:0,vy:0,grounded:true,groundPlat:moving})}
  };`);
 assert.notEqual(html,raw);
-
-let elements, c, fifo;
-const noop=()=>{};
-const mockCtx=new Proxy({},{get(t,k){return t[k]??(()=>mockCtx)},set(t,k,v){t[k]=v;return true}});
-const el=()=>{const sets=new Set(),ev={};return {
-  textContent:'',hidden:false,firstChild:{nodeValue:''},onclick:null,dataset:{},
-  classList:{add:x=>sets.add(x),remove:x=>sets.delete(x),contains:x=>sets.has(x),toggle:(x,v)=>v?sets.add(x):sets.delete(x)},
-  addEventListener:(n,f)=>ev[n]=f,ev,querySelectorAll:()=>[],setAttribute:noop,focus:noop,getContext:()=>mockCtx,getBoundingClientRect:()=>({width:844,height:390})
-}};
-const event={preventDefault:noop,pointerId:1};
-function loadVM(s){
- elements=new Map();fifo=[];const elem=id=>{if(!elements.has(id))elements.set(id,el());return elements.get(id)};
- const fakeAudio=new Proxy({gain:{setValueAtTime:noop,exponentialRampToValueAtTime:noop,linearRampToValueAtTime:noop},frequency:{setValueAtTime:noop},state:'running',currentTime:0,addEventListener:noop,getChannelData:()=>new Float32Array(16000)},{get(t,k){return t[k]??(()=>fakeAudio)}});
- c=vm.createContext({URLSearchParams,location:{pathname:'/games/aobee_star_adventure_v01.html',search:s?'?stage='+s:'',hash:'',reload:noop},devicePixelRatio:1,performance:{now:()=>250},document:{querySelector:elem,createElement:el},window:{AudioContext:function(){return fakeAudio}},Image:class {},addEventListener:(name,f)=>{if(name==='pointerup')c.pointerUp=f},removeEventListener:noop,requestAnimationFrame:noop,setTimeout:f=>fifo.push(f),setInterval:noop,clearTimeout:noop});
- vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],c);c.testAobee=c.window.testAobee;
- while(fifo.length)fifo.shift()();
-}
-const errs=[];
-const p={
- evaluate(fn,arg){c.testArg=arg;const result=vm.runInContext('('+fn.toString()+')(testArg)',c);return typeof result==='object'&&result!==null?JSON.parse(JSON.stringify(result)):result},
- async tap(x){const a=elements.get(x);assert.ok(a,x);a.onclick?.();a.ev.pointerdown?.(event);c.pointerUp?.(event)},
- locator(x){return {textContent:async()=>elements.get(x).textContent,waitFor:async()=>{while(fifo.length)fifo.shift()();assert.ok(elements.get('#storyOverlay').classList.contains('open'));}}}
-};
-(async()=>{ const load=async s=>loadVM(s);
- const evaluate=(fn,arg)=>p.evaluate(fn,arg), tick=n=>evaluate(n=>testAobee.tick(n),n), state=()=>evaluate(()=>testAobee.state()), place=(x,y)=>evaluate(([x,y])=>testAobee.place(x,y),[x,y]), key=async selector=>{await p.tap(selector);await tick(1)};
- await load(null);await p.tap('#startGame');assert.match(await p.locator('#storyTitle').textContent(),/草原/);await p.tap('#storyNext');await tick(350);await key('#jump');assert.ok((await state()).y<528);
- for(const s of [36,37,38,39,40]){
-  await load(s);
-  if(s===36){assert.match(await p.locator('#storyText').textContent(),/光がどこへ/);await p.tap('#storyNext')}
-  await tick(1);let st=await state();assert.equal(st.stars,12);assert.equal(st.resonance,3);
-  if(s===36||s===37||s===39)assert.equal(st.canGear,false);
-  if(s===38){await place(st.gearX-32);await key('#gearAction');st=await state();assert.equal(st.bridge,true);assert.equal(st.linkedBelts,2);assert.match(st.gearEffect,/ベルトが遅く/);}
-  if(s===39){await place(160);st=await state();assert.ok(st.liftIsSolid);const before=st.layout.find(x=>x[1]===555)[0];await tick(130);assert.notEqual((await state()).layout.find(x=>x[1]===555)[0],before)}
+(async()=>{
+const b=await chromium.launch({...(process.env.AOBEE_CHROMIUM?{executablePath:process.env.AOBEE_CHROMIUM}:{}),args:['--no-sandbox']});
+try {
+ const ctx=await b.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
+ const p=await ctx.newPage(),errs=[];
+ const game='http://localhost:8188/games/aobee_star_adventure_v01.html';
+ p.on('pageerror',e=>errs.push(String(e)));
+ await p.route('http://localhost:8188/**',route=>{
+  const u=new URL(route.request().url());
+  if(u.pathname.endsWith('.html'))return route.fulfill({contentType:'text/html',body:html});
+  if(u.pathname.startsWith('/assets/adventure-story/'))return route.fulfill({contentType:'image/webp',path:path.join(root,u.pathname.slice(1))});
+  return route.fulfill({status:404,body:''});
+ });
+ const load=async s=>{await p.goto(game+(s?'?stage='+s:'')); await p.waitForFunction(()=>window.testAobee)};
+ const evaluate=(fn,arg)=>p.evaluate(fn,arg),tick=n=>evaluate(n=>testAobee.tick(n),n),state=()=>evaluate(()=>testAobee.state()),place=(x,y)=>evaluate(([x,y])=>testAobee.place(x,y),[x,y]),key=async selector=>{await p.tap(selector);await tick(1)};
+ const photo=async()=>{await p.locator('#storyOverlay.open').waitFor();await p.waitForFunction(()=>document.querySelector('#storyArt').naturalWidth>=1400);const st=await state();assert.match(st.photo,/\.webp$/);return st.photo};
+ await load(null);await p.tap('#startGame');assert.match(await photo(),/world-1-meadow/);await p.tap('#storyNext');await tick(350);await key('#jump');assert.ok((await state()).y<528);
+ const art=new Set();
+ for(let s=1;s<=40;s++){
+  await load(s); art.add(await photo());
+  const st=await state();assert.match(await p.locator('#storyKicker').textContent(),new RegExp(st.part));
+  assert.equal(st.stars.length,12);assert.equal(st.resonance,3);
+  await p.tap('#storyNext');assert.equal(await p.locator('#storyOverlay').getAttribute('aria-hidden'),'true');
  }
- let st=await state(), n=st.plat;assert.ok(n<=20);assert.equal(st.arena,false);assert.equal(st.bridge,false);assert.equal(st.before,-1);
- await place(3500);await tick(1);assert.equal((await state()).bridge,false);
- await place(3428);await key('#gearAction');assert.equal((await state()).bridge,true);
- await place(4488);await key('#gearAction');assert.equal((await state()).liftOn,true);
- await evaluate(()=>testAobee.standLift());await tick(100);st=await state();assert.ok(st.liftY<480);assert.ok(Math.abs(st.y+st.h-st.liftY)<2);
- await place(5785); await tick(1);st=await state();assert.equal(st.arena,false);assert.equal(st.gate,false);assert.equal(st.before,-1);assert.ok(st.x<=5780);
- await place(5588);await key('#gearAction');st=await state();assert.equal(st.steps,5);assert.equal(st.arena,true);
- await place(5785);await tick(1);st=await state();assert.equal(st.before,0);assert.match(st.bossScript[0],/ノクス/);assert.equal(st.boss,false);
- for(const button of ['#jump','#starAction','#gearAction','#jump'])await key(button);
- st=await state();assert.equal(st.before,-1);assert.equal(st.gate,true);await tick(1);assert.equal((await state()).boss,true);
- await place(st.finishX+2);await tick(1);assert.equal((await state()).finished,false);
- await evaluate(()=>testAobee.simBossWin());assert.equal((await state()).after,0);
- await place(st.finishX+3);await key('#starAction');assert.equal((await state()).finished,false);await key('#gearAction');await tick(2);assert.equal((await state()).finished,true);
- await p.locator('#storyOverlay.open').waitFor();assert.match(await p.locator('#storyText').textContent(),/光は城から七つの世界へ/);await p.tap('#storyNext');await key('#gearAction');assert.equal((await state()).endingPage,1);
+ assert.equal(art.size,8);
+ for(const s of [6,33,34,36]){
+  await load(s);await p.tap('#storyNext');const st=await state();
+  assert.ok(st.roomPlatforms.some(([x,y,w,active])=>active&&y===st.floor&&st.checkpointX+30>=x&&st.checkpointX+94<=x+w),`checkpoint s${s}`);
+ }
+ for(const s of [11,12,13,14]){
+  await load(s);await p.tap('#storyNext');const st=await state();await place(st.finishX+3);await tick(1);assert.equal((await state()).finished,true);
+  await key('#gearAction');await p.waitForURL('**?stage='+(s+1)+'&v=0250');await photo();
+ }
+ await load(38);await p.tap('#storyNext');let st=await state();await place(st.gearX-32);await key('#gearAction');st=await state();
+ assert.equal(st.bridge,true);assert.equal(st.linkedBelts,2);
+ await load(39);await p.tap('#storyNext');await place(160);st=await state();assert.ok(st.liftIsSolid);const before=st.liftX;await tick(130);assert.notEqual((await state()).liftX,before);
+ for(const s of [5,10,15,20,25,30,35,40]){
+  await load(s);await photo();await p.tap('#storyNext');let st=await state();const orig=st.plat;
+  if(s===40){
+   await place(3428);await key('#gearAction');assert.equal((await state()).bridge,true);
+   await place(4488);await key('#gearAction');assert.equal((await state()).liftOn,true);
+   await evaluate(()=>testAobee.ride());await tick(100);st=await state();assert.ok(Math.abs(st.y+st.h-st.liftY)<2);
+   await place(st.door+6);await tick(1);assert.equal(await p.locator('#roomDoorAction').isVisible(),false);
+   await place(5588);await key('#gearAction');assert.equal((await state()).steps,5);
+  }
+  await place(st.door+6);await tick(2);st=await state();assert.equal(st.before,-1);assert.equal(st.room,false);assert.ok(st.x<=st.door);
+  if(s===5){await p.tap('#roomDoorAction');await tick(1)}else await key('#gearAction');
+  assert.equal((await state()).fade,0);await tick(32);st=await state();assert.equal(st.room,true);assert.notEqual(st.plat,orig);assert.equal(st.boss,false);assert.equal(st.before,-1);
+  await tick(40);st=await state();assert.equal(st.before,0);assert.equal(st.fade,null);const steps=s===40?4:3;
+  for(let i=0;i<steps;i++)await key(['#jump','#starAction','#gearAction'][i%3]);
+  await tick(1);st=await state();assert.equal(st.before,-1);assert.equal(st.gate,true);assert.equal(st.boss,true);
+  if(s===40){await evaluate(()=>testAobee.simLoss());await tick(220);st=await state();assert.equal(st.room,true);assert.equal(st.before,-1);assert.equal(st.boss,true);}
+  await place(st.bossLeft-20);await tick(1);assert.ok((await state()).x>=st.bossLeft);
+  await evaluate(()=>testAobee.simBossWin());st=await state();assert.equal(st.after,0);
+  await key('#starAction');await key('#gearAction');assert.equal((await state()).after,-1);
+  await place(st.exit);await tick(1);await p.tap('#roomDoorAction');await tick(72);st=await state();assert.equal(st.room,false);assert.equal(st.plat,orig);assert.equal(st.finished,false);
+  await place(st.finishX+3);await tick(2);assert.equal((await state()).finished,true);
+  await photo();assert.match(await p.locator('#storyTitle').textContent(),/星の記憶/);
+  if(s===40){await p.tap('#storyNext');await key('#gearAction');assert.equal((await state()).endingPage,1);}
+ }
  assert.deepEqual(errs,[]);
- console.log('PASS (engine, emulated touch events): title/start/jump; World 8 artwork overlay & stage initialization, 8-3 gear and both belts, 8-4 real moving platform, 8-5 bridge, rider lift, locked door, activated arena, multi-button pre/post dialogue, boss-gated clear, ending.');
+ console.log('PASS: 40 touch stage openings decode 8 source images; 4 sea stage GEAR advances; safe checkpoints; castle belt, ferry, and lift; all 8 bosses enter/exit through distinct rooms, gated conversation and combat, retries, and finale.');
+}finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
