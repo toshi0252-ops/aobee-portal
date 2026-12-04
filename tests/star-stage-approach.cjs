@@ -10,11 +10,11 @@ const html=raw.replace(' requestAnimationFrame(t=>{last=t;frame(t)});', ` window
  stageNo,stageName,worldNo,boss:bossStage,door:bossDoorStop,goal:FINISH_X,cp:checkpoint.x,
  gear:[gearNode.x,gearNode.y,hasStageGear,gearBridge.x,gearBridge.w,platforms.includes(gearBridge)],
  moving:{...moving,solid:platforms.includes(moving)},
- C:playFirstSurfaces.map(p=>({...p})),P:platforms.map(p=>({...p,moving:p===moving,bridge:p===gearBridge})),S:starItems.map(p=>[p.x,p.y]),R:resonanceStars.map(p=>[p.x,p.y]),chest,
- E:enemies.map(e=>[e.x,e.y,e.type]),windZones,waterZones,conveyorZones,currentZones,vineZones,sporeZones,poisonZones,lavaZones,icicles,bombs,signs
+ P:platforms.map(p=>({...p,moving:p===moving,bridge:p===gearBridge})),S:starItems.map(p=>[p.x,p.y]),R:resonanceStars.map(p=>[p.x,p.y]),chest,
+ E:enemies.map(e=>[e.x,e.y,e.type,e.w,e.h,e.min,e.max,e.vx,e.alive]),windZones,waterZones,conveyorZones,currentZones,vineZones,sporeZones,poisonZones,lavaZones,icicles,bombs,signs
  }},
  input(){return {left:keys.left,right:keys.right,jump:keys.jump,buffered:pressed.jump}},
- foes(){return enemies.filter(e=>e.alive).map(e=>({x:e.x,y:e.y}))}, close(){closeStory()}, get(){return {x:player.x,y:player.y,feet:player.y+player.h,vx:player.vx,vy:player.vy,on:player.grounded,gameOver,dead:boss.dead,boss:boss.active,finished,room:bossRoom,door:enterReady()&&doorClose(),exit:bossRoom&&boss.dead&&bossOutroStep<0&&exitClose(),dialogue:bossIntroStep>=0||bossOutroStep>=0,active:gearNode.active,charge,hearts,bridge:gearBridge.active,checkpointActive,arena:s40.arena,groundPlat:player.groundPlat?.x??null}},
+ foes(){return enemies.filter(e=>e.alive).map(e=>({x:e.x,y:e.y}))}, close(){closeStory()}, get(){return {x:player.x,y:player.y,combo:stompCombo,feet:player.y+player.h,vx:player.vx,vy:player.vy,on:player.grounded,gameOver,dead:boss.dead,boss:boss.active,finished,room:bossRoom,door:enterReady()&&doorClose(),exit:bossRoom&&boss.dead&&bossOutroStep<0&&exitClose(),dialogue:bossIntroStep>=0||bossOutroStep>=0,active:gearNode.active,charge,hearts,bridge:gearBridge.active,checkpointActive,arena:s40.arena,groundPlat:player.groundPlat?.x??null}},
  ctl({right,left,jump,dash,gear,star,step=1}){const was=keys.jump;Object.assign(keys,{right:!!right,left:!!left,jump:!!jump,dash:!!dash});if(!was&&jump)pressed.jump=true;if(gear)pressed.gear=true;if(star)pressed.star=true;for(let i=0;i<step;i++)update(STEP)},
  };`);
 assert.notEqual(html,raw);
@@ -36,25 +36,91 @@ function loadVM(s){
  while(fifo.length)fifo.shift()();
 }
 const mode=process.argv[3]||'all';
-if(mode==='all'){
- loadVM(1);const a=c.testAobee;a.close();
- a.ctl({step:400});a.ctl({right:true,step:164});a.ctl({step:75});
- const catchState=a.get(), first=a.data();
- assert.ok(catchState.on&&catchState.feet===686&&catchState.hearts===3,'Missed first jump should be caught without damage');
- a.ctl({right:true,jump:true,step:82});a.ctl({step:50});
- const recovered=a.get();
- assert.ok(recovered.on&&recovered.x>first.C[1].x&&recovered.x<first.C[1].x+first.C[1].w,'Recover from the lower shelf with ordinary movement and jump');
- const pad=elements.get('#movePad'), jump=elements.get('#jump');
- const p=(pointerId,clientX)=>({pointerId,clientX,preventDefault:noop});
- pad.ev.pointerdown(p(11,650));jump.ev.pointerdown(p(12,760));
- assert.ok(a.input().right&&a.input().jump&&a.input().buffered,'Movement and jump coexist on distinct pointers');
- pad.ev.pointermove(p(11,422));
- assert.ok(!a.input().left&&!a.input().right&&a.input().jump,'Dragging across center releases direction only');
- pad.ev.pointermove(p(11,85));c.pointerUp(p(12,760));
- assert.ok(a.input().left&&!a.input().right&&!a.input().jump,'Left remains held when jump finger is released');
- c.pointerUp(p(11,85));
- assert.ok(!a.input().left&&!a.input().right&&!a.input().jump,'Release clears the last held control');
+
+function approachFootprint(d){
+ const ground=d.P.filter(p=>!p.bridge&&!p.moving&&p.y===610&&p.active!==false&&p.w>0).sort((a,b)=>a.x-b.x);
+ const coverage=[];
+ for(const p of ground){
+  const last=coverage.at(-1);
+  if(!last||p.x>last[1])coverage.push([p.x,p.x+p.w]);
+  else last[1]=Math.max(last[1],p.x+p.w);
+ }
+ return [coverage,d.E.length,d.E.filter(e=>e[0]<1450&&e[8]!==false).length];
 }
+// v0.28.0 (92a480b) baseline: union of ground intervals, enemy count, and
+// live enemies before x=1450. Compare distances as well as counts, since
+// v0.29.0 made some holes four times wider while keeping the same count.
+const baseline = [
+ [[[0,876],[978,2260],[2450,3020],[3110,4680],[4780,5120],[5200,6500]],9,0],
+ [[[0,650],[760,1180],[1320,1760],[1900,2420],[2580,3010],[3180,4700],[4800,5300],[5400,6500]],9,2],
+ [[[0,620],[760,1170],[1320,1790],[1950,2380],[2520,3040],[3200,4700],[4800,5250],[5350,6500]],9,2],
+ [[[0,570],[720,1110],[1270,1680],[1870,2300],[2480,2930],[3100,4700],[4800,5250],[5350,6500]],9,3],
+ [[[0,720],[820,1540],[1640,2360],[2460,4700],[4800,6000]],7,2],
+ [[[0,850],[950,1450],[1580,2100],[2220,2780],[2900,3500],[3650,4300],[4450,5100],[5250,5900],[6050,7200]],14,2],
+ [[[0,760],[900,1420],[1580,2140],[2300,2780],[2940,3540],[3700,4280],[4460,5080],[5260,5820],[6000,7600]],14,2],
+ [[[0,700],[880,1360],[1540,2040],[2220,2700],[2880,3400],[3580,4100],[4300,4800],[5000,5520],[5720,6240],[6440,7800]],10,2],
+ [[[0,900],[1040,1560],[1700,2220],[2380,2900],[3060,3580],[3740,4260],[4420,4940],[5100,5620],[5780,6300],[6460,8000]],10,2],
+ [[[0,720],[820,1540],[1640,2360],[2460,4700],[4800,6000]],9,2],
+ [[[0,880],[1050,1520],[1700,2480],[2710,3230],[3500,4330],[4590,5110],[5380,6000],[6240,7400]],8,2],
+ [[[0,8200]],9,2],
+ [[[0,8500]],9,2],
+ [[[0,9000]],9,2],
+ [[[0,7200]],6,1],
+ [[[0,900],[1050,1610],[1760,2400],[2540,3100],[3240,3940],[4180,4640],[4780,5320],[5560,6120],[6260,7400]],7,2],
+ [[[0,780],[920,1440],[1580,2180],[2480,2840],[2980,3620],[3760,4280],[4420,4920],[5160,5680],[5820,6460],[6600,7800]],9,2],
+ [[[0,1000],[1120,1820],[1940,2700],[2820,3520],[3820,4400],[4520,5220],[5520,6100],[6220,6920],[7040,8600]],5,1],
+ [[[0,820],[960,1500],[1640,2240],[2540,2920],[3060,3680],[3820,4360],[4500,5100],[5400,5780],[5920,6540],[6680,8200]],8,2],
+ [[[0,2500],[2600,4600],[4700,6800]],8,2],
+ [[[0,1500],[1650,2900],[3200,4400],[4550,5900],[6050,7400]],9,2],
+ [[[0,1200],[1350,2250],[2400,3300],[3450,4350],[4650,5400],[5550,6450],[6600,8200]],8,1],
+ [[[0,1400],[1550,2800],[3100,4250],[4400,5700],[5850,7800]],8,2],
+ [[[0,1500],[1650,2900],[3200,4400],[4550,5900],[6050,8200]],8,1],
+ [[[0,6800]],5,1],
+ [[[0,1200],[1560,3150],[3510,7400]],12,1],
+ [[[0,1250],[1610,5650],[6010,7800]],12,1],
+ [[[0,1350],[1710,5650],[6010,8200]],12,1],
+ [[[0,1250],[1610,5650],[6010,7800]],12,1],
+ [[[0,1150],[1250,6800]],10,2],
+ [[[0,900],[1050,1750],[1900,2550],[2720,3420],[3600,4250],[4450,5150],[5350,6050],[6250,7600]],8,1],
+ [[[0,920],[1080,1800],[1980,2700],[2880,3600],[3780,4500],[4680,5400],[5580,6300],[6480,8000]],8,1],
+ [[[0,850],[1010,1660],[1840,2460],[2630,3280],[3460,4080],[4260,4920],[5100,5740],[5920,6580],[6760,8200]],8,1],
+ [[[0,900],[1080,1760],[1940,2600],[2780,3440],[3620,4280],[4460,5120],[5300,5960],[6140,6800],[6980,8400]],8,1],
+ [[[0,7000]],6,1],
+ [[[0,1900],[2050,3800],[3950,4850],[5900,7600]],8,1],
+ [[[0,1400],[1550,2800],[4400,5600],[6900,8000]],8,1],
+ [[[0,2900],[3450,4550],[5350,5500],[5650,8000]],8,1],
+ [[[0,2100],[2250,4200],[4350,5500],[5860,6200],[6500,8400]],8,1],
+ [[[0,1150],[1300,3550],[4350,7000]],6,1]
+];
+if(mode==='all'){
+ for(let id=1;id<=40;id++){
+   loadVM(id);const a=c.testAobee;const d=a.data();const got=approachFootprint(d), expected=baseline[id-1];
+   assert.ok(JSON.stringify(got[0])===JSON.stringify(expected[0]),'Stage '+id+' floor coverage changed unexpectedly');
+   assert.ok(got[1]===expected[1], 'Stage '+id+' lost or duplicated an enemy');
+   assert.ok(got[2]>=expected[2], 'Stage '+id+' entrance lost an active enemy');
+ }
+ loadVM(1);const a=c.testAobee;a.close();const initial=a.data();
+ const land=approachFootprint(initial)[0];
+ assert.ok(JSON.stringify(land[0])==='[0,876]'&&land[1][0]===978,'Start is solid ground up to a single 102 px practice dip');
+ const first=initial.E[0], second=initial.E[1];
+ assert.ok(first[0]>500&&first[6]<land[0][1]-86&&first[1]+first[4]===610,'First Kororin patrol is visibly on safe floor');
+ assert.ok(second[5]>land[1][0]+190&&second[1]+second[4]===610,'Second Kororin patrol leaves clear space after the landing');
+ a.ctl({step:400});
+ let tries=0;while(a.get().x<461&&tries++<220)a.ctl({right:true,step:1});
+ assert.ok(a.get().x>=461&&a.get().on,'Reach the first jump point by running on the ground');
+ for(let i=0;i<92&&a.get().combo===0;i++)a.ctl({right:true,jump:i<44,step:1});
+ assert.ok(a.get().combo===1&&a.get().hearts===3&&a.data().E[0][8]===false,'Standard run and jump stomps real Kororin without damage');
+ const pad=elements.get('#movePad'), jump=elements.get('#jump');
+ const pointer=(pointerId,clientX)=>({pointerId,clientX,preventDefault:noop});
+ a.ctl({step:1});pad.ev.pointerdown(pointer(11,650));jump.ev.pointerdown(pointer(12,760));
+ assert.ok(a.input().right&&a.input().jump&&a.input().buffered,'A separate jump pointer does not cancel movement');
+ pad.ev.pointermove(pointer(11,422));assert.ok(!a.input().left&&!a.input().right&&a.input().jump,'Center pause only releases direction');
+ pad.ev.pointermove(pointer(11,85));c.pointerUp(pointer(12,760));
+ assert.ok(a.input().left&&!a.input().right&&!a.input().jump,'Releasing jump leaves direction held');
+ c.pointerUp(pointer(11,85));assert.ok(!a.input().left&&!a.input().right&&!a.input().jump,'Releasing both clears input');
+ console.log('Passed floor profiles and active patrols in all 40; 1-1 run, stomp, safe approach and two-pointer input passed.');
+}
+
 const WAYS=[
  {width:32, dash:true,  jumpDur:39, attack:true},
  {width:13, dash:true,  jumpDur:43, attack:true},
@@ -79,23 +145,18 @@ function run(id,w){
   if(s.dialogue){a.ctl({gear:true,step:4});continue;}
   const fall=pits.find(([x,y])=>mid<x+20 && mid+w.width+34>x&&!(s.bridge&&d.gear[3]<=x+5&&d.gear[3]+d.gear[4]>=y-5));
   const surface=d.P.filter(p=>p.active!==false&&!p.bridge&&Math.abs(p.y-s.feet)<1&&mid>p.x-20&&mid<p.x+p.w+18).sort((a,b)=>b.w-a.w)[0];
-  const courseGround=d.C.find(p=>p.x===s.groundPlat&&Math.abs(p.y-s.feet)<1);
-  const courseZone=s.x<d.C.at(-1).x+d.C.at(-1).w-60;
-  const timing=w.width>=47?26:w.width<=13?-6:12;
-  const groundSpan=courseGround??(courseZone&&s.bridge&&s.groundPlat===d.gear[3]?{x:d.gear[3],w:d.gear[4]}:null);
-  const courseJump=groundSpan&&groundSpan!==d.C.at(-1)&&mid+timing>=groundSpan.x+groundSpan.w;
   const endShelf=surface&&surface.y<580&&mid+46>surface.x+surface.w;
   const threat=es.find(e=>e.x>mid+15&&e.x<mid+92&&Math.abs(e.y-s.y)<70);
   const hot=hazards.find(z=>z.x<=mid+w.width+27&&mid<z.x+10&&!(s.bridge&&z.x>=d.gear[0]-80));
   let want=false;
-  if(s.on&&hold<=0&&!armed&&(courseZone?(courseJump||threat):(fall||hot||threat||endShelf)))want=true;
+  if(s.on&&hold<=0&&!armed&&(fall||hot||threat||endShelf))want=true;
   if(inWater&&hold<=0&&!armed&&(s.feet>545||threat||fall))want=true;
   if(!s.on&&s.vy>45&&inWater&&hold<=0&&!armed)want=true;
   if(want)hold=w.jumpDur;
   const gear=s.door||(id===40&&!s.arena&&Math.abs(mid-5620)<95&&s.feet>=520)||(!s.active&&d.gear[2]&&Math.abs(mid-d.gear[0])<110&&Math.abs(s.y+41-d.gear[1])<95);
   if(gear)gearCount++;
   const bigGap=fall&&(fall[1]-fall[0])>=180;
-  const dash=(courseZone?w.dash:w.dash||bigGap)&&(!inWater||s.feet>250);
+  const dash=(w.dash||bigGap)&&(!inWater||s.feet>250);
   const star=w.attack&&!s.on&&d.worldNo>=4&&s.charge>=1&&s.vy>140&&Boolean(fall);
   const pulse=hold>0;
   a.ctl({right:!s.door,jump:pulse,dash,gear,star,step:4});
@@ -108,7 +169,7 @@ const reached=[];
 for(let id=1;id<=40;id++){
  if(mode!=='all'&&!mode.split(',').map(Number).includes(id))continue;
  let best;
- for(const i of (id===5?[3,4,0,1,2,5]:[0,1,2,3,4,5])){const r=run(id,WAYS[i]);r.style=i;if(!best||best.max<r.max||r.good)best=r;if(r.good)break}
+ for(let i=0;i<WAYS.length;i++){const r=run(id,WAYS[i]);r.style=i;if(!best||best.max<r.max||r.good)best=r;if(r.good)break}
  assert.ok(best?.good,`stage ${id} did not reach a goal/arena: ${JSON.stringify(best)}`);
  assert.ok(best.max>3900,`stage ${id} left its approach early`);
  reached.push(best);
