@@ -13,6 +13,8 @@ const html=raw.replace(' requestAnimationFrame(t=>{last=t;frame(t)});', ` window
  P:platforms.map(p=>({...p,moving:p===moving,bridge:p===gearBridge})),S:starItems.map(p=>[p.x,p.y]),R:resonanceStars.map(p=>[p.x,p.y]),chest,
  E:enemies.map(e=>[e.x,e.y,e.type,e.w,e.h,e.min,e.max,e.vx,e.alive]),windZones,waterZones,conveyorZones,currentZones,vineZones,sporeZones,poisonZones,lavaZones,icicles,bombs,signs
  }},
+ progress(){return {cleared:[...cleared],next:nextUncleared(),done:finished,page:endingPage}},
+ crossGoal(){boss.dead=true;intro=0;player.x=FINISH_X+4;player.y=FLOOR-player.h;player.grounded=true;update(STEP)},
  input(){return {left:keys.left,right:keys.right,jump:keys.jump,buffered:pressed.jump}},
  foes(){return enemies.filter(e=>e.alive).map(e=>({x:e.x,y:e.y}))}, close(){closeStory()}, get(){return {x:player.x,y:player.y,combo:stompCombo,feet:player.y+player.h,vx:player.vx,vy:player.vy,on:player.grounded,gameOver,dead:boss.dead,boss:boss.active,finished,room:bossRoom,door:enterReady()&&doorClose(),exit:bossRoom&&boss.dead&&bossOutroStep<0&&exitClose(),dialogue:bossIntroStep>=0||bossOutroStep>=0,active:gearNode.active,charge,hearts,bridge:gearBridge.active,checkpointActive,arena:s40.arena,groundPlat:player.groundPlat?.x??null}},
  ctl({right,left,jump,dash,gear,star,step=1}){const was=keys.jump;Object.assign(keys,{right:!!right,left:!!left,jump:!!jump,dash:!!dash});if(!was&&jump)pressed.jump=true;if(gear)pressed.gear=true;if(star)pressed.star=true;for(let i=0;i<step;i++)update(STEP)},
@@ -20,18 +22,19 @@ const html=raw.replace(' requestAnimationFrame(t=>{last=t;frame(t)});', ` window
 assert.notEqual(html,raw);
 
 let elements, c, fifo;
+const saveStore=new Map();
 const noop=()=>{};
 const mockCtx=new Proxy({},{get(t,k){return t[k]??(()=>mockCtx)},set(t,k,v){t[k]=v;return true}});
 const el=()=>{const sets=new Set(),ev={};return {
-  textContent:'',hidden:false,firstChild:{nodeValue:''},onclick:null,dataset:{},
+  textContent:'',hidden:false,children:[],disabled:false,firstChild:{nodeValue:''},onclick:null,dataset:{},
   classList:{add:x=>sets.add(x),remove:x=>sets.delete(x),contains:x=>sets.has(x),toggle:(x,v)=>v?sets.add(x):sets.delete(x)},
-  addEventListener:(n,f)=>ev[n]=f,ev,querySelectorAll:()=>[],setAttribute:noop,focus:noop,getContext:()=>mockCtx,getBoundingClientRect:()=>({left:0,width:844,height:390})
+  addEventListener:(n,f)=>ev[n]=f,ev,querySelectorAll:()=>[],replaceChildren(){this.children=[]},appendChild(node){this.children.push(node)},contains(node){return this.children.includes(node)},setAttribute(key,value){this[key]=value},focus:noop,getContext:()=>mockCtx,getBoundingClientRect:()=>({left:0,width:844,height:390})
 }};
 const event={preventDefault:noop,pointerId:1};
 function loadVM(s){
- elements=new Map();fifo=[];const elem=id=>{if(!elements.has(id))elements.set(id,el());return elements.get(id)};
+ elements=new Map();fifo=[];const elem=id=>{if(!elements.has(id)){const v=el();if(['#clearActions','#levelPicker','#pausedLevels'].includes(id))v.hidden=true;elements.set(id,v)}return elements.get(id)};
  const fakeAudio=new Proxy({gain:{setValueAtTime:noop,exponentialRampToValueAtTime:noop,linearRampToValueAtTime:noop},frequency:{setValueAtTime:noop},state:'running',currentTime:0,addEventListener:noop,getChannelData:()=>new Float32Array(16000)},{get(t,k){return t[k]??(()=>fakeAudio)}});
- c=vm.createContext({URLSearchParams,location:{pathname:'/games/aobee_star_adventure_v01.html',search:s?'?stage='+s:'',hash:'',reload:noop},devicePixelRatio:1,performance:{now:()=>250},document:{querySelector:elem,createElement:el},window:{AudioContext:function(){return fakeAudio}},Image:class {},addEventListener:(name,f)=>{if(name==='pointerup')c.pointerUp=f},removeEventListener:noop,requestAnimationFrame:noop,setTimeout:f=>fifo.push(f),setInterval:noop,clearTimeout:noop});
+ c=vm.createContext({URLSearchParams,location:{pathname:'/games/aobee_star_adventure_v01.html',search:s?'?stage='+s:'',hash:'',href:'',reload(){throw Error('Jump retried a cleared stage')}},localStorage:{getItem:k=>saveStore.get(k)??null,setItem:(k,v)=>saveStore.set(k,v)},devicePixelRatio:1,performance:{now:()=>250},document:{querySelector:elem,createElement:el},window:{AudioContext:function(){return fakeAudio}},Image:class {},addEventListener:(name,f)=>{if(name==='pointerup')c.pointerUp=f},removeEventListener:noop,requestAnimationFrame:noop,setTimeout:f=>fifo.push(f),setInterval:noop,clearTimeout:noop});
  vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],c);c.testAobee=c.window.testAobee;
  while(fifo.length)fifo.shift()();
 }
@@ -121,6 +124,27 @@ if(mode==='all'){
  console.log('Passed floor profiles and active patrols in all 40; 1-1 run, stomp, safe approach and two-pointer input passed.');
 }
 
+if(mode==='all'||mode==='save'){
+ saveStore.clear();loadVM(1);const p=c.testAobee;p.close();
+ assert.equal(elements.get('#clearActions').hidden,true);
+ p.crossGoal();assert.ok(p.progress().done);assert.equal(p.progress().next,2);assert.equal(elements.get('#clearActions').hidden,false);
+ p.ctl({jump:true,step:8});assert.equal(c.location.href,'','Jump after clear must neither navigate nor retry');
+ elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=2&v=0294');
+ loadVM();assert.ok(c.testAobee.progress().cleared.includes(1));assert.equal(elements.get('#resumeGame').textContent,'続きから 1-2');
+ elements.get('#titleLevels').onclick();const list=elements.get('#levelList').children;
+ assert.equal(list.length,40);assert.ok(!list[0].disabled&&!list[1].disabled&&list[2].disabled);
+ list[0].onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=1&v=0294');
+ loadVM(1);c.testAobee.close();c.testAobee.crossGoal();assert.equal(c.testAobee.progress().next,2,'Replay cannot roll the save back');
+ loadVM(5);const boss5=c.testAobee;boss5.close();boss5.crossGoal();while(fifo.length)fifo.shift()();
+ assert.equal(elements.get('#clearActions').hidden,true,'World memory precedes clear choices');
+ boss5.close();assert.equal(c.location.href,'','Dismiss memory without moving to the next level');
+ elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=6&v=0294');
+ loadVM(40);const final=c.testAobee;final.close();final.crossGoal();while(fifo.length)fifo.shift()();final.close();
+ elements.get('#clearNext').onclick();assert.equal(final.progress().page,1);assert.equal(elements.get('#clearNext').hidden,true);
+ final.ctl({jump:true,step:8});assert.equal(c.location.href,'','No retry after epilogue');
+ saveStore.clear();
+ console.log('Passed clear controls, persistent reload, unlocked/replay stage selection, boss memory and epilogue.');
+}
 const WAYS=[
  {width:32, dash:true,  jumpDur:39, attack:true},
  {width:13, dash:true,  jumpDur:43, attack:true},
