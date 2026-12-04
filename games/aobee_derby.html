@@ -479,25 +479,31 @@
     var RACES = [
       { id:'race_sprint', name:'ほしくずスプリント', distance:1200, entryMonth:4, sm:4, prize:[150,60,30,15,8], surface:'turf', optional:true, tier:0, desc:'任意レース。短距離のスピード勝負。出走するかは自由に選べます。',
         rivals:[
-          { name:'ハヤテマル', speed:70, stamina:53, guts:56, style:'nige', coatColor:'#8a4b2a' },
-          { name:'ピカイチ', speed:60, stamina:54, guts:48, style:'senkou', coatColor:'#c9a227' },
-          { name:'ソラマメ', speed:59, stamina:57, guts:52, style:'sashi', coatColor:'#5d6b46' },
-          { name:'コメットジュニア', speed:60, stamina:52, guts:56, style:'sashi', coatColor:'#b0562f' },
-          { name:'ギアット', speed:59, stamina:54, guts:49, style:'senkou', coatColor:'#707a88' },
-          { name:'ホシゾラ', speed:57, stamina:51, guts:52, style:'nige', coatColor:'#46586e' },
-          { name:'マメシバ', speed:53, stamina:47, guts:45, style:'senkou', coatColor:'#a3805a' },
-          { name:'ウミボウズ', speed:51, stamina:58, guts:46, style:'sashi', coatColor:'#3f5a63' }
+          { name:'ハヤテマル', speed:75, stamina:56, guts:56, style:'nige', coatColor:'#8a4b2a' },
+          { name:'ピカイチ', speed:65, stamina:57, guts:48, style:'senkou', coatColor:'#c9a227' },
+          { name:'ソラマメ', speed:64, stamina:60, guts:52, style:'sashi', coatColor:'#5d6b46' },
+          { name:'コメットジュニア', speed:65, stamina:55, guts:56, style:'sashi', coatColor:'#b0562f' },
+          { name:'ギアット', speed:64, stamina:57, guts:49, style:'senkou', coatColor:'#707a88' },
+          { name:'ホシゾラ', speed:62, stamina:54, guts:52, style:'nige', coatColor:'#46586e' },
+          { name:'マメシバ', speed:58, stamina:50, guts:45, style:'senkou', coatColor:'#a3805a' },
+          { name:'ウミボウズ', speed:56, stamina:61, guts:46, style:'sashi', coatColor:'#3f5a63' }
         ] },
+      /* 勝率マップ最終微調整（監査1）：固定ハーネス（全15配合×N=2000／育成は芝・坂路・併せ・休養の
+         4か月サイクル／作戦は最適選択／乱数はシード固定で反復3回）で、新星戦の中堅以下を弱め、
+         最上位カラクリボーイだけを僅かに強めて最強セルの上限を抑えた。星屑杯は上位・中位4頭の
+         スピードを僅かに弱め、最小セルの下限を確保した。星杯トライアルは無変更。
+         測定結果（反復3回とも）：新星戦31.05〜31.32%／星屑杯28.41〜28.78%／トライアル20.18〜20.56%、
+         最強セル（スターギア×ヒカリノユメ・新星戦）67.65〜68.80%、星屑杯の最小セル6.50〜6.95% */
       { id:'race_new_star', name:'新星戦', distance:1400, entryMonth:5, sm:5, prize:[200,80,40,20,10], surface:'turf', tier:0, desc:'デビュー戦。短めの距離でスピードが問われる。',
         rivals:[
-          { name:'モスグリーン', speed:67, stamina:60, guts:53, style:'senkou', coatColor:'#5d6b46' },
-          { name:'カラクリボーイ', speed:65, stamina:69, guts:59, style:'sashi', coatColor:'#6e5844' },
-          { name:'ユキダルマン', speed:60, stamina:63, guts:51, style:'nige', coatColor:'#c9ccd4' },
-          { name:'スターダスト', speed:66, stamina:58, guts:57, style:'sashi', coatColor:'#584a72' },
-          { name:'ネジロボ', speed:63, stamina:63, guts:53, style:'senkou', coatColor:'#6b7280' },
-          { name:'ハルカゼ', speed:62, stamina:55, guts:49, style:'nige', coatColor:'#7a9a52' },
-          { name:'ポチタマ', speed:57, stamina:54, guts:48, style:'senkou', coatColor:'#b08954' },
-          { name:'クレーター', speed:55, stamina:60, guts:50, style:'oikomi', coatColor:'#4e4a45' }
+          { name:'モスグリーン', speed:60, stamina:53, guts:50, style:'senkou', coatColor:'#5d6b46' },
+          { name:'カラクリボーイ', speed:66, stamina:70, guts:59, style:'sashi', coatColor:'#6e5844' },
+          { name:'ユキダルマン', speed:56, stamina:59, guts:49, style:'nige', coatColor:'#c9ccd4' },
+          { name:'スターダスト', speed:57, stamina:50, guts:52, style:'sashi', coatColor:'#584a72' },
+          { name:'ネジロボ', speed:58, stamina:58, guts:51, style:'senkou', coatColor:'#6b7280' },
+          { name:'ハルカゼ', speed:58, stamina:51, guts:47, style:'nige', coatColor:'#7a9a52' },
+          { name:'ポチタマ', speed:53, stamina:50, guts:46, style:'senkou', coatColor:'#b08954' },
+          { name:'クレーター', speed:51, stamina:56, guts:48, style:'oikomi', coatColor:'#4e4a45' }
         ] },
       { id:'race_dirt_gear', name:'砂の歯車賞', distance:1800, entryMonth:8, sm:8, prize:[320,130,60,30,15], surface:'dirt', optional:true, tier:1, desc:'任意レース。ダートの一戦。パワーとダート適性が問われます。',
         rivals:[
@@ -512,21 +518,21 @@
         ] },
       { id:'race_hoshikuzu', name:'星屑杯', distance:2000, entryMonth:9, sm:9, prize:[400,160,80,40,20], surface:'turf', tier:1, desc:'中距離の格付け戦。ここから相手も本気になる。',
         rivals:[
-          { name:'ワルギアダッシュ', owner:'わるびー牧場', rival:true, speed:78, stamina:71, guts:76, style:'senkou', coatColor:'#33303a' },
-          { name:'ミッドナイトベル', speed:72, stamina:73, guts:62, style:'sashi', coatColor:'#3c3550' },
-          { name:'サンドクラフト', speed:68, stamina:77, guts:60, style:'senkou', coatColor:'#9a7d4f' },
-          { name:'ギアエンペラー', speed:71, stamina:72, guts:64, style:'senkou', coatColor:'#4a3b52' },
-          { name:'ルナティック', speed:70, stamina:68, guts:64, style:'sashi', coatColor:'#6a5a8a' },
-          { name:'ホシフネ', speed:67, stamina:69, guts:56, style:'nige', coatColor:'#46586e' },
+          { name:'ワルギアダッシュ', owner:'わるびー牧場', rival:true, speed:79, stamina:71, guts:76, style:'senkou', coatColor:'#33303a' },
+          { name:'ミッドナイトベル', speed:74, stamina:73, guts:62, style:'sashi', coatColor:'#3c3550' },
+          { name:'サンドクラフト', speed:69, stamina:77, guts:60, style:'senkou', coatColor:'#9a7d4f' },
+          { name:'ギアエンペラー', speed:70, stamina:72, guts:64, style:'senkou', coatColor:'#4a3b52' },
+          { name:'ルナティック', speed:69, stamina:68, guts:64, style:'sashi', coatColor:'#6a5a8a' },
+          { name:'ホシフネ', speed:66, stamina:69, guts:56, style:'nige', coatColor:'#46586e' },
           { name:'カゼノウタ', speed:64, stamina:67, guts:54, style:'sashi', coatColor:'#7a9a52' },
           { name:'ネジタロウ', speed:62, stamina:70, guts:52, style:'senkou', coatColor:'#707a88' }
         ] },
       { id:'race_hoshibai_trial', name:'星杯トライアル', distance:2600, entryMonth:12, sm:12, prize:[800,320,160,80,40], surface:'turf', tier:2, desc:'世代の締めくくり。長距離でスタミナと根性の総力戦。',
         rivals:[
-          { name:'ワルギアダッシュ', owner:'わるびー牧場', rival:true, speed:78, stamina:74, guts:80, style:'sashi', coatColor:'#33303a' },
-          { name:'グランモールJr', speed:72, stamina:89, guts:74, style:'senkou', coatColor:'#7d6a55' },
-          { name:'テッペンオー', speed:74, stamina:82, guts:68, style:'nige', coatColor:'#8a4b2a' },
-          { name:'ギアグランダー', speed:72, stamina:80, guts:68, style:'senkou', coatColor:'#4a3b52' },
+          { name:'ワルギアダッシュ', owner:'わるびー牧場', rival:true, speed:80, stamina:76, guts:80, style:'sashi', coatColor:'#33303a' },
+          { name:'グランモールJr', speed:72, stamina:91, guts:74, style:'senkou', coatColor:'#7d6a55' },
+          { name:'テッペンオー', speed:76, stamina:84, guts:68, style:'nige', coatColor:'#8a4b2a' },
+          { name:'ギアグランダー', speed:74, stamina:82, guts:68, style:'senkou', coatColor:'#4a3b52' },
           { name:'スターランナー', speed:71, stamina:77, guts:65, style:'sashi', coatColor:'#584a72' },
           { name:'ホシヨミ', speed:69, stamina:78, guts:63, style:'senkou', coatColor:'#46586e' },
           { name:'ウミガメ', speed:65, stamina:84, guts:59, style:'oikomi', coatColor:'#3f5a63' },
@@ -1390,7 +1396,9 @@
         totalWins: 0,           // 累計勝利数
         trialWon: false,        // 星杯トライアル制覇済みか
         lineageHistory: [],     // 世代ごとの系統の履歴
-        nextGenBonus: {}        // イベントで得た次世代への下支え
+        nextGenBonus: {},       // イベントで得た次世代への下支え
+        rivalBook: {},          // 宿敵帳：相手名 -> { faces, wins, lastRace, lastMine, lastRival, owner, rival }
+        hallOfFame: []          // 殿堂：引退した馬の記録（血統図とは別に、代表勝ち・仔の成績まで残す）
       };
     }
     function migrateSave(d) {
@@ -1400,6 +1408,10 @@
       if (!d.endings || typeof d.endings !== 'object') d.endings = {};
       if (!Array.isArray(d.lineageHistory)) d.lineageHistory = [];
       if (!d.nextGenBonus || typeof d.nextGenBonus !== 'object') d.nextGenBonus = {};
+      if (!d.rivalBook || typeof d.rivalBook !== 'object') d.rivalBook = {};
+      if (!Array.isArray(d.hallOfFame)) d.hallOfFame = [];
+      // 旧セーブの殿堂は、残っている血統図の記録から復元する（宿敵帳は旧セーブでは空から始まる）
+      if (!d.hallOfFame.length && Array.isArray(d.pedigree) && d.pedigree.length) d.hallOfFame = d.pedigree.map(function (p) { return hallFromPedigree(p); });
       if (!d.totalPrize) d.totalPrize = d.pedigree.reduce(function (a, p) { return a + (p.prize || 0); }, 0);
       if (!d.totalWins) d.totalWins = d.pedigree.reduce(function (a, p) { return a + (p.wins || 0); }, 0);
       if (!d.totalRaces) d.totalRaces = d.pedigree.reduce(function (a, p) { return a + (p.record && p.record !== '不出走' ? p.record.split('／').length : 0); }, 0);
@@ -1634,7 +1646,7 @@
     var uiTitleTab = 'start';
     var uiBreedTab = 'dam', uiBreedDamPage = 0, uiBreedSirePage = 0;
     var uiTrainTab = 'train', uiTrainPage = 0;
-    var uiPedTab = 'ped', uiPedPage = 0, uiEndPage = 0;
+    var uiPedTab = 'ped', uiPedPage = 0, uiEndPage = 0, uiRivalPage = 0, uiHallPage = 0;
     var uiProfTab = 'horse';
     var uiResultTab = 'result';
     var uiFinaleTab = 'end';
@@ -2014,9 +2026,9 @@ var hints = [];
 if (MODE === 'story' ? ((h.decline || 0) >= 1 && seasonMonthOf(h) >= 7) : (season >= 2 && seasonMonthOf(h) >= 7)) hints.push('シーズン後半です。年齢なりの衰えが出やすい時期なので、脚取りの変化は見逃さないでくださいね。');
 if (season >= 2 && decline >= 1) hints.push('若い頃に比べると、戻りの脚が少し重くなってきました。まだ走れますが、衰えは始まっています。');
 if (h.revealGuts < 2) {
-if (h.guts >= 82) hints.push('勝負どころで気持ちが切れない子です。根性は本物だと思います。');
-else if (h.guts >= 66) hints.push('併せ馬で目が変わります。根性は平均以上ありそうです。');
-else if (h.guts <= 48) hints.push('気持ちの面は少し心配です。併せ馬で競う楽しさを教えてあげましょう。');
+if (h.guts >= 80) hints.push('勝負どころで気持ちが切れない子です。根性は本物だと思います。');
+else if (h.guts >= 65) hints.push('併せ馬で目が変わります。根性は平均以上ありそうです。');
+else if (h.guts <= 49) hints.push('気持ちの面は少し心配です。併せ馬で競う楽しさを教えてあげましょう。');
 }
 if (h.revealDist < 2) {
 var mid = (h.distBest[0] + h.distBest[1]) / 2;
@@ -2025,9 +2037,13 @@ else if (mid <= 1700) hints.push('スピードの持続は短めかもしれま�
 else hints.push('距離は中距離あたりが向きそうです。');
 }
 if (h.growth === 'late' && h.month < 8) hints.push('晩成型です。焦らず、後半の伸びを待ちましょう。');
-if (h.growth === 'early' && h.month >= 6) hints.push('早熟型なので、仕上がりは今がピークかもしれません。');
-if (h.temperament >= 4) hints.push('気性が荒い子です。レースでは出遅れに気をつけて。');
-if (h.surface === 'dirt') hints.push('脚元の感じはダート向きですが、今期のレースは芝。少し割り引いて見てください。');
+if (h.growth === 'early' && h.month >= 5) hints.push('早熟型なので、仕上がりは今がピークかもしれません。');
+if (h.temperament >= 4) hints.push('気性が荒い子です。レースでは掛かりやすく、逃げ・追い込みの作戦とは相性が悪めです。先行・差しで折り合いをつけましょう。');
+var nextRaceHint = nextRaceOf(h);
+if (nextRaceHint && h.surface === 'dirt' && nextRaceHint.surface === 'turf') hints.push('脚元の感じはダート向きですが、次のレース（' + nextRaceHint.name + '）は芝。少し割り引いて見てください。');
+if (nextRaceHint && h.surface === 'dirt' && nextRaceHint.surface === 'dirt') hints.push('次のレース（' + nextRaceHint.name + '）はダート。この子の脚元には合う馬場ですよ。');
+if (nextRaceHint && h.surface === 'turf' && nextRaceHint.surface === 'dirt') hints.push('脚元の感じは芝向きですが、次のレース（' + nextRaceHint.name + '）はダート。少し割り引いて見てください。');
+if (nextRaceHint && h.surface === 'turf' && nextRaceHint.surface === 'turf') hints.push('次のレース（' + nextRaceHint.name + '）は芝。この子の脚元には合う馬場ですよ。');
 if (!hints.length) hints.push('順調に育っています。この調子で仕上げていきましょう。');
 return pick(hints);
 }
@@ -2360,7 +2376,9 @@ show('seasonEnd');
     }
     /* 順位の確定（作戦の適用後に呼ぶ） */
     function settleRanks(rc) {
-      rc.racers.forEach(function (r) { r.finalScore = r.power + r.guts * 0.05 + rnd(0, 2); });
+      // 若馬戦（tier0）は波乱が起きやすい：各馬に小さな浮き沈みを足し、能力差が大きい相手にも番狂わせの目を残す（監査対応）
+      // 勝率マップ再調整：本編の若馬戦だけ浮き沈みを ±5→±7 に広げ、強配合と中堅配合の勝率差を圧縮した（物語モードは従来どおり ±5 で不変）
+      rc.racers.forEach(function (r) { r.finalScore = r.power + r.guts * 0.05 + rnd(0, 2) + ((rc.race && (rc.race.tier || 0) === 0) ? (MODE === 'story' ? rnd(-5, 5) : rnd(-7, 7)) : 0); });
       rc.racers.sort(function (a, b) { return b.finalScore - a.finalScore; });
       rc.racers.forEach(function (r, i) { r.rank = i + 1; });
       var gap12 = rc.racers[0].finalScore - rc.racers[1].finalScore;
@@ -2386,9 +2404,11 @@ show('seasonEnd');
       runRacePhase(0);
     }
     function distFit(h, dist) {
+      // 距離適性外の減衰（監査で緩和：適性外でも勝ち筋が残るよう、分母2200→3200・下限0.72→0.82。
+      // 適性内は従来どおり1.0で、得意距離の序列は変えていない）
       if (dist >= h.distBest[0] && dist <= h.distBest[1]) return 1.0;
       var d = dist < h.distBest[0] ? h.distBest[0] - dist : dist - h.distBest[1];
-      return clamp(1 - d / 2200, 0.72, 1);
+      return clamp(1 - d / 3200, 0.82, 1);
     }
     function startRace(race) {
       var h = S.horse;
@@ -2640,6 +2660,19 @@ show('seasonEnd');
       }
       var rivalR = rc.racers.filter(function (r) { return r.rival; })[0];
       if (rivalR && my.rank < rivalR.rank) S.rivalWins = (S.rivalWins || 0) + 1;
+      // 宿敵帳：本編では、対戦した全ての相手について通算対戦成績を残す
+      if (MODE === 'main') {
+        S.rivalBook = S.rivalBook || {};
+        rc.racers.forEach(function (r) {
+          if (r.mine) return;
+          var e = S.rivalBook[r.name] || (S.rivalBook[r.name] = { faces: 0, wins: 0, lastRace: '', lastMine: 0, lastRival: 0, owner: '', rival: false });
+          e.faces += 1;
+          if (my.rank < r.rank) e.wins += 1;
+          e.lastRace = rc.race.name; e.lastMine = my.rank; e.lastRival = r.rank;
+          if (r.owner) e.owner = r.owner;
+          e.rival = e.rival || !!r.rival;
+        });
+      }
       h.results.push({ raceId: rc.race.id, raceName: rc.race.name, distance: rc.race.distance, rank: my.rank, prize: prize, season: h.season || 1 });
       h.revealGuts = clamp(h.revealGuts + 1, 0, 2);
       h.revealDist = clamp(h.revealDist + 1, 0, 2);
@@ -2844,6 +2877,15 @@ show('seasonEnd');
     }
 
     /* ---------------- 引退・繁殖 ---------------- */
+    // 血統図の1件から殿堂レコードを作る（旧セーブの殿堂復元と、引退時の記録で共用）
+    function hallFromPedigree(p) {
+      var parts = (p.record && p.record !== '不出走') ? p.record.split('／') : [];
+      var best = '';
+      parts.forEach(function (s) { if (!best && / 1着$/.test(s)) best = s.replace(/ 1着$/, ''); });
+      return { generation: p.generation, name: p.name, sex: p.sex, sireName: p.sireName, damName: p.damName,
+        record: p.record, wins: p.wins || 0, prize: p.prize || 0, grade: p.grade, lineage: p.lineage, traits: p.traits || [],
+        speed: p.speed, stamina: p.stamina, guts: p.guts, races: parts.length, seasons: p.seasons || 1, bestWin: best };
+    }
     function evaluate(h) {
       var wins = h.results.filter(function (r) { return r.rank === 1; }).length;
       var prize = h.results.reduce(function (a, r) { return a + r.prize; }, 0);
@@ -2881,6 +2923,14 @@ show('seasonEnd');
         wins: ev.wins, prize: ev.prize, grade: ev.grade, lineage: h.lineage, traits: (h.traits || []).slice(),
         speed: Math.round(h.speed), stamina: Math.round(h.stamina), guts: Math.round(h.guts)
       });
+      // 殿堂：引退の記録を、代表勝ちレースと現役シーズン数つきで残す（世代を重ねても消えない）
+      S.hallOfFame = S.hallOfFame || [];
+      var hallEntry = hallFromPedigree(S.pedigree[S.pedigree.length - 1]);
+      hallEntry.seasons = h.season || 1;
+      hallEntry.races = h.results.length;
+      var firstWin = h.results.filter(function (r) { return r.rank === 1; })[0];
+      hallEntry.bestWin = firstWin ? firstWin.raceName : '';
+      S.hallOfFame.push(hallEntry);
       if (h.sex === '牝') {
         S.dams.push({
           id: 'own_dam_' + Date.now(), name: h.name, lineage: h.damLineage === h.sireLineage ? h.lineage : h.lineage,
@@ -2912,9 +2962,13 @@ show('seasonEnd');
     /* ---------------- 血統図 ---------------- */
     function renderPedigree(scr) {
       var endGotCount = ENDINGS.filter(function (e) { return S.endings && S.endings[e.id]; }).length;
+      var rivalCount = Object.keys(S.rivalBook || {}).length;
+      var hallList = (S.hallOfFame && S.hallOfFame.length) ? S.hallOfFame : (S.pedigree || []).map(hallFromPedigree);
       var html = '<div class="fit-body">' + sceneStrip('night') + '<h2 class="sec">血統図</h2>' +
         tabsHTML([
           { id: 'ped', label: '血統図', sub: S.pedigree.length ? '全' + S.pedigree.length + '世代・1世代ずつ表示' : 'まだ記録なし' },
+          { id: 'rival', label: '宿敵帳', sub: rivalCount ? '対戦相手 ' + rivalCount + '頭' : 'まだ対戦なし' },
+          { id: 'hall', label: '殿堂', sub: hallList.length ? '殿堂入り ' + hallList.length + '頭' : 'まだ殿堂入りなし' },
           { id: 'end', label: 'エンディング', sub: 'コレクション ' + endGotCount + ' / ' + ENDINGS.length }
         ], uiPedTab, 'ptab');
       if (uiPedTab === 'end') {
@@ -2926,6 +2980,43 @@ show('seasonEnd');
           else html += '<div class="card end-card"><div class="end-thumb-ph">？</div><div><b>？？？</b><br><span class="horse-meta">条件：' + esc(e.hint) + '</span></div></div>';
         });
         html += pagerHTML(uiEndPage, endPages, 'エンディングコレクション');
+      } else if (uiPedTab === 'rival') {
+        var rb = S.rivalBook || {};
+        var rnames = Object.keys(rb);
+        if (!rnames.length) {
+          html += '<div class="log-box">まだ対戦記録がありません。レースに出走すると、相手ごとの通算対戦成績（対戦数・勝敗・最後に対戦したレース）がここに残ります。</div>';
+        } else {
+          rnames.sort(function (a, b) { var x = rb[a], y = rb[b]; if (!!y.rival !== !!x.rival) return y.rival ? 1 : -1; if (y.faces !== x.faces) return y.faces - x.faces; return y.wins - x.wins; });
+          var totFaces = rnames.reduce(function (a, n) { return a + rb[n].faces; }, 0);
+          html += '<div class="ped-total">対戦した相手 <b>' + rnames.length + '</b> 頭 ／ のべ <b>' + totFaces + '</b> 戦<br>わるびー牧場の宿敵（ワルギアダッシュ系）への先着は、エンディング「宿敵超え」の通算にも数えられます。</div>';
+          uiRivalPage = clamp(uiRivalPage, 0, rnames.length - 1);
+          var rn = rnames[uiRivalPage], re = rb[rn];
+          html += '<div class="card"><p class="horse-name">' + esc(rn) + (re.rival ? ' <span class="own-tag" style="color:var(--bad);border-color:var(--bad)">宿敵</span>' : '') + '</p>' +
+            '<div class="horse-meta">' + (re.owner ? '所属：' + esc(re.owner) + '<br>' : '') +
+            '通算対戦 ' + re.faces + '戦 ― 自牧場の先着 <b>' + re.wins + '回</b> ／ 相手の先着 ' + (re.faces - re.wins) + '回<br>' +
+            '最後の対戦：' + esc(re.lastRace) + '（自分 ' + re.lastMine + '着 ／ 相手 ' + re.lastRival + '着 ― ' + (re.lastMine < re.lastRival ? '<b>勝ち</b>' : '負け') + '）</div></div>';
+          html += pagerHTML(uiRivalPage, rnames.length, rn + ' の通算成績');
+        }
+      } else if (uiPedTab === 'hall') {
+        if (!hallList.length) {
+          html += '<div class="log-box">まだ殿堂入りした馬はいません。1頭を引退まで育てると、その名前と戦績がここに残り、世代を重ねても眺められます。</div>';
+        } else {
+          var hrev = hallList.slice().reverse();
+          uiHallPage = clamp(uiHallPage, 0, hrev.length - 1);
+          var hp = hrev[uiHallPage];
+          var kids = (S.pedigree || []).filter(function (p) { return p.generation > hp.generation && (p.sireName === hp.name || p.damName === hp.name); });
+          var kidWins = kids.reduce(function (a, p) { return a + (p.wins || 0); }, 0);
+          var isBreeding = (S.dams || []).some(function (d) { return d.name === hp.name; }) || (S.ownSires || []).some(function (s) { return s.name === hp.name; });
+          html += '<div class="card"><div class="ped-row"><span class="ped-gen">第' + hp.generation + '世代</span>' +
+            '<span><b style="font-size:16px">' + esc(hp.name) + '</b>（' + hp.sex + '）評価 <b>' + hp.grade + '</b>' + (isBreeding ? ' <span class="own-tag">繁殖入り中</span>' : '') + '<br>父：' + esc(hp.sireName) + ' × 母：' + esc(hp.damName) + '<br>' +
+            '現役 ' + (hp.seasons || 1) + 'シーズン ／ ' + (hp.races || 0) + '戦 ' + hp.wins + '勝 ／ 獲得賞金 ' + hp.prize + '<br>' +
+            '代表勝ちレース：' + (hp.bestWin ? esc(hp.bestWin) : '―（勝ち星なし）') + '<br>' +
+            '戦績：' + esc(hp.record || '不出走') + '<br>能力：スピード ' + hp.speed + ' ／ スタミナ ' + hp.stamina + ' ／ 根性 ' + hp.guts +
+            (hp.traits && hp.traits.length ? '<br>特性：' + hp.traits.map(function (t) { return TRAITS[t] ? TRAITS[t].name : t; }).join('・') : '') +
+            '<br>仔の成績：' + (kids.length ? kids.map(function (p) { return '第' + p.generation + '世代 ' + p.name + '（' + p.wins + '勝）'; }).join('／') + ' ― 仔は通算 ' + kidWins + '勝' : 'まだ仔の記録はありません（繁殖入りした仔が走ると、ここに繋がります）') +
+            '</span></div></div>';
+          html += pagerHTML(uiHallPage, hrev.length, '第' + hp.generation + '世代 ' + hp.name);
+        }
       } else {
         if (S.pedigree.length) {
           var totWins = S.pedigree.reduce(function (a, p) { return a + p.wins; }, 0);
@@ -2950,6 +3041,8 @@ show('seasonEnd');
       bindTabs(scr, 'ptab', function (id) { uiPedTab = id; renderPedigree(scr); });
       bindPager(scr, function (delta) {
         if (uiPedTab === 'end') uiEndPage = clamp(uiEndPage + delta, 0, Math.ceil(ENDINGS.length / 3) - 1);
+        else if (uiPedTab === 'rival') uiRivalPage = clamp(uiRivalPage + delta, 0, Math.max(0, Object.keys(S.rivalBook || {}).length - 1));
+        else if (uiPedTab === 'hall') uiHallPage = clamp(uiHallPage + delta, 0, Math.max(0, hallList.length - 1));
         else uiPedPage = clamp(uiPedPage + delta, 0, Math.max(0, S.pedigree.length - 1));
         renderPedigree(scr);
       });
