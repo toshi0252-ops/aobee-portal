@@ -13,6 +13,7 @@ const html=raw.replace(' requestAnimationFrame(t=>{last=t;frame(t)});', ` window
  C:playFirstSurfaces.map(p=>({...p})),P:platforms.map(p=>({...p,moving:p===moving,bridge:p===gearBridge})),S:starItems.map(p=>[p.x,p.y]),R:resonanceStars.map(p=>[p.x,p.y]),chest,
  E:enemies.map(e=>[e.x,e.y,e.type]),windZones,waterZones,conveyorZones,currentZones,vineZones,sporeZones,poisonZones,lavaZones,icicles,bombs,signs
  }},
+ input(){return {left:keys.left,right:keys.right,jump:keys.jump,buffered:pressed.jump}},
  foes(){return enemies.filter(e=>e.alive).map(e=>({x:e.x,y:e.y}))}, close(){closeStory()}, get(){return {x:player.x,y:player.y,feet:player.y+player.h,vx:player.vx,vy:player.vy,on:player.grounded,gameOver,dead:boss.dead,boss:boss.active,finished,room:bossRoom,door:enterReady()&&doorClose(),exit:bossRoom&&boss.dead&&bossOutroStep<0&&exitClose(),dialogue:bossIntroStep>=0||bossOutroStep>=0,active:gearNode.active,charge,hearts,bridge:gearBridge.active,checkpointActive,arena:s40.arena,groundPlat:player.groundPlat?.x??null}},
  ctl({right,left,jump,dash,gear,star,step=1}){const was=keys.jump;Object.assign(keys,{right:!!right,left:!!left,jump:!!jump,dash:!!dash});if(!was&&jump)pressed.jump=true;if(gear)pressed.gear=true;if(star)pressed.star=true;for(let i=0;i<step;i++)update(STEP)},
  };`);
@@ -24,7 +25,7 @@ const mockCtx=new Proxy({},{get(t,k){return t[k]??(()=>mockCtx)},set(t,k,v){t[k]
 const el=()=>{const sets=new Set(),ev={};return {
   textContent:'',hidden:false,firstChild:{nodeValue:''},onclick:null,dataset:{},
   classList:{add:x=>sets.add(x),remove:x=>sets.delete(x),contains:x=>sets.has(x),toggle:(x,v)=>v?sets.add(x):sets.delete(x)},
-  addEventListener:(n,f)=>ev[n]=f,ev,querySelectorAll:()=>[],setAttribute:noop,focus:noop,getContext:()=>mockCtx,getBoundingClientRect:()=>({width:844,height:390})
+  addEventListener:(n,f)=>ev[n]=f,ev,querySelectorAll:()=>[],setAttribute:noop,focus:noop,getContext:()=>mockCtx,getBoundingClientRect:()=>({left:0,width:844,height:390})
 }};
 const event={preventDefault:noop,pointerId:1};
 function loadVM(s){
@@ -43,6 +44,16 @@ if(mode==='all'){
  a.ctl({right:true,jump:true,step:82});a.ctl({step:50});
  const recovered=a.get();
  assert.ok(recovered.on&&recovered.x>first.C[1].x&&recovered.x<first.C[1].x+first.C[1].w,'Recover from the lower shelf with ordinary movement and jump');
+ const pad=elements.get('#movePad'), jump=elements.get('#jump');
+ const p=(pointerId,clientX)=>({pointerId,clientX,preventDefault:noop});
+ pad.ev.pointerdown(p(11,650));jump.ev.pointerdown(p(12,760));
+ assert.ok(a.input().right&&a.input().jump&&a.input().buffered,'Movement and jump coexist on distinct pointers');
+ pad.ev.pointermove(p(11,422));
+ assert.ok(!a.input().left&&!a.input().right&&a.input().jump,'Dragging across center releases direction only');
+ pad.ev.pointermove(p(11,85));c.pointerUp(p(12,760));
+ assert.ok(a.input().left&&!a.input().right&&!a.input().jump,'Left remains held when jump finger is released');
+ c.pointerUp(p(11,85));
+ assert.ok(!a.input().left&&!a.input().right&&!a.input().jump,'Release clears the last held control');
 }
 const WAYS=[
  {width:32, dash:true,  jumpDur:39, attack:true},
