@@ -14,7 +14,7 @@ const html=raw.replace(' requestAnimationFrame(t=>{last=t;frame(t)});', ` window
  E:enemies.map(e=>[e.x,e.y,e.type,e.w,e.h,e.min,e.max,e.vx,e.alive]),windZones,waterZones,conveyorZones,currentZones,vineZones,sporeZones,poisonZones,lavaZones,icicles,bombs,signs
  }},
  input(){return {left:keys.left,right:keys.right,jump:keys.jump,buffered:pressed.jump}},
- foes(){return enemies.filter(e=>e.alive).map(e=>({x:e.x,y:e.y}))}, close(){closeStory()}, get(){return {x:player.x,y:player.y,combo:stompCombo,feet:player.y+player.h,vx:player.vx,vy:player.vy,on:player.grounded,gameOver,dead:boss.dead,boss:boss.active,finished,room:bossRoom,door:enterReady()&&doorClose(),exit:bossRoom&&boss.dead&&bossOutroStep<0&&exitClose(),dialogue:bossIntroStep>=0||bossOutroStep>=0,active:gearNode.active,charge,hearts,bridge:gearBridge.active,checkpointActive,arena:s40.arena,groundPlat:player.groundPlat?.x??null}},
+ foes(){return enemies.filter(e=>e.alive).map(e=>({x:e.x,y:e.y}))}, close(){closeStory()}, get(){return {x:player.x,y:player.y,combo:stompCombo,bonus:!!resonanceStars[0]?.taken,feet:player.y+player.h,vx:player.vx,vy:player.vy,on:player.grounded,gameOver,dead:boss.dead,boss:boss.active,finished,room:bossRoom,door:enterReady()&&doorClose(),exit:bossRoom&&boss.dead&&bossOutroStep<0&&exitClose(),dialogue:bossIntroStep>=0||bossOutroStep>=0,active:gearNode.active,charge,hearts,bridge:gearBridge.active,checkpointActive,arena:s40.arena,groundPlat:player.groundPlat?.x??null}},
  ctl({right,left,jump,dash,gear,star,step=1}){const was=keys.jump;Object.assign(keys,{right:!!right,left:!!left,jump:!!jump,dash:!!dash});if(!was&&jump)pressed.jump=true;if(gear)pressed.gear=true;if(star)pressed.star=true;for(let i=0;i<step;i++)update(STEP)},
  };`);
 assert.notEqual(html,raw);
@@ -51,7 +51,7 @@ function approachFootprint(d){
 // live enemies before x=1450. Compare distances as well as counts, since
 // v0.29.0 made some holes four times wider while keeping the same count.
 const baseline = [
- [[[0,876],[978,2260],[2450,3020],[3110,4680],[4780,5120],[5200,6500]],9,0],
+ [[[0,2110],[2204,4420],[4532,6500]],9,0],
  [[[0,650],[760,1180],[1320,1760],[1900,2420],[2580,3010],[3180,4700],[4800,5300],[5400,6500]],9,2],
  [[[0,620],[760,1170],[1320,1790],[1950,2380],[2520,3040],[3200,4700],[4800,5250],[5350,6500]],9,2],
  [[[0,570],[720,1110],[1270,1680],[1870,2300],[2480,2930],[3100,4700],[4800,5250],[5350,6500]],9,3],
@@ -101,24 +101,38 @@ if(mode==='all'){
  }
  loadVM(1);const a=c.testAobee;a.close();const initial=a.data();
  const land=approachFootprint(initial)[0];
- assert.ok(JSON.stringify(land[0])==='[0,876]'&&land[1][0]===978,'Start is solid ground up to a single 102 px practice dip');
+ assert.deepEqual(JSON.parse(JSON.stringify(land)),[[0,2110],[2204,4420],[4532,6500]],'Authored runway, creek and bridge floor; only two cuts');
+ assert.ok(initial.cp===3860&&initial.chest.x===5750&&initial.gear[0]===4260,'Checkpoint, choice of bridge, and downhill finish have new positions');
  const first=initial.E[0], second=initial.E[1];
  assert.ok(first[0]>500&&first[6]<land[0][1]-86&&first[1]+first[4]===610,'First Kororin patrol is visibly on safe floor');
- assert.ok(second[5]>land[1][0]+190&&second[1]+second[4]===610,'Second Kororin patrol leaves clear space after the landing');
+ assert.ok(second[5]>1000&&second[6]<land[0][1]-120&&second[1]+second[4]===610,'Second Kororin lives under the optional ridge on solid grass');
  a.ctl({step:400});
  let tries=0;while(a.get().x<461&&tries++<220)a.ctl({right:true,step:1});
  assert.ok(a.get().x>=461&&a.get().on,'Reach the first jump point by running on the ground');
  for(let i=0;i<92&&a.get().combo===0;i++)a.ctl({right:true,jump:i<44,step:1});
  assert.ok(a.get().combo===1&&a.get().hearts===3&&a.data().E[0][8]===false,'Standard run and jump stomps real Kororin without damage');
+ assert.ok(a.get().vy<=-850,'1-1 first Kororin converts a normal stomp into the high bounce');
+ let bonusLanding=false;
+ for(let i=0;i<125;i++){
+   a.ctl({right:a.get().x<777,step:1});
+   if(a.get().on&&a.get().groundPlat===705)bonusLanding=true;
+   if(a.get().bonus&&bonusLanding)break;
+ }
+ assert.ok(a.get().bonus&&bonusLanding&&a.get().hearts===3,'First stomp reaches the optional upper shelf and its Resonance Star after releasing jump');
+ // Separate ordinary-input run: an early jump clears the patrol; no stomp or bonus needed.
+ loadVM(1);const low=c.testAobee;low.close();low.ctl({step:400});
+ for(let i=0;i<260&&low.get().x<550;i++)low.ctl({right:true,step:1});
+ for(let i=0;i<250&&low.get().x<800;i++)low.ctl({right:true,jump:i<35,step:1});
+ assert.ok(low.get().x>=800&&low.get().groundPlat===0&&!low.get().bonus&&low.data().E[0][8]&&low.get().hearts===3,'Pass the Kororin and continue on the main floor without a stomp or bonus');
  const pad=elements.get('#movePad'), jump=elements.get('#jump');
  const pointer=(pointerId,clientX)=>({pointerId,clientX,preventDefault:noop});
- a.ctl({step:1});pad.ev.pointerdown(pointer(11,650));jump.ev.pointerdown(pointer(12,760));
- assert.ok(a.input().right&&a.input().jump&&a.input().buffered,'A separate jump pointer does not cancel movement');
- pad.ev.pointermove(pointer(11,422));assert.ok(!a.input().left&&!a.input().right&&a.input().jump,'Center pause only releases direction');
+ low.ctl({step:1});pad.ev.pointerdown(pointer(11,650));jump.ev.pointerdown(pointer(12,760));
+ assert.ok(low.input().right&&low.input().jump&&low.input().buffered,'A separate jump pointer does not cancel movement');
+ pad.ev.pointermove(pointer(11,422));assert.ok(!low.input().left&&!low.input().right&&low.input().jump,'Center pause only releases direction');
  pad.ev.pointermove(pointer(11,85));c.pointerUp(pointer(12,760));
- assert.ok(a.input().left&&!a.input().right&&!a.input().jump,'Releasing jump leaves direction held');
- c.pointerUp(pointer(11,85));assert.ok(!a.input().left&&!a.input().right&&!a.input().jump,'Releasing both clears input');
- console.log('Passed floor profiles and active patrols in all 40; 1-1 run, stomp, safe approach and two-pointer input passed.');
+ assert.ok(low.input().left&&!low.input().right&&!low.input().jump,'Releasing jump leaves direction held');
+ c.pointerUp(pointer(11,85));assert.ok(!low.input().left&&!low.input().right&&!low.input().jump,'Releasing both clears input');
+ console.log('Passed floor profiles and active patrols in all 40; 1-1 optional Resonance Star, safe main route and two-pointer input passed.');
 }
 
 const WAYS=[
@@ -153,7 +167,7 @@ function run(id,w){
   if(inWater&&hold<=0&&!armed&&(s.feet>545||threat||fall))want=true;
   if(!s.on&&s.vy>45&&inWater&&hold<=0&&!armed)want=true;
   if(want)hold=w.jumpDur;
-  const gear=s.door||(id===40&&!s.arena&&Math.abs(mid-5620)<95&&s.feet>=520)||(!s.active&&d.gear[2]&&Math.abs(mid-d.gear[0])<110&&Math.abs(s.y+41-d.gear[1])<95);
+  const gear=!w.noGear&&(s.door||(id===40&&!s.arena&&Math.abs(mid-5620)<95&&s.feet>=520)||(!s.active&&d.gear[2]&&Math.abs(mid-d.gear[0])<110&&Math.abs(s.y+41-d.gear[1])<95));
   if(gear)gearCount++;
   const bigGap=fall&&(fall[1]-fall[0])>=180;
   const dash=(w.dash||bigGap)&&(!inWater||s.feet>250);
@@ -164,6 +178,11 @@ function run(id,w){
   if(tick%220===0){const buck=Math.floor(s.x/120);visited.add(buck)}
  }
  return{good:false,id,tick,max,falls:startOil,gearCount,at:a.get(),via:[...visited].slice(-12)};
+}
+if(mode==='all'||mode.split(',').includes('1')){
+ const routes=WAYS.map(w=>run(1,{...w,dash:false,noGear:true}));
+ assert.ok(routes.some(r=>r.good&&r.gearCount===0&&r.falls===0),'New 1-1 main route is clearable by simple run and jump, no dash, gear, or fall');
+ console.log('Passed new 1-1 main course with normal jumps, no dash/GEAR or fall.');
 }
 const reached=[];
 for(let id=1;id<=40;id++){
