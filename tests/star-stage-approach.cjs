@@ -14,7 +14,7 @@ const html=raw.replace(' requestAnimationFrame(t=>{last=t;frame(t)});', ` window
  E:enemies.map(e=>[e.x,e.y,e.type,e.w,e.h,e.min,e.max,e.vx,e.alive]),windZones,waterZones,conveyorZones,currentZones,vineZones,sporeZones,poisonZones,lavaZones,icicles,bombs,signs
  }},
  input(){return {left:keys.left,right:keys.right,jump:keys.jump,buffered:pressed.jump}},
- foes(){return enemies.filter(e=>e.alive).map(e=>({x:e.x,y:e.y}))}, close(){closeStory()}, get(){return {x:player.x,y:player.y,combo:stompCombo,feet:player.y+player.h,vx:player.vx,vy:player.vy,on:player.grounded,gameOver,dead:boss.dead,boss:boss.active,finished,room:bossRoom,door:enterReady()&&doorClose(),exit:bossRoom&&boss.dead&&bossOutroStep<0&&exitClose(),dialogue:bossIntroStep>=0||bossOutroStep>=0,active:gearNode.active,charge,hearts,bridge:gearBridge.active,checkpointActive,arena:s40.arena,groundPlat:player.groundPlat?.x??null}},
+ foes(){return enemies.filter(e=>e.alive).map(e=>({x:e.x,y:e.y}))}, close(){closeStory()}, get(){return {x:player.x,y:player.y,combo:stompCombo,bonus:!!resonanceStars[0]?.taken,feet:player.y+player.h,vx:player.vx,vy:player.vy,on:player.grounded,gameOver,dead:boss.dead,boss:boss.active,finished,room:bossRoom,door:enterReady()&&doorClose(),exit:bossRoom&&boss.dead&&bossOutroStep<0&&exitClose(),dialogue:bossIntroStep>=0||bossOutroStep>=0,active:gearNode.active,charge,hearts,bridge:gearBridge.active,checkpointActive,arena:s40.arena,groundPlat:player.groundPlat?.x??null}},
  ctl({right,left,jump,dash,gear,star,step=1}){const was=keys.jump;Object.assign(keys,{right:!!right,left:!!left,jump:!!jump,dash:!!dash});if(!was&&jump)pressed.jump=true;if(gear)pressed.gear=true;if(star)pressed.star=true;for(let i=0;i<step;i++)update(STEP)},
  };`);
 assert.notEqual(html,raw);
@@ -110,15 +110,28 @@ if(mode==='all'){
  assert.ok(a.get().x>=461&&a.get().on,'Reach the first jump point by running on the ground');
  for(let i=0;i<92&&a.get().combo===0;i++)a.ctl({right:true,jump:i<44,step:1});
  assert.ok(a.get().combo===1&&a.get().hearts===3&&a.data().E[0][8]===false,'Standard run and jump stomps real Kororin without damage');
+ assert.ok(a.get().vy<=-850,'1-1 first Kororin converts a normal stomp into the high bounce');
+ let bonusLanding=false;
+ for(let i=0;i<125;i++){
+   a.ctl({right:a.get().x<777,step:1});
+   if(a.get().on&&a.get().groundPlat===705)bonusLanding=true;
+   if(a.get().bonus&&bonusLanding)break;
+ }
+ assert.ok(a.get().bonus&&bonusLanding&&a.get().hearts===3,'First stomp reaches the optional upper shelf and its Resonance Star after releasing jump');
+ // Separate ordinary-input run: an early jump clears the patrol; no stomp or bonus needed.
+ loadVM(1);const low=c.testAobee;low.close();low.ctl({step:400});
+ for(let i=0;i<260&&low.get().x<550;i++)low.ctl({right:true,step:1});
+ for(let i=0;i<250&&low.get().x<800;i++)low.ctl({right:true,jump:i<35,step:1});
+ assert.ok(low.get().x>=800&&low.get().groundPlat===0&&!low.get().bonus&&low.data().E[0][8]&&low.get().hearts===3,'Pass the Kororin and continue on the main floor without a stomp or bonus');
  const pad=elements.get('#movePad'), jump=elements.get('#jump');
  const pointer=(pointerId,clientX)=>({pointerId,clientX,preventDefault:noop});
- a.ctl({step:1});pad.ev.pointerdown(pointer(11,650));jump.ev.pointerdown(pointer(12,760));
- assert.ok(a.input().right&&a.input().jump&&a.input().buffered,'A separate jump pointer does not cancel movement');
- pad.ev.pointermove(pointer(11,422));assert.ok(!a.input().left&&!a.input().right&&a.input().jump,'Center pause only releases direction');
+ low.ctl({step:1});pad.ev.pointerdown(pointer(11,650));jump.ev.pointerdown(pointer(12,760));
+ assert.ok(low.input().right&&low.input().jump&&low.input().buffered,'A separate jump pointer does not cancel movement');
+ pad.ev.pointermove(pointer(11,422));assert.ok(!low.input().left&&!low.input().right&&low.input().jump,'Center pause only releases direction');
  pad.ev.pointermove(pointer(11,85));c.pointerUp(pointer(12,760));
- assert.ok(a.input().left&&!a.input().right&&!a.input().jump,'Releasing jump leaves direction held');
- c.pointerUp(pointer(11,85));assert.ok(!a.input().left&&!a.input().right&&!a.input().jump,'Releasing both clears input');
- console.log('Passed floor profiles and active patrols in all 40; 1-1 run, stomp, safe approach and two-pointer input passed.');
+ assert.ok(low.input().left&&!low.input().right&&!low.input().jump,'Releasing jump leaves direction held');
+ c.pointerUp(pointer(11,85));assert.ok(!low.input().left&&!low.input().right&&!low.input().jump,'Releasing both clears input');
+ console.log('Passed floor profiles and active patrols in all 40; 1-1 optional Resonance Star, safe main route and two-pointer input passed.');
 }
 
 const WAYS=[
