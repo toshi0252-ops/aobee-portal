@@ -82,7 +82,7 @@ const stage1=stageId==='1',stage2=stageId==='2',stage3=stageId==='3',stage4=stag
 const stageIndex=Number(stageId),unlockGlide=stageIndex>=6,unlockDive=stageIndex>=11,unlockAirDash=stageIndex>=16,unlockShield=stageIndex>=21,lateScale=stageIndex>=36?1.42:stageIndex>=26?1.3:stageIndex>=21?1.23:stageIndex>=16?1.14:1;
 const worldNo=Math.min(8,Math.ceil(stageIndex/5)),worldStartStages=new Set([1,6,11,16,21,26,31,36]),worldBossStages=new Set([5,10,15,20,25,30,35,40]);
 const stageOpening=[null,
- 'まずは最初の丘へ。星をたどると、次に乗る足場が見つかる。',
+ '風の抜ける草原。丘の向こうで、星がひとつきらめいた。',
  '風車の前の気流でまず一度ジャンプ。谷では風と足場を組み合わせる。',
  '小さな灯りを拾いながら暗い道を抜けよう。歯車を回すと先を見通せる。',
  '枝に渡る前に、弾む葉を試してみよう。高い枝は星への寄り道。',
@@ -1024,20 +1024,34 @@ function linkRoute(x,end,width){
 }
 if(stageIndex<=35){
  switch(stageIndex){
-  case 1:
-   // A safe rehearsal, then a choice: gear bridge below or the star trail above.
-   platforms.find(p=>p.x===0&&p.y===FLOOR).w=730;
-   discardSteps([445,520,700,1970,3570,3820,4000,4220,4520,5940]);
-   routeStep(350,554,118);routeStep(510,489,140);routeStep(690,426,120);routeStep(845,465,118);
-   routeStep(3550,430,170);routeStep(3760,357,160);routeStep(3990,306,180);routeStep(4220,395,150);
-   linkRoute(628,730,190);
-   Object.assign(enemies[0],{x:1050,min:980,max:1150});
-   routeStar(0,412,505);routeStar(1,577,433);routeStar(2,750,366);routeStar(8,4050,245);routeStar(11,6200,431);
-   Object.assign(resonanceStars[0],{x:755,y:349});
-   routeCue(245,'星を目印に、小さく跳んでみよう');
-   routeCue(578,'下の歯車で橋が出る。高い道には共鳴星！');
-   signs.splice(signs.findIndex(z=>z.x===2180),1);
-   routeCue(3260,'チェックポイント。星を追うなら丘の上へ');break;
+  case 1: {
+   // Practice in safety, repeat across the shallow dip, then reward the same jump.
+   // The main path never needs DASH or GEAR. The optional bridge arrives later.
+   const oldGround=platforms.filter(p=>p.y===FLOOR&&p!==gearBridge);
+   const ground=[[0,876],[978,2260],[2450,3020],[3110,4680],[4780,5120],[5210,6500]];
+   ground.forEach(([x,end],i)=>Object.assign(oldGround[i],{x,w:end-x}));
+   discardSteps([445,350,510,690,845,520,700,1100,1740,1970,2640,3350,3570,3820,4000,4220,4520,4860,5260,5480,5700,5940,6160]);
+   routeStep(369,554,146,{h:56}); // no pit and no enemy while learning the first hop
+   routeStep(876,666,104,{h:54});routeStep(957,639,76,{h:81}); // a missed jump never costs a life here
+   routeStep(1110,554,147,{h:56});routeStep(1285,491,149);routeStep(1460,429,181);
+   routeStep(1975,536,147);routeStep(2220,474,145);routeStep(2410,535,138);
+   routeStep(3490,551,161);routeStep(3682,492,158);routeStep(3870,431,160);routeStep(4070,373,191);
+   routeStep(5430,549,156);routeStep(5610,488,152);routeStep(5790,426,158);routeStep(5979,368,168);
+   linkRoute(2150,2260,190);
+   Object.assign(enemies[0],{x:1725,min:1685,max:1810});
+   Object.assign(enemies[1],{x:1920,min:1880,max:1980});
+   Object.assign(enemies[2],{x:2650,min:2610,max:2780});
+   Object.assign(enemies[3],{x:2860,min:2770,max:2980});
+   Object.assign(enemies[6],{x:4930,min:4850,max:5050});
+   Object.assign(enemies[7],{x:5430,min:5320,max:5540});
+   const trail=[[275,550],[438,496],[819,518],[1020,549],[1175,497],[1362,432],
+                [1516,371],[2310,418],[3570,493],[4130,315],[5507,492],[6048,309]];
+   trail.forEach(([x,y],i)=>routeStar(i,x,y));
+   [[1574,363],[4205,301],[6102,295]].forEach(([x,y],i)=>Object.assign(resonanceStars[i],{x,y}));
+   // The scene itself gives the directions. Only keep a short prompt by the optional machine.
+   signs.splice(0,signs.length,{x:2142,text:'歯車橋  GEAR'});
+   break;
+  }
   case 2:
    // The first visible updraft is a launch, not scenery. The lower shelf is a recovery path.
    discardSteps([430,610,850,1100,1440,1710,3340,3580,3910,4180,4550]);
