@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>AOBEE CITY v2.19.0</title>
+  /><title>AOBEE CITY v2.19.1</title>
   <style>
     * {
       box-sizing: border-box;
@@ -664,7 +664,7 @@
   #inspectSummary,#inspectFoot{color:#d6e8f3;font-size:12px}
 </style>
   <header>
-    <b>★ AOBEE CITY v2.19.0</b>
+    <b>★ AOBEE CITY v2.19.1</b>
     <span id="stats"></span><button onclick="newCity()">新規都市</button
     ><button onclick="audioSettings()">音設定</button
     ><button onclick="exportCity()">書出</button
@@ -1024,7 +1024,7 @@
       ><button onclick="openScenarios()">シナリオモード</button
       ><button onclick="startCity('sandbox')">資金無制限モード</button
       ><button data-bgm onclick="toggleMusic(this)">♪ BGM：OFF</button>
-      <small> CITY BUILDING SIMULATION · v2.19.0</small>
+      <small> CITY BUILDING SIMULATION · v2.19.1</small>
     </div>
   </section>
   <script src="./city/road-access.js?v=walk3"></script>
@@ -1360,7 +1360,7 @@
           grid.filter((a) => a.t === "park").length * 3,
       );
       cityScaleCost = Math.round(
-        Math.max(0, pop - 1000) * (pop >= 4000 ? 0.14 : 0.08),
+        Math.max(0, pop - 1000) * (pop >= 4000 ? 0.35 : 0.08),
       );
       net +=
         tourism -
@@ -1424,7 +1424,7 @@
             : mode === "recovery"
               ? won
                 ? "目標達成！"
-                : "目標：48か月以内に資金$10000・月間黒字"
+                : "目標：48か月以内に資金$20000・月間黒字"
               : "";
       $("metrics").textContent =
         "幸福 " +
@@ -2204,6 +2204,23 @@
         nearestDistance:cityInspector.nearestRoad(grid,N,i),water:!!m.water,population:pop,
         capacity:cap,usedPower:need,happiness:m.happy??70,tax:Number($("tax").value),
         demand:z>=0?dem[z]:undefined});
+      // 道路に隣接していない施設は効果ゼロになるため、無言にせず理由を表示する
+      if(facility){
+        if(!facility.active){
+          const cells=cityLandmarks?.footprint(N,tile.landmarkOrigin,tile.t)||[i];
+          const roadAdj=cells.some((c)=>neighbors(c).some((j)=>grid[j].t==="road"));
+          r.blockers.push(roadAdj
+            ? "近くの道路に電気が届いていないため機能していません。通電した道路を敷地の外周につないでください。"
+            : "道路に隣接していないため機能していません。敷地の外周に道路をつないでください。");
+        }
+      }else if(tile.t==="station"||["leisure","aquarium","museum","golf"].includes(tile.t)){
+        if(!neighbors(i).some((j)=>grid[j].t==="road")){
+          r.blockers.push(tile.t==="station"
+            ? "道路に隣接していないため機能していません。駅は道路に隣接させてください。"
+            : "道路に隣接していないため機能していません。観光収入は得られません。道路に隣接させてください。");
+          r.kind="warn";
+        }
+      }
       const panel=$("tileInspector"),title=r.title+"  "+(i%N+1)+", "+(((i/N)|0)+1);
       const key=JSON.stringify([title,r]);
       if(panel.dataset.message!==key){
@@ -2434,8 +2451,8 @@
       recovery: {
         name: "赤字都市を救え！",
         limit: 48,
-        goal: "借金完済・資金10000・月間黒字",
-        ok: () => debt === 0 && cash >= 10000 && net > 0,
+        goal: "借金完済・資金20000・月間黒字",
+        ok: () => debt === 0 && cash >= 20000 && net > 0,
         end: "借金を完済しました！ 市役所に祝福の拍手が響きます。",
       },
       green: {
@@ -2911,8 +2928,6 @@
           for (let x = 0; x < 10; x++) grid[y * N + x] = { t: "sea", l: 0 };
         for (let y = 4; y < 58; y += 9)
           for (let x = 29; x < 33; x++) grid[y * N + x] = { t: "hill", l: 0 };
-        grid[8 * N + 13] = { t: "plant", l: 0 };
-        grid[9 * N + 15] = { t: "water", l: 0 };
         grid[6 * N + 16] = { t: "park", l: 0 };
         grid[6 * N + 18] = { t: "school", l: 0 };
         for (let x = 11; x < 26; x++) grid[8 * N + x] = { t: "road", l: 0 };
@@ -2923,6 +2938,9 @@
             grid[7 * N + x] = { t: "r", l: 1 };
           grid[9 * N + x] = { t: x < 18 ? "c" : "i", l: 1 };
         }
+        // 発電所・給水塔は道路／区画ループの後に置く（先に置くとループに上書きされる）
+        grid[8 * N + 13] = { t: "plant", l: 0 };
+        grid[9 * N + 15] = { t: "water", l: 0 };
         ox = -9 * s;
         oy = 0;
       }
@@ -3446,7 +3464,7 @@
           ).length * 600,
         served = 0;
       grid.forEach((a, i) => {
-        if (a.t === "r" && local[i].water) {
+        if (a.t === "r" && a.l > 0 && local[i].water) {
           served += Math.max(12, a.l * 12);
           if (served > waterCapacity) local[i].water = 0;
         }
@@ -3472,7 +3490,7 @@
             Math.round(
               76 +
                 effectSum("mood") +
-                Math.min(20, m.services * 5) -
+                Math.min(26, m.services * 5) -
                 m.pollution * 0.5 -
                 m.traffic * 0.25 -
                 (pop >= 120 && !m.water ? 20 : 0) -
@@ -4218,7 +4236,7 @@
           steps: [
             "既存道路と発電所の接続を確認する",
             "赤字を広げる新設を抑え、住宅と雇用を育てる",
-            "黒字分で借金を返し、資金$10,000を確保する",
+            "黒字分で借金を返し、資金$20,000を確保する",
           ],
           tip: "期限は3年。派手な拡張より、今ある街の収支改善が最優先。",
         },
