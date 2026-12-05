@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>AOBEE CITY v2.16.0</title>
+  /><title>AOBEE CITY v2.16.1</title>
   <style>
     * {
       box-sizing: border-box;
@@ -635,7 +635,7 @@
     }
   </style>
   <header>
-    <b>★ AOBEE CITY v2.16.0</b>
+    <b>★ AOBEE CITY v2.16.1</b>
     <span id="stats"></span><button onclick="newCity()">新規都市</button
     ><button onclick="audioSettings()">音設定</button
     ><button onclick="exportCity()">書出</button
@@ -985,7 +985,7 @@
       ><button onclick="openScenarios()">シナリオモード</button
       ><button onclick="startCity('sandbox')">資金無制限モード</button
       ><button data-bgm onclick="toggleMusic(this)">♪ BGM：OFF</button>
-      <small> CITY BUILDING SIMULATION · v2.16.0</small>
+      <small> CITY BUILDING SIMULATION · v2.16.1</small>
     </div>
   </section>
   <script src="./city/isometric-terrain.js?v=iso1"></script>
@@ -1006,7 +1006,7 @@
       cash = 20000,
       month = 0,
       speed = 1,
-      tool = "road",
+      tool = "move",
       s = 28,
       ox = 0,
       oy = 0,
@@ -1118,13 +1118,14 @@
       b.append(icon, document.createTextNode(v[0] + (v[1] ? " $" + v[1] : "")));
       b.onclick = () => {
         tool = k;
-        document
-          .querySelectorAll("#tools button")
-          .forEach((x) => x.classList.remove("on"));
-        b.classList.add("on");
+        document.querySelectorAll("#tools button").forEach((x) => {
+          x.classList.toggle("on", x === b);
+          x.setAttribute("aria-pressed", String(x === b));
+        });
       };
       $("tools").append(b);
       if (k === tool) b.classList.add("on");
+      b.setAttribute("aria-pressed", String(k === tool));
     }
     const categories = {
       基本: ["move", "road", "clear"],
@@ -1159,6 +1160,12 @@
       );
       if (group) showCategory(group, true);
       toolButtons[Object.keys(defs).indexOf(k)].click();
+    }
+    function resetCityInput() {
+      if (pointer !== null && C.hasPointerCapture(pointer)) C.releasePointerCapture(pointer);
+      down = false;
+      pointer = last = dragStart = dragEnd = hoverCell = null;
+      selectTool("move");
     }
     function neighbors(i) {
       let x = i % N,
@@ -2751,6 +2758,7 @@
         ox = -9 * s;
         oy = 0;
       }
+      resetCityInput();
       if(useIso)focusBuiltCity();
       recalc();
       ui();
@@ -2909,6 +2917,7 @@
         recalc();
         ui();
         if(useIso)focusBuiltCity();
+        resetCityInput();
         $("info").textContent = "読み込みました";
         return true;
       } catch (e) {
