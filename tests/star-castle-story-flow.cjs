@@ -50,7 +50,7 @@ try {
  }
  for(const s of [11,12,13,14]){
   await load(s);await p.tap('#storyNext');const st=await state();await place(st.finishX+3);await tick(1);assert.equal((await state()).finished,true);
-  await key('#gearAction');await p.waitForURL('**?stage='+(s+1)+'&v=0291');await photo();
+  await key('#gearAction');await p.locator('#clearNext').click();await p.waitForURL('**?stage='+(s+1)+'&v=0295');await photo();
  }
  await load(38);await p.tap('#storyNext');let st=await state();await place(st.gearX-32);await key('#gearAction');st=await state();
  assert.equal(st.bridge,true);assert.equal(st.linkedBelts,2);
@@ -77,7 +77,7 @@ try {
   await place(st.exit);await tick(1);await p.tap('#roomDoorAction');await tick(72);st=await state();assert.equal(st.room,false);assert.equal(st.plat,orig);assert.equal(st.finished,false);
   await place(st.finishX+3);await tick(2);assert.equal((await state()).finished,true);
   await photo();assert.match(await p.locator('#storyTitle').textContent(),/星の記憶/);
-  if(s===40){await p.tap('#storyNext');await key('#gearAction');assert.equal((await state()).endingPage,1);}
+  if(s===40){await p.tap('#storyNext');await p.tap('#clearNext');assert.equal((await state()).endingPage,1);}
  }
  assert.deepEqual(errs,[]);
  console.log('PASS: 40 touch stage openings decode 8 source images; 4 sea stage GEAR advances; safe checkpoints; castle belt, ferry, and lift; all 8 bosses enter/exit through distinct rooms, gated conversation and combat, retries, and finale.');
