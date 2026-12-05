@@ -223,6 +223,14 @@ body.touch #foot { display: none; }
   #wrap { width: min(96vw, calc((100vh - 34px) * 1.4286), 680px); width: min(96vw, calc((100dvh - 34px) * 1.4286), 680px); }
 }
 
+/* 縦持ちズーム（案1・試作）: エンジンが縦持ち＋非戦闘と判定したときだけ body.zoomview が付く。
+   そのときステージをズーム表示範囲（12列×14行）の比率にし、画面幅いっぱいに広げる。
+   戦闘中・横持ち・広い画面ではクラスが付かないため、従来表示のまま。 */
+@media (max-width: 560px) and (orientation: portrait) {
+  body.zoomview #wrap { width: 100vw; }
+  body.zoomview #stage { aspect-ratio: 384 / 448; border-radius: 0; }
+}
+
 /* セーブスロット選択・デバッグ開始 */
 .slot-btns { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
 .bigbtn.slot { text-align: left; font-size: 15px; }
