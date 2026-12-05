@@ -62,7 +62,10 @@
       button { min-height: 44px; cursor: pointer; }
       /* 1画面レイアウト：ページ全体をビューポートに固定し、縦スクロールをなくす。
          上＝HUD、下＝操作ボタン（.fit-foot）、間＝メイン表示（.fit-body）の3段固定 */
-      #app { max-width: 540px; margin: 0 auto; height: 100dvh; max-height: 100dvh; background: var(--bg); display: flex; flex-direction: column; overflow: hidden; }
+      /* padding-bottom: スマホのシステムナビゲーションバー（戻る/ホーム/履歴）が
+         画面下端に重なる端末向けに、セーフエリア分だけ全体を持ち上げて
+         最下段のボタン（.fit-foot）がバーの下に隠れないようにする */
+      #app { max-width: 540px; margin: 0 auto; height: 100dvh; max-height: 100dvh; background: var(--bg); display: flex; flex-direction: column; overflow: hidden; padding-bottom: env(safe-area-inset-bottom, 0px); }
 
       /* ---------- HUD ---------- */
       #hud {
