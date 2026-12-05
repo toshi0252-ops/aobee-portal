@@ -6,6 +6,20 @@ const Engine = (() => {
   const cv = document.getElementById('game');
   const ctx = cv.getContext('2d');
 
+  /* ---------- 縦持ちズーム（案1・試作） ----------
+     スマホ縦持ちのときだけ表示範囲を横 ZOOM_COLS 列に絞り、1タイルを大きく見せる。
+     カメラはプレイヤー位置から毎フレーム導出する「表示だけの値」で、保存しない。
+     セーブ形式・移動／当たり判定・イベント判定・マップデータには一切触らない。
+     戦闘中は従来の一画面表示に戻す（戦闘UIが一画面前提のため）。 */
+  const ZOOM_COLS = 12;
+  let zoomApplied = null; // 直近に適用したズーム状態。canvas幅と body.zoomview の付け替えは変化時だけ行う
+  function portraitZoomWanted() {
+    try {
+      return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        && window.matchMedia('(max-width: 560px) and (orientation: portrait)').matches;
+    } catch (e) { return false; }
+  }
+
   /* ---------- 画像 ---------- */
   const atlas = new Image();
   let atlasOK = false;
@@ -671,6 +685,20 @@ const Engine = (() => {
     },
     render() {
       const m = this.map; if (!m) return;
+      // 縦持ちズームの適用判定（描画変換のみ。以下の描画は全て世界座標で統一されているため、
+      // ctx.translate(-camX, 0) でタイル・NPC・アクター・特殊描画・暗闇の灯り穴・フェードまで一括で追随する）
+      const inBattle = typeof Battle !== 'undefined' && Battle.active;
+      const zoom = !inBattle && portraitZoomWanted();
+      const viewW = (zoom ? ZOOM_COLS : COLS) * TILE;
+      if (zoomApplied !== zoom) {
+        zoomApplied = zoom;
+        if (cv.width !== viewW) cv.width = viewW; // 内部幅だけを切り替える（高さ448は不変）。切替時は全面再描画される
+        try { document.body.classList.toggle('zoomview', zoom); } catch (e) { /* 表示用クラスのみ */ }
+      }
+      let camX = 0;
+      if (zoom) camX = Math.max(0, Math.min(COLS * TILE - viewW, Math.round(this.player.px + TILE / 2 - viewW / 2)));
+      ctx.save();
+      if (camX) ctx.translate(-camX, 0);
       for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
         const t = (m.grid[y] || '')[x] || '.', px = x * TILE, py = y * TILE;
         const h1 = hash2(x, y);
@@ -989,6 +1017,7 @@ const Engine = (() => {
         }
       }
       if (this.fade) { ctx.fillStyle = `rgba(0,0,0,${this.fade})`; ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE); }
+      ctx.restore();
     }
   };
 
