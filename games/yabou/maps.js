@@ -9,6 +9,9 @@ expanded.roads=[];for(let row=0;row<6;row++)for(let col=0;col<3;col++){if(col<2)
 expanded.roads.forEach((r,i)=>r.id='R'+String(i+1).padStart(2,'0'));
 // Distribute existing retainers; no new officer IDs or stats.
 for(let i=0;i<6;i++){const family=initial.officers.filter(o=>o.status==='active'&&o.factionId==='F0'+(i+1));family.forEach((o,j)=>{if(j>=4)o.locationCastleId=groups[i][2];});}
+// バランス調整（提案B）: S07ではF06の2城（本拠C09・C10）の初期金を基本値（500・300）に戻し、F06の初期金合計を他家と同額の1100に据え置く。S01向けの商業手当て（C09・C10の増額）を広域マップへ波及させ、雪だるまを再燃させないため。
+initial.castles.find(c=>c.id==='C09').gold=500;
+initial.castles.find(c=>c.id==='C10').gold=300;
 initial.id='S07';initial.mapId=expanded.mapId;initial.name='広域群雄 ― 十八の城';initial.description='拡張試遊。六家が3城ずつを治める18城・27街道の新しい全国図。新城の資源と配置は試作バランスです。';initial.victory='全18城を支配する';scenarios.push(initial);
 function get(id){if(id===undefined||id==='legacy12')return base;if(id===expanded.mapId)return expanded;throw Error('対応していないマップです');}
 function forScenario(id){const s=scenarios.find(s=>s.id===id);if(!s)throw Error('シナリオが存在しません');return get(s.mapId);}

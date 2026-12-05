@@ -137,7 +137,7 @@ function planAI(s,rules){
      if(type==='cultivate'){score=45-c.farm*.3+(c.food/Math.max(1,Math.ceil(c.troops/100))<3?100:0)+(f.trait==='agriculture'?15:0);reason='備蓄と秋収穫を確保';}
      if(type==='commerce'){score=55-c.commerce*.35+(f.trait==='commerce'?15:0);reason='継続収入を増やす';}
      if(type==='fortify'){score=18-c.defense*.1;reason='城防を整備';}
-     if(type==='recruit'){score=c.troops<2200&&c.food>250&&c.publicOrder>=55?20+(f.trait==='military'?35:Object.values(s.wars).some(w=>w.active&&(w.a===f.id||w.b===f.id))?20:0): -100;reason='備蓄の範囲で兵力を確保';}
+     if(type==='recruit'){score=c.troops<2200&&c.food>250&&c.publicOrder>=55?20+(f.trait==='military'?35:Object.values(s.wars).some(w=>w.active&&(w.a===f.id||w.b===f.id))?20:0)+(c.troops<1500?40:0): -100;reason='備蓄の範囲で兵力を確保';}
      return {type,score,reason,q:{type,castleId:c.id,officerId:o.id,factionId:f.id}};
     }).concat(J.candidates(s,f,c,o,rules),I.candidates(s,f,c,o),V.candidates(s,f,c,o),N.candidates(s,f,c,o)).filter(x=>x.score>0&&!canIssueCommand(s,x.q,rules)).sort((a,b)=>b.score-a.score||a.type.localeCompare(b.type));
     if(!candidates.length)continue;const top=candidates.filter(x=>x.score===candidates[0].score);const chosen=top[Math.floor(random(s)*top.length)];s.commands.push(chosen.q);s.aiLog.push({turn:s.turn,factionId:f.id,castleId:c.id,candidates:candidates.slice(0,3).map(x=>({type:x.type,score:x.score})),chosen:chosen.type,reason:chosen.reason});

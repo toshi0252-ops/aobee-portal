@@ -12,7 +12,7 @@ for(const f of M.factions)for(let seed=1;seed<=100;seed++){
  }
  if(s.ending){ended++;assert.equal(s.ending.type,'defeat');}else{assert.equal(s.turn,13);assert.equal(s.month,1);assert.equal(s.year,2);assert.equal(s.annualReports.length,1);}battles+=s.battleHistory.length;assert(s.aiLog.length>0);runs++;
 }
-let s=E.createInitialState(M,'F01',77);const q={type:'cultivate',castleId:'C01',officerId:'G001',factionId:'F01'};
+let s=E.createInitialState(M,'F01',77);for(const c of s.castles.filter(c=>c.ownerFactionId==='F01'))c.troops=3000;const q={type:'cultivate',castleId:'C01',officerId:'G001',factionId:'F01'};
 const before=JSON.stringify(s);const pending=E.queueCommand(s,q,R);assert.equal(JSON.stringify(s),before);assert.throws(()=>E.queueCommand(pending,{...q,type:'commerce'},R));
 const poor=E.clone(s);poor.castles[0].gold=0;assert.throws(()=>E.queueCommand(poor,q,R));assert.equal(poor.castles[0].gold,0);
 for(let i=0;i<9;i++)s=E.advanceMonth(s,M,R);assert.equal(s.reports.find(r=>r.month===9).entries.find(x=>x.castleId==='C01').harvest,320,'harvest exactly once');assert.equal(s.reports.filter(r=>r.entries[0].harvest>0).length,1);

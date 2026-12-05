@@ -51,7 +51,7 @@ const scenarios=[
         "commerce": 40,
         "defense": 40,
         "troops": 1000,
-        "food": 500,
+        "food": 1000,
         "gold": 300,
         "publicOrder": 70
       },
@@ -129,7 +129,7 @@ const scenarios=[
         "defense": 40,
         "troops": 1000,
         "food": 500,
-        "gold": 500,
+        "gold": 1000,
         "publicOrder": 70
       },
       {
@@ -140,7 +140,7 @@ const scenarios=[
         "defense": 40,
         "troops": 1000,
         "food": 500,
-        "gold": 300,
+        "gold": 500,
         "publicOrder": 70
       },
       {
@@ -150,7 +150,7 @@ const scenarios=[
         "commerce": 40,
         "defense": 40,
         "troops": 1000,
-        "food": 500,
+        "food": 1000,
         "gold": 500,
         "publicOrder": 70
       },
