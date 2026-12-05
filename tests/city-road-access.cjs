@@ -19,7 +19,7 @@ assert.equal(deepest,3);
 const code=fs.readFileSync(path.join(base,'aobee_city.html'),'utf8'),script=code.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(script);
 const sim=code.slice(code.indexOf('    function neighbors(i)'),code.indexOf('    function ui()'));
 assert.ok(sim.includes('const ok=zoneRoadDistance[i]>=0'));
-const cast={window:{AobeeCityTraffic:m},N,Math:Object.assign(Object.create(Math),{random:()=>0}),
+const cast={window:{AobeeCityTraffic:m},cityLandmarks:undefined,N,Math:Object.assign(Object.create(Math),{random:()=>0}),
  grid:empty(),pop:0,jobs:0,cap:0,need:0,dem:[1,1,1],net:0,cityScaleCost:0,
  cash:20000,month:0,debt:0,tourism:0,cost:0,mode:'sandbox',effects:[],won:false,speed:1,
  local:Array.from({length:100},()=>({water:1,happy:80,land:80})),

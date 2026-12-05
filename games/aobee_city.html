@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>AOBEE CITY v2.18.0</title>
+  /><title>AOBEE CITY v2.19.0</title>
   <style>
     * {
       box-sizing: border-box;
@@ -111,8 +111,21 @@
     #stats {
       font-variant-numeric: tabular-nums;
     }
-    body.hide-panel aside {
-      display: none;
+    #cityInfoPanel[hidden] { display: none; }
+    #cityInfoPanel { flex: 0 0 170px; }
+    #cityInfoPanel h2 { margin:0; font-size:15px; color:#ffe29b; }
+    #cityInfoPanel .city-info-head { padding:0 0 9px; justify-content:space-between; }
+    #cityInfoPanel .city-info-head button, #cityInfoToggle { min-height:38px; }
+    #cityInfoToggle[aria-expanded="true"] { border-color:#f5d58c; }
+    #cityLightToggle { margin:8px 0 4px; }
+    @media (max-width:760px), (max-height:500px) {
+      #cityInfoPanel {
+        position:absolute; z-index:10; inset:0 0 0 auto; width:min(235px,76%);
+        padding:10px; background:#183746f7; border-left:1px solid #7297a6;
+        box-shadow:-8px 0 24px #09192285; overflow:auto; overscroll-behavior:contain;
+        touch-action:pan-y;
+      }
+      #cityInfoPanel .city-info-head { flex-wrap:nowrap; }
     }
     @media (max-width: 600px) {
       aside {
@@ -651,7 +664,7 @@
   #inspectSummary,#inspectFoot{color:#d6e8f3;font-size:12px}
 </style>
   <header>
-    <b>★ AOBEE CITY v2.18.0</b>
+    <b>★ AOBEE CITY v2.19.0</b>
     <span id="stats"></span><button onclick="newCity()">新規都市</button
     ><button onclick="audioSettings()">音設定</button
     ><button onclick="exportCity()">書出</button
@@ -676,9 +689,11 @@
         <p id="inspectFoot"></p>
       </div>
     </section>
-    <aside>
+    <aside id="cityInfoPanel" hidden aria-labelledby="cityInfoTitle">
+      <header class="city-info-head"><h2 id="cityInfoTitle">まちの情報</h2><button type="button" onclick="setCityInfoPanel(false, true)" aria-label="まちの情報を閉じる">閉じる</button></header>
       都市需要
       <div id="demand"></div>
+      <button id="cityLightToggle" type="button" aria-pressed="false" hidden onclick="toggleCityLighting()">街の景色：昼</button>
       <p id="power"></p>
       <p id="jobs"></p>
       税率
@@ -725,8 +740,7 @@
     ><button onclick="zoom(1.25)">拡大＋</button
     ><button onclick="zoom(.8)">縮小－</button
     ><button onclick="resetCamera()">原点</button
-    ><button onclick="document.body.classList.toggle('hide-panel')">
-      情報表示切替</button
+    ><button id="cityInfoToggle" type="button" aria-controls="cityInfoPanel" aria-expanded="false" onclick="setCityInfoPanel($('cityInfoPanel').hidden)">まちの情報</button
     ><button id="cityViewToggle" type="button" aria-pressed="false" hidden onclick="switchCityView()">表示：クラシック</button><span id="info"></span>
   </footer>
   <dialog
@@ -1010,14 +1024,16 @@
       ><button onclick="openScenarios()">シナリオモード</button
       ><button onclick="startCity('sandbox')">資金無制限モード</button
       ><button data-bgm onclick="toggleMusic(this)">♪ BGM：OFF</button>
-      <small> CITY BUILDING SIMULATION · v2.18.0</small>
+      <small> CITY BUILDING SIMULATION · v2.19.0</small>
     </div>
   </section>
   <script src="./city/road-access.js?v=walk3"></script>
   <script src="./city/tile-inspector.js?v=inspect1"></script>
   <script src="./city/isometric-terrain.js?v=iso1"></script>
-  <script src="./city/isometric-sprites.js?v=iso1"></script>
-  <script src="./city/isometric-view.js?v=inspect1"></script>
+  <script src="./city/isometric-sprites.js?v=city219"></script>
+  <script src="./city/city-life.js?v=city219"></script>
+  <script src="./city/city-landmarks.js?v=city219"></script>
+  <script src="./city/isometric-view.js?v=city219"></script>
   <script>
     const N = 64,
       $ = (id) => document.getElementById(id),
@@ -1046,9 +1062,10 @@
       cityScaleCost = 0;
     const cityViewKey = "aobeeCityViewStyle", isoView = window.AobeeCityView,
       isoAvailable = !!(isoView && window.AobeeCityIsoTerrain && window.AobeeCityIsoSprites);
-    let useIso = false, viewLastFrame = 0;
+    let useIso = false, viewLastFrame = 0, cityNight = false;
     try {
       const choice = new URLSearchParams(location.search).get("view");
+      cityNight = localStorage.getItem("aobeeCityNight") === "true";
       useIso = isoAvailable && (choice ? choice === "dimetric" : localStorage.getItem(cityViewKey) === "dimetric");
     } catch {}
     function screenSize() { return [C.clientWidth || C.width,C.clientHeight || C.height]; }
@@ -1066,6 +1083,16 @@
       b.textContent=useIso ? "表示：立体" : "表示：クラシック";
       b.setAttribute("aria-pressed",String(useIso));
       b.title="街とセーブはそのまま、見た目を切り替える";
+      const light=$("cityLightToggle");
+      light.hidden=!useIso;
+      light.textContent=cityNight?"街の景色：夜":"街の景色：昼";
+      light.setAttribute("aria-pressed",String(cityNight));
+    }
+    function toggleCityLighting() {
+      if(!useIso)return;
+      cityNight=!cityNight; viewLastFrame=0;
+      try { localStorage.setItem("aobeeCityNight",String(cityNight)); } catch {}
+      setViewLabel();
     }
     function switchCityView() {
       if(!isoAvailable||down)return;
@@ -1076,6 +1103,28 @@
       try { localStorage.setItem(cityViewKey,useIso?"dimetric":"classic"); } catch {}
       setViewLabel();
     }
+    const narrowInfo = (window.matchMedia || (()=>({matches:false})))("(max-width:760px), (max-height:500px)");
+    const infoPanelKey = () => "aobeeCityInfoOpen:" + (narrowInfo.matches ? "compact" : "wide");
+    function setCityInfoPanel(open,returnFocus=false,remember=true) {
+      const pane=$("cityInfoPanel"), trigger=$("cityInfoToggle");
+      const [width,height]=screenSize(), center=worldFromScreen(width/2,height/2);
+      pane.hidden=!open;
+      trigger.setAttribute("aria-expanded",String(open));
+      trigger.textContent=open?"情報を閉じる":"まちの情報";
+      if(!narrowInfo.matches&&C.clientWidth!==width&&width>0)focusWorld(...center);
+      if(remember)try { localStorage.setItem(infoPanelKey(),String(open)); } catch {}
+      if(returnFocus)trigger.focus();
+    }
+    function initCityInfoPanel(){
+      let open=!narrowInfo.matches;
+      try { const stored=localStorage.getItem(infoPanelKey()); if(stored!==null)open=stored==="true"; } catch {}
+      setCityInfoPanel(open,false,false);
+    }
+    narrowInfo.addEventListener?.("change",initCityInfoPanel);
+    document.addEventListener?.("keydown",(event)=>{
+      if(event.key==="Escape"&&!document.querySelector("dialog[open]")&&!$("cityInfoPanel").hidden&&narrowInfo.matches) setCityInfoPanel(false,true);
+    });
+    initCityInfoPanel();
     function resetCamera() {
       if(useIso)focusWorld(11,9);
       else ox=oy=0;
@@ -1091,6 +1140,7 @@
       if(maxX>=0)focusWorld((minX+maxX+1)/2,(minY+maxY+1)/2);
       else resetCamera();
     }
+    const cityLandmarks=window.AobeeCityLandmarks;
     const defs = {
         move: ["移動", 0],
         road: ["道路", 20],
@@ -1112,6 +1162,7 @@
         aquarium: ["水族館", 1800],
         museum: ["星の神殿記念館", 2500],
         golf: ["ゴルフ場", 2200],
+        ...cityLandmarks?.defs,
         clear: ["撤去", 10],
       },
       toolIcons = {
@@ -1135,6 +1186,7 @@
         aquarium: "🐟",
         museum: "✦",
         golf: "⛳",
+        ...cityLandmarks?.icons,
         clear: "×",
       };
     for (const [k, v] of Object.entries(defs)) {
@@ -1160,6 +1212,7 @@
       インフラ: ["plant", "water", "seawall", "rail", "station"],
       公共: ["park", "police", "fire", "school", "hospital", "shelter"],
       観光: ["leisure", "aquarium", "museum", "golf"],
+      ...(cityLandmarks ? {名所: cityLandmarks.keys} : {}),
     };
     let category = "基本";
     const toolButtons = [...document.querySelectorAll("#tools button")];
@@ -1230,9 +1283,15 @@
     $("overlay").addEventListener("change",e=>{
       if(e.target.value==="access")$("info").textContent="道路アクセス：水色＝通電道路、緑・黄＝徒歩1〜3マス、赤＝圏外";
     });
+    function facilityRoadTest() {
+      if(!cityLandmarks || !grid.some((a,i)=>a.landmarkOrigin===i))return ()=>false;
+      const roads=new Set(poweredRoads());
+      return i=>roads.has(i);
+    }
     function recalc() {
       pop = jobs = cap = need = 0;
       let cj = 0;
+      const connects=facilityRoadTest();
       grid.forEach((a, i) => {
         if (a.t === "r") pop += a.l * 12;
         if (a.t === "c") {
@@ -1243,6 +1302,10 @@
         if (a.t === "plant" && neighbors(i).some((j) => grid[j].t === "road"))
           cap += 240;
         if (["r", "c", "i"].includes(a.t)) need += a.l * 2 + 1;
+        if(a.landmarkOrigin===i){
+          const status=cityLandmarks?.effect(grid,N,i,connects);
+          if(status?.active){jobs+=status.facility.jobs;need+=status.facility.power;}
+        }
       });
       dem = [
         Math.max(0.08, Math.min(1, (jobs + 35 - pop * 0.55) / 80)),
@@ -1333,6 +1396,8 @@
         b.title =
           unlocks[k] && pop < unlocks[k] && mode !== "sandbox"
             ? "人口 " + unlocks[k] + " 人で解禁"
+            : cityLandmarks?.catalog[k]
+            ? defs[k][0]+" ・ "+cityLandmarks.catalog[k].w+"×"+cityLandmarks.catalog[k].h+"マス"
             : defs[k][0];
         b.disabled =
           mode !== "sandbox" && ((unlocks[k] || 0) > pop || defs[k][1] > cash);
@@ -1422,6 +1487,7 @@
       if (C.width !== w || C.height !== h) {
         C.width = w;
         C.height = h;
+        viewLastFrame=0;
       }
       g.imageSmoothingEnabled = false;
       const now = Date.now(),
@@ -1430,12 +1496,11 @@
       hazards = hazards.filter((hazard) => hazard.until > now);
       if(useIso) {
         if(now-viewLastFrame>=40){
-          const preview=(dragStart&&dragEnd&&tool!=="move")?planned(dragStart,dragEnd).filter(eligible):[];
-          const price=preview.length*defs[tool][1];
-          const hover=hoverCell&&tool!=="move"&&!dragStart ? hoverCell[1]*N+hoverCell[0] : -1;
-          isoView.draw(g,{w:C.width,h:C.height,grid,N,ox,oy,scale:s,dusk,time:now/1000,local,hazards,
-            overlay:$("overlay").value,target,inspect:inspectedTile,preview,valid:mode==="sandbox"||cash>=price,hover,
-            hoverValid:hover>=0&&eligible(hover),
+          const plan=showBuildPreview(),preview=plan?.cells||[];
+          const price=plan?.price||0;
+          isoView.draw(g,{w:C.width,h:C.height,grid,N,ox,oy,scale:s,dusk:cityNight?1:0,time:now/1000,local,hazards,
+            overlay:$("overlay").value,target,inspect:inspectedTile,preview,valid:plan?.ok,hover:-1,
+            hoverValid:false,
             dragLabel:dragStart&&dragEnd&&tool!=="move"?preview.length+"区画 / $"+(mode==="sandbox"?0:price):""});
           viewLastFrame=now;
         }
@@ -1978,6 +2043,7 @@
               }
             }
           }
+          cityLandmarks?.drawClassic(g,a,X,Y,s,i,N,dusk);
           if (dusk && a.l && ["r", "c"].includes(a.t)) {
             g.fillStyle = `rgba(255,221,128,${dusk + pulse * 0.08})`;
             for (let k = 0; k < Math.min(4, a.l + 1); k++)
@@ -2077,36 +2143,21 @@
             g.strokeRect(X + 2, Y + 2, s - 4, s - 4);
           }
         }
-      if (dragStart && dragEnd && tool !== "move") {
-        let ids = planned(dragStart, dragEnd).filter(eligible),
-          price = ids.length * defs[tool][1];
-        g.fillStyle =
-          mode !== "sandbox" && cash < price ? "#e54b4b88" : "#ffe57a88";
-        for (let i of ids)
-          g.fillRect(ox + (i % N) * s, oy + ((i / N) | 0) * s, s, s);
-        g.fillStyle = "#172c3b";
-        g.fillRect(8, 8, 190, 28);
-        g.fillStyle = "#fff";
-        g.font = "14px sans-serif";
-        g.textAlign = "left";
-        g.fillText(
-          ids.length + "区画 / $" + (mode === "sandbox" ? 0 : price),
-          16,
-          27,
-        );
-      } else if (hoverCell && tool !== "move") {
-        let i = hoverCell[1] * N + hoverCell[0],
-          ok = eligible(i);
-        g.fillStyle = ok ? "#ffe57a66" : "#e54b4b66";
-        g.fillRect(ox + hoverCell[0] * s, oy + hoverCell[1] * s, s, s);
-        g.strokeStyle = ok ? "#fff2a8" : "#ff8d8d";
-        g.lineWidth = 2;
-        g.strokeRect(
-          ox + hoverCell[0] * s + 1,
-          oy + hoverCell[1] * s + 1,
-          s - 2,
-          s - 2,
-        );
+      const plan=showBuildPreview();
+      if(plan){
+        g.fillStyle=plan.ok?"#ffe57a70":"#e54b4b77";
+        g.strokeStyle=plan.ok?"#fff2a8":"#ff8d8d";
+        g.lineWidth=2;
+        for(const i of plan.cells){
+          const x=ox+(i%N)*s,y=oy+Math.floor(i/N)*s;
+          g.fillRect(x,y,s,s);
+          g.strokeRect(x+1,y+1,s-2,s-2);
+        }
+        if(dragStart&&dragEnd){
+          g.fillStyle="#172c3b";g.fillRect(8,8,190,28);
+          g.fillStyle="#fff";g.font="14px sans-serif";g.textAlign="left";
+          g.fillText(plan.cells.length+"区画 / $"+(mode==="sandbox"?0:plan.price),16,27);
+        }
       }
       requestAnimationFrame(draw);
     }
@@ -2140,7 +2191,16 @@
     function refreshTileInspector(){
       if(inspectedTile<0||!cityInspector||!grid[inspectedTile])return;
       const tile=grid[inspectedTile],i=inspectedTile,m=local[i]||{},z=["r","c","i"].indexOf(tile.t);
-      const r=cityInspector.describe({tile,name:defs[tile.t]?.[0],poweredDistance:zoneRoadDistance[i],
+      const facility=tile.landmarkOrigin===undefined ? null :
+        cityLandmarks?.effect(grid,N,tile.landmarkOrigin,facilityRoadTest());
+      const r=facility ? {
+        title:facility.facility.name,kind:facility.active?"ready":"blocked",
+        summary:facility.facility.w+"×"+facility.facility.h+"マス ・ 維持費 $"+facility.facility.cost+"/月",
+        closing:facility.active
+          ? "稼働中 ・ 雇用 "+facility.facility.jobs+"人 ・ 電力 "+facility.facility.power
+          : "停止中 ・ 敷地の外周を通電道路につなごう",
+        blockers:[],
+      } : cityInspector.describe({tile,name:defs[tile.t]?.[0],poweredDistance:zoneRoadDistance[i],
         nearestDistance:cityInspector.nearestRoad(grid,N,i),water:!!m.water,population:pop,
         capacity:cap,usedPower:need,happiness:m.happy??70,tax:Number($("tax").value),
         demand:z>=0?dem[z]:undefined});
@@ -2202,20 +2262,34 @@
         );
       return a.t !== tool && ["grass", "tree"].includes(a.t);
     }
+    function buildPlan(ids) {
+      const multi=cityLandmarks?.plan(grid,N,tool,ids);
+      if(multi)return multi;
+      const cells=ids.filter(eligible);
+      return {cells,price:cells.length*defs[tool][1],valid:cells.length>0,reason:""};
+    }
+    function showBuildPreview() {
+      if(tool==="move")return null;
+      const point=dragStart||hoverCell;
+      if(!point)return null;
+      const input=dragStart&&dragEnd ? planned(dragStart,dragEnd) : [point[1]*N+point[0]];
+      const plan=buildPlan(input);
+      return {...plan,cells:plan.cells.length?plan.cells:dragStart?[]:input,
+        ok:plan.valid&&(mode==="sandbox"||(cash>=plan.price&&(unlocks[tool]||0)<=pop))};
+    }
     function buildBatch(ids) {
       if (tool === "move") return;
-      let list = ids.filter(eligible),
-        price = list.length * defs[tool][1];
-      if (!list.length) {
+      const plan=buildPlan(ids),{cells:list,price}=plan;
+      if (!plan.valid) {
         let a = grid[ids[0]];
         $("info").textContent =
-          a?.t === "sea"
+          plan.reason || (a?.t === "sea"
             ? "海には建設できません"
             : a?.t === "hill"
               ? "丘陵には建設できません"
               : tool === "seawall"
                 ? "防潮堤は海に隣接する陸地へ建設してください"
-                : "この場所には建設できません";
+                : "この場所には建設できません");
         sfx("error");
         return;
       }
@@ -2240,13 +2314,17 @@
         !confirm(list.length + "区画を撤去しますか？")
       )
         return;
-      for (let i of list) {
-        grid[i] = { t: tool === "clear" ? "grass" : tool, l: 0 };
-        if (i === target) target = -1;
-      }
+      if(cityLandmarks?.catalog[tool])cityLandmarks.apply(grid,N,tool,plan);
+      else for (const i of list) grid[i]={t:tool==="clear"?"grass":tool,l:0};
+      if(list.includes(target))target=-1;
       if (mode !== "sandbox") cash -= price;
       recalc();
       ui();
+      if(cityLandmarks?.catalog[tool]){
+        const f=cityLandmarks.catalog[tool];
+        $("info").textContent=f.name+"を建設 ・ "+f.w+"×"+f.h+"マス ／ $"+(mode==="sandbox"?0:price)+" ・ 通電道路で稼働";
+        sfx("build");return;
+      }
       sfx(tool === "clear" ? "clear" : "build");
       $("info").textContent =
         list.length +
@@ -2319,7 +2397,7 @@
           water: "#6bd8e8",
         };
       grid.forEach((a, i) => {
-        p.fillStyle = colors[a.t] || "#eee2c5";
+        p.fillStyle = colors[a.t] || cityLandmarks?.catalog[a.t]?.color || "#eee2c5";
         p.fillRect((i % N) * z, ((i / N) | 0) * z, z, z);
       });
       p.strokeStyle = "#fff";
@@ -2898,6 +2976,7 @@
             a.l >= 0 &&
             a.l <= 3,
         ) &&
+        (!cityLandmarks || cityLandmarks.valid(d.grid,N)) &&
         Number.isFinite(d.cash) &&
         Number.isInteger(d.month) &&
         d.month >= 0
@@ -3034,6 +3113,7 @@
         aquarium: 800,
         golf: 1200,
         museum: 2000,
+        ...cityLandmarks?.unlocks,
       };
     let mode = "free",
       won = false,
@@ -3237,6 +3317,8 @@
       const everyRoad=[];
       for(let i=0;i<n;i++)if(grid[i].t==="road")everyRoad.push(i);
       const jobRoad=accessMap(everyRoad).closest;
+      const connects=facilityRoadTest();
+      const largeJobs=[];
       zoneRoadDistance=accessMap(poweredRoads()).distance;
       grid.forEach((a, i) => {
         if (service[a.t]) {
@@ -3244,11 +3326,19 @@
           fac.push(i);
         }
         if (a.t === "station") stations.push(i);
+        if(a.landmarkOrigin===i){
+          const status=cityLandmarks?.effect(grid,N,i,connects);
+          if(status?.active&&status.facility.jobs)largeJobs.push(i);
+        }
         if (["c","i"].includes(a.t)&&a.l){
           const j=jobRoad[i];
           if(j>=0&&dist[j]<0){dist[j]=0;q.push(j);}
         }
       });
+      for(const i of largeJobs){
+        const cells=cityLandmarks.footprint(N,i,grid[i].t);
+        for(const cell of cells)for(const j of neighbors(cell))if(connects(j)&&dist[j]<0){dist[j]=0;q.push(j);}
+      }
       for (let k = 0; k < q.length; k++)
         for (let j of neighbors(q[k]))
           if (grid[j].t === "road" && dist[j] < 0) {
@@ -3320,6 +3410,18 @@
             (m, d) => (m.pollution += (6 - d) * (a.t === "plant" ? 3 : 2)),
           );
         if (a.t === "park") spread(i, 4, (m, d) => (m.pollution -= 5 - d));
+        if(a.landmarkOrigin===i){
+          const status=cityLandmarks?.effect(grid,N,i,connects);
+          if(status){
+            const f=status.facility;
+            cost+=f.cost;
+            if(status.active){
+              tourism+=Math.min(275,Math.round(pop*f.tourism));
+              if(f.services)spread(status.center,f.radius,(m)=>{m.services+=f.services;});
+              if(f.pollution)spread(status.center,5,(m,d)=>{m.pollution+=(6-d)*f.pollution;});
+            }
+          }
+        }
         if (a.t === "water" && neighbors(i).some((j) => grid[j].t === "road"))
           spread(i, 10, (m) => (m.water = 1));
         if (

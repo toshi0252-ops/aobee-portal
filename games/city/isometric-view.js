@@ -62,24 +62,6 @@
       c.fillRect(x-h*.38,y+k*.5,Math.max(2,h*.14),Math.max(2,k*.18));
     }
   }
-  function paintStreetLife(c,q,p){
-    if(p.halfW<13||q.overlay)return;
-    const score=q.local[p.i]?.traffic||0;
-    const near=neighbors(q.grid,q.N,p);
-    if(!near.includes("road")||(!score&&!near.some(x=>x==="r"||x==="c"||x==="i")))return;
-    const roll=(p.i*73+11)%97;
-    if(roll>=Math.min(47,14+score*.52))return;
-    const east=near[1]==="road",west=near[3]==="road",north=near[0]==="road",south=near[2]==="road";
-    const horizontal=(east||west)&&(!(north||south)||roll%2);
-    const phase=((q.time*(.6+roll%4*.10)+roll*.052)%1+1)%1-.5;
-    const dir=roll%2?1:-1;
-    const dx=phase;
-    const dy=horizontal?phase:-phase;
-    const x=p.x+p.halfW*(dx*dir+(horizontal?-.15:.15)),y=p.y+p.halfH*(dy*dir+.15);
-    c.fillStyle="#29343c60";c.fillRect(x-4,y-1,9,5);
-    c.fillStyle=["#f1d17b","#f37e79","#aed9e4","#f4eed6"][roll%4];c.fillRect(x-3,y-4,7,4);
-    c.fillStyle="#1f4360";c.fillRect(x-1,y-4,2,2);
-  }
   function draw(c,q){
     const t=visible(q), terrain=g.AobeeCityIsoTerrain,sprites=g.AobeeCityIsoSprites;
     if(!terrain||!sprites)return false;
@@ -100,6 +82,10 @@
           index:f.i,seed:(f.i*7919)%991,halfW:f.halfW,halfH:f.halfH,
           dusk:phase,time:now,adjacent:neighbors(q.grid,q.N,f)
         });
+      }
+      if(phase){
+        where.fillStyle="rgba(13,34,70,.52)";
+        where.fillRect(0,0,q.w,q.h);
       }
     }
     if(terrainBuffer){
@@ -128,8 +114,10 @@
       if(i===q.target)diamond(c,x,y,halfW-1,halfH-1,null,"#fff09d");
       if(selected.has(i))diamond(c,x,y,halfW,halfH,q.valid?"#ffe48a83":"#f46d7795",q.valid?"#fff4c3":"#ffb9b0");
       if(i===q.hover)diamond(c,x,y,halfW,halfH,q.hoverValid?"#ffe48a66":"#f46d7780",q.hoverValid?"#fff4c3":"#ffb9b0");
-      if(q.grid[i].t==="road")paintStreetLife(c,q,f);
+      if(q.grid[i].t==="road")g.AobeeCityLife?.drawRoad(c,q,f);
+      if(!g.AobeeCityLandmarks?.drawIso(c,q.grid[i],x,y,{index:i,N:q.N,halfW,halfH,dusk:phase}))
       sprites.drawTile(c,q.grid[i],x,y,{index:i,seed:(i*7919)%991,halfW,halfH,dusk:phase,time:now,adjacent:neighbors(q.grid,q.N,f)});
+      g.AobeeCityLife?.drawSmoke(c,q,f);
       if(hazards.has(i))paintHazard(c,f,hazards.get(i),now);
     }
     if(q.dragLabel){
