@@ -16,14 +16,21 @@ function candidates(s,f,c,o,rules){
   add('hire',score,'発見済みの浪人を交渉し、家臣不足と任務適性を補う',{targetId:t.id,offer});
  }
  // One opportunity per faction every three months. Never seek a particular hidden ID.
- if((s.turn+Number(f.id.slice(1)))%3===0&&local.length<5&&gold>=reserve+100){
+ // PR-1 (2026-12-05): only seek when an undiscovered ronin can actually be found from this castle
+ // (same eligibility as engine search resolution). Measured on current main, 54% (S01) / 65% (S07)
+ // of AI searches ran at castles with zero eligible ronin and could never succeed.
+ const seekable=s.officers.some(t=>t.status==='ronin'&&t.placement!=='locked'&&(!t.regionCastleId||t.regionCastleId===c.id||t.placement==='wanderer')&&!known.has(t.id));
+ if(seekable&&(s.turn+Number(f.id.slice(1)))%3===0&&local.length<5&&gold>=reserve+100){
   const mode=gold>=reserve+500?'normal':'careful';
   add('search',23+shortage*8+o.stats.intellect*.1+profile.search-(war?10:0),'自領の人材を探索。発見と登用は別の月に実施',{mode});
  }
- for(const t of local.filter(t=>t.role!=='大名'&&t.id!==o.id&&t.loyalty<60)){
-  const offer=t.loyalty<40&&gold>=500?500:gold>=250?250:100;
+ // PR-1: reward targets widened from loyalty<60 to <70 (loyalty sits in the 60s for ~10% of
+ // officer-months while <60 is under 1.5%, so <60 targets almost never existed). Officers at
+ // 60-69 get cheap preventive rewards (100 gold) only; crisis scores rise faster below 60.
+ for(const t of local.filter(t=>t.role!=='大名'&&t.id!==o.id&&t.loyalty<70)){
+  const offer=t.loyalty<40?(gold>=500?500:gold>=250?250:100):t.loyalty<60?(gold>=250?250:100):100;
   if(gold<offer)continue;
-  add('reward',32+(60-t.loyalty)*1.4+profile.reward+(t.loyalty<40?25:0),'家臣の不満を抑え、離反の危険を下げる',{targetId:t.id,offer});
+  add('reward',30+(70-t.loyalty)*1.6+profile.reward+(t.loyalty<40?25:0),'家臣の不満を抑え、離反の危険を下げる',{targetId:t.id,offer});
  }
  return out;
 }
