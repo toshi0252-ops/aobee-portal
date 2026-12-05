@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>あおびー 星降る大冒険 v0.29.5</title>
+<title>あおびー 星降る大冒険 v0.29.6</title>
 <style>
   :root{color-scheme:dark;--sky:#73cef2;--navy:#173b68;--gold:#ffd84a;--panel:rgba(12,35,68,.82)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -93,7 +93,7 @@
 (()=>{'use strict';
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),msg=document.querySelector('#message');
 const params=new URLSearchParams(location.search),hashParams=new URLSearchParams(location.hash.slice(1)),requestedStage=params.get('stage')||hashParams.get('stage'),stageId=requestedStage||'1';
-const titleScreen=document.querySelector('#titleScreen'),debugOverlay=document.querySelector('#debugOverlay'),debugStages=document.querySelector('#debugStages'),storyOverlay=document.querySelector('#storyOverlay'),storyArt=document.querySelector('#storyArt'),storyKicker=document.querySelector('#storyKicker'),storyTitle=document.querySelector('#storyTitle'),storyText=document.querySelector('#storyText'),storyNext=document.querySelector('#storyNext');titleScreen.hidden=Boolean(requestedStage);const stageUrl=stage=>location.pathname+'?stage='+stage+'&v=0295';debugStages.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{location.href=stageUrl(button.dataset.stage)});const setDebug=open=>{debugOverlay.classList.toggle('open',open);debugOverlay.setAttribute('aria-hidden',String(!open));if(open)document.querySelector('#debugClose').focus()};document.querySelector('#debugClose').onclick=()=>setDebug(false);debugOverlay.addEventListener('pointerdown',e=>{if(e.target===debugOverlay)setDebug(false)});
+const titleScreen=document.querySelector('#titleScreen'),debugOverlay=document.querySelector('#debugOverlay'),debugStages=document.querySelector('#debugStages'),storyOverlay=document.querySelector('#storyOverlay'),storyArt=document.querySelector('#storyArt'),storyKicker=document.querySelector('#storyKicker'),storyTitle=document.querySelector('#storyTitle'),storyText=document.querySelector('#storyText'),storyNext=document.querySelector('#storyNext');titleScreen.hidden=Boolean(requestedStage);const stageUrl=stage=>location.pathname+'?stage='+stage+'&v=0296';debugStages.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{location.href=stageUrl(button.dataset.stage)});const setDebug=open=>{debugOverlay.classList.toggle('open',open);debugOverlay.setAttribute('aria-hidden',String(!open));if(open)document.querySelector('#debugClose').focus()};document.querySelector('#debugClose').onclick=()=>setDebug(false);debugOverlay.addEventListener('pointerdown',e=>{if(e.target===debugOverlay)setDebug(false)});
 const progressKey='aobee-star-adventure.progress.v1';
 function readProgress(){
  try{
@@ -143,7 +143,7 @@ document.querySelector('#titleLevels').onclick=()=>setLevelMenu(true);
 document.querySelector('#clearLevels').onclick=()=>setLevelMenu(true);
 document.querySelector('#pauseLevels').onclick=()=>setLevelMenu(true);
 document.querySelector('#playResume').onclick=()=>togglePause();
-document.querySelector('#clearTitle').onclick=()=>{location.href=location.pathname+'?v=0295'};
+document.querySelector('#clearTitle').onclick=()=>{location.href=location.pathname+'?v=0296'};
 resumeGame.onclick=()=>{const next=nextUncleared();if(next!==null)location.href=stageUrl(next)};
 levelClose.onclick=()=>setLevelMenu(false);
 clearNext.onclick=()=>{if(stage40){if(endingPage===0){endingPage=1;updateClearMenu()}return}location.href=stageUrl(stageIndex+1)};
@@ -1097,9 +1097,9 @@ if(stageIndex<=35){
  switch(stageIndex){
   case 1: {
    // Grassland route authored as a complete course, not a pit layer over the old one.
-   // 0–2100: gentle slopes, a stomp bonus, then a long optional ridge above the grass.
+   // 0–2100: stomp for the high route, then hop two grounded logs between patrols.
    // 2204–4420: a dry creek, then a lookout that can only be reached by riding its lift.
-   // 4532–6500: a short bridge crossing and a downhill finish to collect or run straight through.
+   // 4532–6500: cross the bridge, jump up a two-tier hill, then read the patrol on the descent.
    const banks=[[0,2110],[2204,4420],[4532,6500]];
    const ground=banks.map(([x,end])=>({x,y:FLOOR,w:end-x,h:140}));
    platforms.splice(0,platforms.length,...ground);
@@ -1107,6 +1107,9 @@ if(stageIndex<=35){
    platforms.push(moving);
    routeStep(310,554,154,{h:56});
    routeStep(705,428,220,{h:55,lookout:true}); // one visible stomp payoff; then return to the grass
+   // These are grounded obstacles, not one-way scenery: walk into a side and it stops you.
+   routeStep(1010,568,96,{h:42,courseBlock:'log'});
+   routeStep(1515,552,104,{h:58,courseBlock:'log'});
    // Slope-free collision surfaces, with a clearly visible bed and a raised exit stone.
    routeStep(2108,665,96,{h:55,creek:'bed'});routeStep(2200,634,66,{h:86,creek:'step'});
    routeStep(2450,548,230,{h:62,lookout:true}); // an alternate jump over a patrol, not a wall
@@ -1115,22 +1118,24 @@ if(stageIndex<=35){
    routeStep(3642,486,155,{h:40,lookout:true}); // star trail rejoins at the checkpoint
    // The gear makes the second crossing walkable; a standard jump can also clear it.
    linkRoute(4260,4420,112);
-   routeStep(4820,544,261,{h:66,lookout:true});
-   routeStep(5120,469,180,{h:40,lookout:true}); // uphill jump, then drop to the treasure run
+   routeStep(4740,562,140,{h:48,courseBlock:'hill'}); // safe run-up after the bridge
+   routeStep(4880,506,255,{h:104,courseBlock:'hill'}); // second hop opens a view of the patrol below
+   routeStep(5135,552,114,{h:58,courseBlock:'hill'}); // optional lower landing step
+   routeStep(5000,432,118,{h:39,lookout:true}); // one extra jump for a resonance star
    routeStep(5840,553,199,{h:57,lookout:true});
    // Keep engagements on level ground, with a visible run-up and none on either lip.
    const patrols=[
     [662,565,744,-45],[1235,1110,1354,-49],[1746,1640,1870,57],
     [2490,2370,2660,60],[2805,2740,3015,-62],[3370,3260,3495,65],
-    [4160,4060,4320,-61],[4920,4780,5090,68],[5610,5510,5740,-67],
+    [4160,4060,4320,-61],[5395,5315,5510,-68],[5610,5510,5740,-67],
    ];
    patrols.forEach(([x,min,max,vx],i)=>Object.assign(enemies[i],{x,y:FLOOR-enemies[i].h,min,max,vx,stompLift:i===0}));
    Object.assign(checkpoint,{x:3860,y:FLOOR-86});
    Object.assign(chest,{x:5750,y:FLOOR-42});
-   [[236,551],[402,492],[875,373],[1570,550],[2070,540],[2250,554],
-    [2555,495],[3040,500],[3690,430],[4110,548],[4950,487],[5960,502]]
+   [[236,551],[402,492],[875,373],[1566,502],[2070,540],[2250,554],
+    [2555,495],[3040,500],[3690,430],[4110,548],[4930,456],[5960,502]]
      .forEach(([x,y],i)=>routeStar(i,x,y));
-   [[774,370],[3490,321],[5210,413]].forEach(([x,y],i)=>Object.assign(resonanceStars[i],{x,y}));
+   [[774,370],[3490,321],[5060,376]].forEach(([x,y],i)=>Object.assign(resonanceStars[i],{x,y}));
    signs.splice(0,signs.length,{x:4240,text:'歯車橋  GEAR'});
    break;
   }
@@ -1533,13 +1538,21 @@ function update(dt){
  if(playerInWater){player.vx*=Math.pow(.28,dt);player.vy*=Math.pow(.42,dt)}
  if(playerInWater)airDashReady=true;
  player.vy=Math.min(player.vy+(playerInWater?520:1850)*dt,playerInWater?420:1000);const gliding=unlockGlide&&keys.jump&&!playerInWater&&!starDiving&&player.vy>90;if(gliding){player.vy=Math.min(player.vy,155);player.vx+=player.facing*95*dt;if(abilityFxTimer<=0){abilityFxTimer=.09;spawnFx(player.x+player.w/2,player.y+player.h*.5,'glide')}}
- const prevY=player.y,prevBottom=prevY+player.h;player.x+=player.vx*dt;player.x=clamp(player.x,bossRoom?BOSS_LEFT:0,bossRoom?BOSS_RIGHT-player.w:WORLD_W-player.w);
+ const prevY=player.y,prevBottom=prevY+player.h,prevX=player.x;player.x+=player.vx*dt;player.x=clamp(player.x,bossRoom?BOSS_LEFT:0,bossRoom?BOSS_RIGHT-player.w:WORLD_W-player.w);
+ if(stage1){
+   // Solid sides only on the new grounded obstacles. Landings still use the standard engine.
+   for(const p of platforms){
+     if(!p.courseBlock||p.active===false||Math.min(prevBottom,prevBottom+player.vy*dt)<=p.y)continue;
+     if(player.vx>0&&prevX+player.w<=p.x&&player.x+player.w>p.x){player.x=p.x-player.w;player.vx=0}
+     else if(player.vx<0&&prevX>=p.x+p.w&&player.x<p.x+p.w){player.x=p.x+p.w;player.vx=0}
+   }
+ }
  if(bossStage&&!bossRoom&&!boss.dead&&player.x>bossDoorStop){player.x=bossDoorStop;player.vx=0;if(stage40&&!s40.arena&&!s40.doorHint){s40.doorHint=true;say('扉のそばの歯車を回すと、ロックが外れるよ。',2)}}
  player.y+=player.vy*dt;
  for(const p of platforms){
    if(p.active===false)continue;
    // 崖際は左右8pxぶん着地を補助し、見た目では乗っているのに落ちる感触をなくす。
-   const overlapX=player.x+player.w>p.x-8&&player.x<p.x+p.w+8;
+   const pad=p.courseBlock?0:8,overlapX=player.x+player.w>p.x-pad&&player.x<p.x+p.w+pad;
    if(overlapX&&player.vy>=0&&prevBottom<=p.y+10&&player.y+player.h>=p.y){player.y=p.y-player.h;if(p.spring||p.mushroom){player.vy=p.mushroom?-940:-820;player.grounded=false;screenShake=p.mushroom?5:3;sfx('jump');say(p.mushroom?'キノコバウンド！':'リーフジャンプ！',.45)}else{player.vy=0;player.grounded=true;player.coyote=.135;player.groundPlat=p}if(p===moving)player.x+=platformDx;if(p.crumble){p.timer+=dt;if(p.timer>.68){p.active=false;p.respawn=3;screenShake=3;sfx('crash')}}}
  }
  if(!wasGrounded&&player.grounded){airDashReady=true;player.land=.14;if(starDiving){starDiving=false;screenShake=13;sfx('crash');let diveHits=0;for(const e of enemies){if(e.alive&&Math.abs((e.x+e.w/2)-(player.x+player.w/2))<145&&Math.abs(e.y-player.y)<150){e.alive=false;e.defeat=.38;diveHits++}}spawnFx(player.x+player.w/2,player.y+player.h,'dive');say(diveHits?`スターダイブ！ ${diveHits}ヒット！`:'スターダイブ！',.65)}if(Math.abs(player.vx)>110)player.step+=1}
@@ -1705,7 +1718,24 @@ function drawEncounterLanding(p,x){
    ctx.moveTo(x+16,p.y+37);ctx.lineTo(x+p.w-12,p.y+37);ctx.stroke();
   }
  }
-function drawPlatform(p){if(p.active===false)return;const x=p.x-camera;if(x>W+100||x+p.w<-100)return;if(p.creek){drawCreek(p,x);return}if(p.lookout){ctx.fillStyle='#735039';ctx.fillRect(x,p.y,p.w,p.h);ctx.fillStyle='#4abe65';ctx.fillRect(x,p.y,p.w,10);ctx.fillStyle='#9de37f';ctx.fillRect(x,p.y,p.w,4);ctx.fillStyle='#a77750';for(let i=20;i<p.w-10;i+=32)ctx.fillRect(x+i,p.y+17,12,4);return}if((stage31||stage32||stage33||stage34||stage35)&&(p.cloud||p.island)){if(p.cloud){ctx.fillStyle='#ffffff';ctx.strokeStyle='#98c8e8';ctx.lineWidth=3;roundedRect(x,p.y-5,p.w,p.h+13,15);ctx.fill();ctx.stroke();ctx.fillStyle='#dff4ff';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x+25+i*(p.w-50)/3,p.y-5-(i%2)*5,18+(i%2)*4,0,7);ctx.fill()}}else{ctx.fillStyle='#536b86';ctx.beginPath();ctx.moveTo(x,p.y);ctx.lineTo(x+p.w,p.y);ctx.lineTo(x+p.w*.7,p.y+58);ctx.lineTo(x+p.w*.45,p.y+92);ctx.lineTo(x+p.w*.22,p.y+54);ctx.closePath();ctx.fill();ctx.fillStyle='#94c78a';roundedRect(x,p.y-4,p.w,18,9);ctx.fill();ctx.fillStyle='#d9efff';ctx.fillRect(x+8,p.y,p.w-16,4)}return}ctx.fillStyle=(stage36||stage37||stage38||stage39||stage40)?'#463e63':(stage31||stage32||stage33||stage34||stage35)?'#536b86':(stage26||stage27||stage28||stage29||stage30)?'#3d4454':(stage21||stage22||stage23||stage24||stage25)?'#4a2c26':(stage16||stage17||stage18||stage19||stage20)?'#54708c':stage15?'#244d69':stage14?'#152d48':stage13?'#4b302b':(stage11||stage12)?'#b87947':stage3?'#403c58':(stage4||stage6)?'#69452d':'#693f31';roundedRect(x,p.y,p.w,p.h,11);ctx.fill();ctx.fillStyle=(stage36||stage37||stage38||stage39||stage40)?'#8f86b8':(stage31||stage32||stage33||stage34||stage35)?'#b8d8ec':(stage26||stage27||stage28||stage29||stage30)?'#8a93a8':(stage21||stage22||stage23||stage24||stage25)?'#7a4a34':(stage16||stage17||stage18||stage19||stage20)?'#eaf7ff':stage15?'#4fb4ad':stage14?'#28577a':stage13?'#98633d':(stage11||stage12)?'#efcf85':stage3?'#7775a2':(stage4||stage6)?'#3f9e58':'#49b85f';roundedRect(x,p.y-2,p.w,18,9);ctx.fill();ctx.fillStyle=(stage36||stage37||stage38||stage39||stage40)?'#ffe9a3':(stage31||stage32||stage33||stage34||stage35)?'#fff3a8':(stage26||stage27||stage28||stage29||stage30)?'#ffd76a':(stage21||stage22||stage23||stage24||stage25)?'#ffb03a':(stage16||stage17||stage18||stage19||stage20)?'#ffffff':stage15?'#a0f1d8':stage14?'#52a5bd':stage13?'#c8955b':(stage11||stage12)?'#fff2bd':stage3?'#a6a8dc':(stage4||stage6)?'#88db70':'#8be073';ctx.fillRect(x+7,p.y+2,p.w-14,5);if(stage11&&world3BeachAtlas.complete&&world3BeachAtlas.naturalWidth){const sx=p.w>240?0:p.w>150?850:1420,sw=p.w>240?850:p.w>150?570:354;ctx.drawImage(world3BeachAtlas,sx,0,sw,350,x,p.y-8,p.w,Math.min(p.h+8,112))}
+function drawCourseBlock(p,x){
+  if(p.courseBlock==='log'){
+   const cap=Math.min(20,p.w/4),y=p.y;
+   ctx.fillStyle='#714932';roundedRect(x,y,p.w,p.h+2,14);ctx.fill();
+   ctx.fillStyle='#b67846';roundedRect(x+3,y,p.w-8,11,5);ctx.fill();
+   ctx.strokeStyle='#4b3427';ctx.lineWidth=2;
+   for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(x+8,y+14+i*8);ctx.lineTo(x+p.w-cap,y+14+i*8);ctx.stroke()}
+   ctx.fillStyle='#e6b677';ctx.beginPath();ctx.ellipse(x+p.w-cap,y+p.h/2,cap,p.h/2-2,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.strokeStyle='#a87042';ctx.beginPath();ctx.ellipse(x+p.w-cap,y+p.h/2,cap*.54,p.h*.26,0,0,Math.PI*2);ctx.stroke();
+  }else{
+   ctx.fillStyle='#78513c';ctx.fillRect(x,p.y,p.w,p.h+2);
+   ctx.fillStyle='#4c332b';ctx.fillRect(x,p.y+8,6,p.h-8);ctx.fillRect(x+p.w-6,p.y+8,6,p.h-8);
+   ctx.fillStyle='#52b762';ctx.fillRect(x,p.y,p.w,12);
+   ctx.fillStyle='#a6e28a';ctx.fillRect(x,p.y,p.w,4);
+   ctx.fillStyle='#9e7354';for(let i=18;i<p.w-10;i+=29){const y=p.y+22+(i%4)*5;if(y+5<p.y+p.h)ctx.fillRect(x+i,y,13,4)}
+  }
+ }
+ function drawPlatform(p){if(p.active===false)return;const x=p.x-camera;if(x>W+100||x+p.w<-100)return;if(p.creek){drawCreek(p,x);return}if(p.courseBlock){drawCourseBlock(p,x);return}if(p.lookout){ctx.fillStyle='#735039';ctx.fillRect(x,p.y,p.w,p.h);ctx.fillStyle='#4abe65';ctx.fillRect(x,p.y,p.w,10);ctx.fillStyle='#9de37f';ctx.fillRect(x,p.y,p.w,4);ctx.fillStyle='#a77750';for(let i=20;i<p.w-10;i+=32)ctx.fillRect(x+i,p.y+17,12,4);return}if((stage31||stage32||stage33||stage34||stage35)&&(p.cloud||p.island)){if(p.cloud){ctx.fillStyle='#ffffff';ctx.strokeStyle='#98c8e8';ctx.lineWidth=3;roundedRect(x,p.y-5,p.w,p.h+13,15);ctx.fill();ctx.stroke();ctx.fillStyle='#dff4ff';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x+25+i*(p.w-50)/3,p.y-5-(i%2)*5,18+(i%2)*4,0,7);ctx.fill()}}else{ctx.fillStyle='#536b86';ctx.beginPath();ctx.moveTo(x,p.y);ctx.lineTo(x+p.w,p.y);ctx.lineTo(x+p.w*.7,p.y+58);ctx.lineTo(x+p.w*.45,p.y+92);ctx.lineTo(x+p.w*.22,p.y+54);ctx.closePath();ctx.fill();ctx.fillStyle='#94c78a';roundedRect(x,p.y-4,p.w,18,9);ctx.fill();ctx.fillStyle='#d9efff';ctx.fillRect(x+8,p.y,p.w-16,4)}return}ctx.fillStyle=(stage36||stage37||stage38||stage39||stage40)?'#463e63':(stage31||stage32||stage33||stage34||stage35)?'#536b86':(stage26||stage27||stage28||stage29||stage30)?'#3d4454':(stage21||stage22||stage23||stage24||stage25)?'#4a2c26':(stage16||stage17||stage18||stage19||stage20)?'#54708c':stage15?'#244d69':stage14?'#152d48':stage13?'#4b302b':(stage11||stage12)?'#b87947':stage3?'#403c58':(stage4||stage6)?'#69452d':'#693f31';roundedRect(x,p.y,p.w,p.h,11);ctx.fill();ctx.fillStyle=(stage36||stage37||stage38||stage39||stage40)?'#8f86b8':(stage31||stage32||stage33||stage34||stage35)?'#b8d8ec':(stage26||stage27||stage28||stage29||stage30)?'#8a93a8':(stage21||stage22||stage23||stage24||stage25)?'#7a4a34':(stage16||stage17||stage18||stage19||stage20)?'#eaf7ff':stage15?'#4fb4ad':stage14?'#28577a':stage13?'#98633d':(stage11||stage12)?'#efcf85':stage3?'#7775a2':(stage4||stage6)?'#3f9e58':'#49b85f';roundedRect(x,p.y-2,p.w,18,9);ctx.fill();ctx.fillStyle=(stage36||stage37||stage38||stage39||stage40)?'#ffe9a3':(stage31||stage32||stage33||stage34||stage35)?'#fff3a8':(stage26||stage27||stage28||stage29||stage30)?'#ffd76a':(stage21||stage22||stage23||stage24||stage25)?'#ffb03a':(stage16||stage17||stage18||stage19||stage20)?'#ffffff':stage15?'#a0f1d8':stage14?'#52a5bd':stage13?'#c8955b':(stage11||stage12)?'#fff2bd':stage3?'#a6a8dc':(stage4||stage6)?'#88db70':'#8be073';ctx.fillRect(x+7,p.y+2,p.w-14,5);if(stage11&&world3BeachAtlas.complete&&world3BeachAtlas.naturalWidth){const sx=p.w>240?0:p.w>150?850:1420,sw=p.w>240?850:p.w>150?570:354;ctx.drawImage(world3BeachAtlas,sx,0,sw,350,x,p.y-8,p.w,Math.min(p.h+8,112))}
 else if(stage12&&world3CoralAtlas.complete&&world3CoralAtlas.naturalWidth){const sx=p.w>190?750:1430,sw=p.w>190?700:344;ctx.drawImage(world3CoralAtlas,sx,0,sw,450,x,p.y-12,p.w,Math.min(p.h+12,116))}
 else if(stage13&&world3WreckAtlas.complete&&world3WreckAtlas.naturalWidth){const sx=p.w>190?300:700,sw=p.w>190?430:380;ctx.drawImage(world3WreckAtlas,sx,500,sw,387,x,p.y-10,p.w,Math.min(p.h+10,105))}
 else if(stage15&&world3PalaceAtlas.complete&&world3PalaceAtlas.naturalWidth){for(let dx=0;dx<p.w;dx+=110){const dw=Math.min(110,p.w-dx);ctx.drawImage(world3PalaceAtlas,1450,120,324,180,x+dx,p.y-12,dw,Math.min(p.h+12,112))}}
@@ -1797,7 +1827,7 @@ function drawBossDialogue(){const intro=bossIntroStep>=0,outro=bossOutroStep>=0;
  }
  function drawStunCue(){if(boss.state!=='stunned'||boss.hp<=0)return;const cx=boss.x-camera+boss.w/2;ctx.save();const pulse=.6+.4*Math.sin(performance.now()*.018);ctx.globalAlpha=.3+.22*Math.sin(performance.now()*.018);ctx.strokeStyle='#ffd52f';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,606,boss.w/2+16,12,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=pulse;const bob=Math.sin(performance.now()*.01)*6,ty=boss.y-58+bob;ctx.fillStyle='#ffd52f';ctx.strokeStyle='#7a4b00';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-16,ty);ctx.lineTo(cx+16,ty);ctx.lineTo(cx,ty+22);ctx.closePath();ctx.fill();ctx.stroke();ctx.font='900 25px sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeText('踏め！',cx,ty-12);ctx.fillStyle='#fff';ctx.fillText('踏め！',cx,ty-12);ctx.restore()}
  let endingPage=0;function drawEnding(){const rs=resonanceStars.filter(s=>s.taken).length;ctx.textAlign='center';if(endingPage===0){if(endingGearArt.complete&&endingGearArt.naturalWidth>0)ctx.drawImage(endingGearArt,W/2-390,46,780,520);ctx.fillStyle='#fff';ctx.font='900 24px sans-serif';ctx.fillText('止まっていた星の鼓動が戻った',W/2,612);ctx.fillText('城から七つの世界へ 光が流れ出した',W/2,650);ctx.fillStyle='#9feaff';ctx.font='900 19px sans-serif';}else{if(endingFinaleArt.complete&&endingFinaleArt.naturalWidth>0)ctx.drawImage(endingFinaleArt,W/2-540,50,1080,360);ctx.fillStyle='#ffe04d';ctx.font='900 30px sans-serif';ctx.fillText('はじまりの星が戻った！ 世界に光が満ちた！',W/2,472);ctx.font='900 25px sans-serif';ctx.fillText('帰り道には、もう星の灯りがともってるよ',W/2,522);ctx.fillStyle='#fff';ctx.font='900 20px sans-serif';ctx.fillText(`小さな星　${stars} / 12　共鳴星　${rs} / 3　宝箱　${chestOpen?'発見！':'未発見'}`,W/2,566);ctx.fillStyle='#cfe8ff';ctx.font='700 15px sans-serif';ctx.fillText('企画・物語：葵　WORLD 4・5・6・8 実装：MUSE　遊んでくれて ありがとう！',W/2,606);ctx.fillStyle='#9feaff';ctx.font='900 20px sans-serif';}}  function draw(){ctx.save();if(screenShake>0)ctx.translate((Math.random()-.5)*screenShake,(Math.random()-.5)*screenShake);if(bossRoom){drawBossRoomScene()}else{drawBackground();drawOcean();drawPalace();drawWreck();drawCorals();drawPalaceSpikes();drawCastleLight();drawIcicles();drawDeepLights();drawWorld2Scenery();drawWorld4Scenery();drawWorld5Scenery();drawWorld6Scenery();drawWind();drawLeaves();drawVines();drawTreeVines();drawSpores();drawPoison();if(stage1)drawLookoutLift();for(const p of platforms){drawPlatform(p);drawWorld2Platform(p);drawWorld4Platform(p);drawWorld5Platform(p);drawWorld6Platform(p)}if(stage40&&!s40.arena)drawS40Ghosts();drawLavaZones();drawBombs();drawConveyors();drawUpdrafts();drawMushroomCaps();drawWorld2Details();signs.forEach(drawSign);for(const p of platforms)drawEncounterLanding(p,p.x-camera);starItems.forEach(drawStar);resonanceStars.forEach(drawResonance);(stage36||stage37||stage38||stage39||stage40)?enemies.forEach(drawWorld8Enemy):(stage31||stage32||stage33||stage34||stage35)?enemies.forEach(drawSkyEnemy):(stage26||stage27||stage28||stage29||stage30)?enemies.forEach(drawWorld6Enemy):(stage21||stage22||stage23||stage24||stage25)?enemies.forEach(drawWorld5Enemy):(stage16||stage17||stage18||stage19||stage20)?enemies.forEach(drawWorld4Enemy):(stage11||stage12||stage13||stage14||stage15)?enemies.forEach(drawSeaEnemy):(stage6||stage7||stage8||stage9||stage10)?enemies.forEach(drawWorld2Enemy):enemies.forEach(drawEnemy);drawBossGate();drawAvalanche();drawSnowfall();drawEmbers();drawGear();if(stage40)drawS40Nodes();drawCheckpoint();drawChest();drawGoal();drawPlayer();drawWaterFront();drawParticles();drawCaveLights();drawDarkness()}ctx.restore();
- ctx.fillStyle='#ffffffaa';ctx.font='900 17px sans-serif';ctx.textAlign='center';ctx.fillText(`WORLD ${stageNo}　${stageName}　v0.29.5`,W/2,H-18);
+ ctx.fillStyle='#ffffffaa';ctx.font='900 17px sans-serif';ctx.textAlign='center';ctx.fillText(`WORLD ${stageNo}　${stageName}　v0.29.6`,W/2,H-18);
  if((stage5||stage10||stage15||stage20||stage25||stage30||stage35||stage40)&&boss.active&&!boss.dead){ctx.fillStyle='#1b1529d9';ctx.fillRect(W/2-250,22,500,66);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 17px sans-serif';ctx.fillText(stage40?'星を守る大歯車　ノクス・ギア':stage35?'天空の騎士　セレスナイト':stage30?'機械都市の支配者　ギガクロック':stage25?'炎の竜　ヴォルガドラゴン':stage20?'氷の巨人　フロストゴーレム':stage15?'海底宮殿の主　キング・オクト':stage10?'森の女王　フローラ・クイーン':'草原の守護者　グランモール',W/2,45);ctx.fillStyle='#4a2731';ctx.fillRect(W/2-210,57,420,16);ctx.fillStyle=boss.hp<=Math.ceil(boss.maxHp/3)?'#ff594d':'#ffd14a';ctx.fillRect(W/2-210,57,420*(boss.hp/boss.maxHp),16)}
  if(intro>0){ctx.fillStyle=`rgba(7,24,46,${Math.min(.72,intro*.55)})`;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 28px sans-serif';ctx.fillText(`WORLD ${stageNo}`,W/2,H*.38);ctx.fillStyle='#ffe04d';ctx.font='900 60px sans-serif';ctx.fillText(stageName,W/2,H*.49);ctx.fillStyle='#fff';ctx.font='900 20px sans-serif';ctx.fillText(stage40?'はじまりの星を取り戻し、ノクス・ギアを救おう。':stage39?'ベルト、上昇気流、動く足場。城の仕掛けを乗り継ごう。':stage38?'歯車で橋をつなぎ、押し戻すベルトを弱めよう。':stage37?'重力の井戸を登り、迷宮を抜けよう。':stage36?'星屑の回廊を抜け、星の城の奥へ進もう。':stage35?'天空騎士の盾を崩し、王国の星を取り戻そう。':stage34?'星風を渡り、天空城への航路を切り開こう。':stage33?'浮遊島を巡り、星石の橋をつなごう。':stage32?'強風を読み、空の回廊を突破しよう。':stage31?'雲の階段を駆け上がり、天空王国へ向かおう。':stage30?'黒い歯車に操られた支配者を救い、都市の星を取り戻そう。':stage25?'黒い歯車に狂わされた竜を救い、火山の星を取り戻そう。':stage20?'黒い歯車に狂わされた巨人を救おう。':stage15?'宮殿の主を救い、海の星の欠片を取り戻そう。':stage14?'発光生物の光をつなぎ、深海の闇を越えよう。':stage13?'沈没船の船内外を巡り、眠る宝を見つけよう。':stage12?'潮流とサンゴの道を読み、水中迷宮を抜けよう。':stage11?'潮の満ち引きを読み、波打ち際を駆け抜けよう。':stage10?'森の怒りを鎮め、星の欠片を取り戻せ。':stage9?'枝とリフトを駆け、秘密基地を突破しよう。':stage8?'毒沼を見極め、安全な道を切り開こう。':stage7?'跳ねて、舞って、巨大キノコの谷を越えよう。':stage6?'森の声を聞き、ツタと枝の道を見つけよう。':stage5?'大地の怒りを越え、最初の星を取り戻せ。':stage4?'枝を駆け、葉を蹴り、空を目指せ。':stage3?'光の届かない場所ほど、星は強く輝く。':stage2?'風を読めば、空だって道になる。':'小さな勇者の、大きな一歩。',W/2,H*.57)}
  if(finished){const rs=resonanceStars.filter(s=>s.taken).length,perfect=stars===12&&rs===3&&chestOpen;ctx.fillStyle='#07182edb';ctx.fillRect(0,0,W,H);if(stage40){drawEnding()}else{ctx.fillStyle=perfect?'#ffe04d':'#fff';ctx.textAlign='center';ctx.font='900 64px sans-serif';ctx.fillText(stage40?'WORLD 8 CLEAR！':stage35?'WORLD 7 CLEAR！':stage30?'WORLD 6 CLEAR！':stage25?'WORLD 5 CLEAR！':stage20?'WORLD 4 CLEAR！':stage15?'WORLD 3 CLEAR！':stage10?'WORLD 2 CLEAR！':stage5?'WORLD 1 CLEAR！':perfect?'PERFECT CLEAR！':'STAGE CLEAR！',W/2,165);ctx.fillStyle='#fff';ctx.font='900 25px sans-serif';ctx.fillText(`タイム ${finishTime.toFixed(1)}秒`,W/2,245);ctx.fillText(`小さな星　${stars} / 12`,W/2,292);ctx.fillText(`共鳴星　${rs} / 3`,W/2,339);ctx.fillText(`宝箱　${chestOpen?'発見！':'未発見'}`,W/2,386);ctx.fillStyle='#9feaff';ctx.font='900 20px sans-serif';}}

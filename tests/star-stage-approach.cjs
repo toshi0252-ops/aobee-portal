@@ -139,6 +139,21 @@ if(mode==='all'){
  pad.ev.pointermove(pointer(11,85));c.pointerUp(pointer(12,760));
  assert.ok(low.input().left&&!low.input().right&&!low.input().jump,'Releasing jump leaves direction held');
  c.pointerUp(pointer(11,85));assert.ok(!low.input().left&&!low.input().right&&!low.input().jump,'Releasing both clears input');
+ // Walking into a log really stops movement; a short tap jumps over it.
+ loadVM(1);const log=c.testAobee;log.close();log.drill(900);
+ log.ctl({right:true,step:64});assert.equal(log.get().x,946,'Log blocks forward movement at its drawn edge');
+ assert.equal(log.get().feet,610);assert.equal(log.get().hearts,3);
+ for(let i=0;i<92&&log.get().groundPlat!==1010;i++)log.ctl({right:true,jump:i<8,step:1});
+ assert.ok(log.get().groundPlat===1010&&log.get().hearts===3,'A short normal jump lands on the log');
+ // The finish hill must play as steps, not as a cosmetic platform.
+ loadVM(1);const hill=c.testAobee;hill.close();hill.drill(4610);
+ hill.ctl({right:true,step:66});assert.equal(hill.get().x,4676);
+ for(let i=0;i<95&&hill.get().groundPlat!==4740;i++)hill.ctl({right:true,jump:i<8,step:1});
+ assert.equal(hill.get().groundPlat,4740,'First hill step can be landed on with a short tap');
+ hill.ctl({right:true,step:37});assert.equal(hill.get().x,4816);
+ for(let i=0;i<95&&hill.get().groundPlat!==4880;i++)hill.ctl({right:true,jump:i<8,step:1});
+ assert.equal(hill.get().groundPlat,4880,'A second hop takes the player to the ridge');
+ assert.equal(hill.get().hearts,3);
  // Intentionally step into the shallow creek, stop on the real lower floor, then
  // walk to the step and jump out without losing a heart or triggering a reset.
  loadVM(1);const creek=c.testAobee;creek.close();creek.drill(2124);
@@ -172,16 +187,16 @@ if(mode==='all'||mode==='save'){
  assert.equal(elements.get('#clearActions').hidden,true);
  p.crossGoal();assert.ok(p.progress().done);assert.equal(p.progress().next,2);assert.equal(elements.get('#clearActions').hidden,false);
  p.ctl({jump:true,step:8});assert.equal(c.location.href,'','Jump after clear must neither navigate nor retry');
- elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=2&v=0295');
+ elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=2&v=0296');
  loadVM();assert.ok(c.testAobee.progress().cleared.includes(1));assert.equal(elements.get('#resumeGame').textContent,'続きから 1-2');
  elements.get('#titleLevels').onclick();const list=elements.get('#levelList').children;
  assert.equal(list.length,40);assert.ok(!list[0].disabled&&!list[1].disabled&&list[2].disabled);
- list[0].onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=1&v=0295');
+ list[0].onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=1&v=0296');
  loadVM(1);c.testAobee.close();c.testAobee.crossGoal();assert.equal(c.testAobee.progress().next,2,'Replay cannot roll the save back');
  loadVM(5);const boss5=c.testAobee;boss5.close();boss5.crossGoal();while(fifo.length)fifo.shift()();
  assert.equal(elements.get('#clearActions').hidden,true,'World memory precedes clear choices');
  boss5.close();assert.equal(c.location.href,'','Dismiss memory without moving to the next level');
- elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=6&v=0295');
+ elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=6&v=0296');
  loadVM(40);const final=c.testAobee;final.close();final.crossGoal();while(fifo.length)fifo.shift()();final.close();
  elements.get('#clearNext').onclick();assert.equal(final.progress().page,1);assert.equal(elements.get('#clearNext').hidden,true);
  final.ctl({jump:true,step:8});assert.equal(c.location.href,'','No retry after epilogue');
@@ -215,8 +230,9 @@ function run(id,w){
   const endShelf=surface&&surface.y<580&&mid+46>surface.x+surface.w;
   const threat=es.find(e=>e.x>mid+15&&e.x<mid+92&&Math.abs(e.y-s.y)<70);
   const hot=hazards.find(z=>z.x<=mid+w.width+27&&mid<z.x+10&&!(s.bridge&&z.x>=d.gear[0]-80));
-  let want=false;
-  if(s.on&&hold<=0&&!armed&&(fall||hot||threat||endShelf))want=true;
+  const obstacle=d.P.find(p=>p.courseBlock&&s.feet>p.y&&p.x>=s.x+63&&p.x<=s.x+140);
+ let want=false;
+  if(s.on&&hold<=0&&!armed&&(fall||hot||threat||endShelf||obstacle))want=true;
   if(inWater&&hold<=0&&!armed&&(s.feet>545||threat||fall))want=true;
   if(!s.on&&s.vy>45&&inWater&&hold<=0&&!armed)want=true;
   if(want)hold=w.jumpDur;
