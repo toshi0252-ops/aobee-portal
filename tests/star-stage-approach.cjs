@@ -14,6 +14,12 @@ const html=raw.replace(' requestAnimationFrame(t=>{last=t;frame(t)});', ` window
  E:enemies.map(e=>[e.x,e.y,e.type,e.w,e.h,e.min,e.max,e.vx,e.alive]),windZones,waterZones,conveyorZones,currentZones,vineZones,sporeZones,poisonZones,lavaZones,icicles,bombs,signs
  }},
  render(){draw()},
+ actionProps(){return [...coursePropIds]},
+ paintAllCourseProps(){const before=camera;try{
+  for(const prop of [...coursePropSurfaces.values(),...coursePropLayers.back,...coursePropLayers.front]){
+   camera=Math.max(0,prop.target.x-W*.45);paintCourseProp(prop,.52);
+  }
+ }finally{camera=before}},
  terraces(){return platforms.filter(isTerrainTerrace).map(p=>({x:p.x,y:p.y,anchor:terraceFooting(p)?.y??null}))},
  progress(){return {cleared:[...cleared],next:nextUncleared(),done:finished,page:endingPage}},
  // Isolated obstacle drill: only set the starting square and time; the player still uses game input.
@@ -48,13 +54,26 @@ function loadVM(s){
 const mode=process.argv[3]||'all';
 if(mode==='all'){
  for(let id=1;id<=40;id++){
-  loadVM(id);const a=c.testAobee;a.close();a.render();
+  loadVM(id);const a=c.testAobee;a.close();a.render();a.paintAllCourseProps();
   const ledges=a.terraces();
+  const props=a.actionProps();if(id>1)assert.ok(props.length>0,'Stage '+id+' lacks a gameplay-bound illustrated prop');
   if(id===1)assert.equal(ledges.length,0,'The approved 1-1 rendering stays untouched');
   if(id===2) assert.ok(ledges.some(p=>p.x===620&&p.anchor===610),'The first wind-valley ledge connects to real ground');
   assert.ok(ledges.every(p=>p.anchor===null||p.anchor>=p.y+43),'Decoration never creates support over empty air');
  }
  console.log('Rendered all 40 approach scenes, with terrace art anchored to existing surfaces.');
+ // A drawing must agree with the actual thing the player can do.
+ loadVM(5);const stump=c.testAobee;stump.close();stump.drill(412);
+ stump.ctl({right:true,step:37});assert.equal(stump.get().x,456,'The new stump blocks simple running at the visible edge');
+ for(let i=0;i<85&&stump.get().groundPlat!==520;i++)stump.ctl({right:true,jump:i<8,step:1});
+ assert.equal(stump.get().groundPlat,520,'A short jump lands on the actual stump');
+ for(const [id,x] of [[12,760],[14,520]]){
+  loadVM(id);const jet=c.testAobee;jet.close();jet.placeForDrill(x,590,0);
+  jet.ctl({step:36});
+  assert.ok(jet.get().vy<-25&&jet.get().feet<590,'The illustrated water jet at stage '+id+' actually lifts the player');
+ }
+ console.log('Verified the new stump collision and both visible bubble-lift actions.');
+
 }
 
 // This drill uses normal input from spawn; the two accelerations distinguish
@@ -267,16 +286,16 @@ if(mode==='all'||mode==='save'){
  assert.equal(elements.get('#clearActions').hidden,true);
  p.crossGoal();assert.ok(p.progress().done);assert.equal(p.progress().next,2);assert.equal(elements.get('#clearActions').hidden,false);
  p.ctl({jump:true,step:8});assert.equal(c.location.href,'','Jump after clear must neither navigate nor retry');
- elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=2&v=0298');
+ elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=2&v=0299');
  loadVM();assert.ok(c.testAobee.progress().cleared.includes(1));assert.equal(elements.get('#resumeGame').textContent,'続きから 1-2');
  elements.get('#titleLevels').onclick();const list=elements.get('#levelList').children;
  assert.equal(list.length,40);assert.ok(!list[0].disabled&&!list[1].disabled&&list[2].disabled);
- list[0].onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=1&v=0298');
+ list[0].onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=1&v=0299');
  loadVM(1);c.testAobee.close();c.testAobee.crossGoal();assert.equal(c.testAobee.progress().next,2,'Replay cannot roll the save back');
  loadVM(5);const boss5=c.testAobee;boss5.close();boss5.crossGoal();while(fifo.length)fifo.shift()();
  assert.equal(elements.get('#clearActions').hidden,true,'World memory precedes clear choices');
  boss5.close();assert.equal(c.location.href,'','Dismiss memory without moving to the next level');
- elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=6&v=0298');
+ elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=6&v=0299');
  loadVM(40);const final=c.testAobee;final.close();final.crossGoal();while(fifo.length)fifo.shift()();final.close();
  elements.get('#clearNext').onclick();assert.equal(final.progress().page,1);assert.equal(elements.get('#clearNext').hidden,true);
  final.ctl({jump:true,step:8});assert.equal(c.location.href,'','No retry after epilogue');
