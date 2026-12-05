@@ -13,6 +13,8 @@ const html=raw.replace(' requestAnimationFrame(t=>{last=t;frame(t)});', ` window
  P:platforms.map(p=>({...p,moving:p===moving,bridge:p===gearBridge})),S:starItems.map(p=>[p.x,p.y]),R:resonanceStars.map(p=>[p.x,p.y]),chest,
  E:enemies.map(e=>[e.x,e.y,e.type,e.w,e.h,e.min,e.max,e.vx,e.alive]),windZones,waterZones,conveyorZones,currentZones,vineZones,sporeZones,poisonZones,lavaZones,icicles,bombs,signs
  }},
+ render(){draw()},
+ terraces(){return platforms.filter(isTerrainTerrace).map(p=>({x:p.x,y:p.y,anchor:terraceFooting(p)?.y??null}))},
  progress(){return {cleared:[...cleared],next:nextUncleared(),done:finished,page:endingPage}},
  // Isolated obstacle drill: only set the starting square and time; the player still uses game input.
  placeForDrill(x,feet,vy){intro=0;Object.assign(player,{x,y:feet-player.h,vx:0,vy,grounded:false,groundPlat:null})},
@@ -44,6 +46,16 @@ function loadVM(s){
  while(fifo.length)fifo.shift()();
 }
 const mode=process.argv[3]||'all';
+if(mode==='all'){
+ for(let id=1;id<=40;id++){
+  loadVM(id);const a=c.testAobee;a.close();a.render();
+  const ledges=a.terraces();
+  if(id===1)assert.equal(ledges.length,0,'The approved 1-1 rendering stays untouched');
+  if(id===2) assert.ok(ledges.some(p=>p.x===620&&p.anchor===610),'The first wind-valley ledge connects to real ground');
+  assert.ok(ledges.every(p=>p.anchor===null||p.anchor>=p.y+43),'Decoration never creates support over empty air');
+ }
+ console.log('Rendered all 40 approach scenes, with terrace art anchored to existing surfaces.');
+}
 
 // This drill uses normal input from spawn; the two accelerations distinguish
 // a dry jump from the first swim stroke without poking at engine internals.
@@ -255,16 +267,16 @@ if(mode==='all'||mode==='save'){
  assert.equal(elements.get('#clearActions').hidden,true);
  p.crossGoal();assert.ok(p.progress().done);assert.equal(p.progress().next,2);assert.equal(elements.get('#clearActions').hidden,false);
  p.ctl({jump:true,step:8});assert.equal(c.location.href,'','Jump after clear must neither navigate nor retry');
- elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=2&v=0297');
+ elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=2&v=0298');
  loadVM();assert.ok(c.testAobee.progress().cleared.includes(1));assert.equal(elements.get('#resumeGame').textContent,'続きから 1-2');
  elements.get('#titleLevels').onclick();const list=elements.get('#levelList').children;
  assert.equal(list.length,40);assert.ok(!list[0].disabled&&!list[1].disabled&&list[2].disabled);
- list[0].onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=1&v=0297');
+ list[0].onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=1&v=0298');
  loadVM(1);c.testAobee.close();c.testAobee.crossGoal();assert.equal(c.testAobee.progress().next,2,'Replay cannot roll the save back');
  loadVM(5);const boss5=c.testAobee;boss5.close();boss5.crossGoal();while(fifo.length)fifo.shift()();
  assert.equal(elements.get('#clearActions').hidden,true,'World memory precedes clear choices');
  boss5.close();assert.equal(c.location.href,'','Dismiss memory without moving to the next level');
- elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=6&v=0297');
+ elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=6&v=0298');
  loadVM(40);const final=c.testAobee;final.close();final.crossGoal();while(fifo.length)fifo.shift()();final.close();
  elements.get('#clearNext').onclick();assert.equal(final.progress().page,1);assert.equal(elements.get('#clearNext').hidden,true);
  final.ctl({jump:true,step:8});assert.equal(c.location.href,'','No retry after epilogue');
