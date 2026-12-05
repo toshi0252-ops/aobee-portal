@@ -699,10 +699,10 @@
     ><button onclick="openMap()">全体マップ</button
     ><button onclick="zoom(1.25)">拡大＋</button
     ><button onclick="zoom(.8)">縮小－</button
-    ><button onclick="ox=0;oy=0">原点</button
+    ><button onclick="resetCamera()">原点</button
     ><button onclick="document.body.classList.toggle('hide-panel')">
       情報表示切替</button
-    ><span id="info"></span>
+    ><button id="cityViewToggle" type="button" aria-pressed="false" hidden onclick="switchCityView()">表示：クラシック</button><span id="info"></span>
   </footer>
   <dialog
     id="audioDialog"
@@ -985,9 +985,12 @@
       ><button onclick="openScenarios()">シナリオモード</button
       ><button onclick="startCity('sandbox')">資金無制限モード</button
       ><button data-bgm onclick="toggleMusic(this)">♪ BGM：OFF</button>
-      <small> CITY BUILDING SIMULATION · v2.15.0</small>
+      <small> CITY BUILDING SIMULATION · v2.16.0</small>
     </div>
   </section>
+  <script src="./city/isometric-terrain.js?v=iso1"></script>
+  <script src="./city/isometric-sprites.js?v=iso1"></script>
+  <script src="./city/isometric-view.js?v=iso1"></script>
   <script>
     const N = 64,
       $ = (id) => document.getElementById(id),
@@ -1014,6 +1017,53 @@
       dem = [0.7, 0.5, 0.7],
       net = 0,
       cityScaleCost = 0;
+    const cityViewKey = "aobeeCityViewStyle", isoView = window.AobeeCityView,
+      isoAvailable = !!(isoView && window.AobeeCityIsoTerrain && window.AobeeCityIsoSprites);
+    let useIso = false, viewLastFrame = 0;
+    try {
+      const choice = new URLSearchParams(location.search).get("view");
+      useIso = isoAvailable && (choice ? choice === "dimetric" : localStorage.getItem(cityViewKey) === "dimetric");
+    } catch {}
+    function screenSize() { return [C.clientWidth || C.width,C.clientHeight || C.height]; }
+    function worldFromScreen(px,py) {
+      return useIso ? isoView.unproject(true,px,py,s,ox,oy) : [(px-ox)/s,(py-oy)/s];
+    }
+    function focusWorld(x,y) {
+      const [w,h]=screenSize();
+      const p=useIso ? isoView.project(true,x,y,s) : [x*s,y*s];
+      ox=w/2-p[0];oy=h/2-p[1];viewLastFrame=0;
+    }
+    function setViewLabel() {
+      const b=$("cityViewToggle");
+      b.hidden=!isoAvailable;
+      b.textContent=useIso ? "表示：立体" : "表示：クラシック";
+      b.setAttribute("aria-pressed",String(useIso));
+      b.title="街とセーブはそのまま、見た目を切り替える";
+    }
+    function switchCityView() {
+      if(!isoAvailable||down)return;
+      const [w,h]=screenSize(), p=worldFromScreen(w/2,h/2);
+      useIso=!useIso;
+      focusWorld(...p.map(x=>Math.max(.5,Math.min(N-.5,x))));
+      hoverCell=null;
+      try { localStorage.setItem(cityViewKey,useIso?"dimetric":"classic"); } catch {}
+      setViewLabel();
+    }
+    function resetCamera() {
+      if(useIso)focusWorld(11,9);
+      else ox=oy=0;
+    }
+    function focusBuiltCity() {
+      if(!useIso)return;
+      let minX=N,minY=N,maxX=-1,maxY=-1;
+      grid.forEach((a,i)=>{
+        if(["grass","tree","sea","hill"].includes(a.t))return;
+        const x=i%N,y=(i/N)|0;
+        minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
+      });
+      if(maxX>=0)focusWorld((minX+maxX+1)/2,(minY+maxY+1)/2);
+      else resetCamera();
+    }
     const defs = {
         move: ["移動", 0],
         road: ["道路", 20],
@@ -1333,6 +1383,20 @@
         pulse = (Math.sin(now / 420) + 1) / 2,
         dusk = month % 12 >= 9 ? 0.14 : 0;
       hazards = hazards.filter((hazard) => hazard.until > now);
+      if(useIso) {
+        if(now-viewLastFrame>=40){
+          const preview=(dragStart&&dragEnd&&tool!=="move")?planned(dragStart,dragEnd).filter(eligible):[];
+          const price=preview.length*defs[tool][1];
+          const hover=hoverCell&&tool!=="move"&&!dragStart ? hoverCell[1]*N+hoverCell[0] : -1;
+          isoView.draw(g,{w:C.width,h:C.height,grid,N,ox,oy,scale:s,dusk,time:now/1000,local,hazards,
+            overlay:$("overlay").value,target,preview,valid:mode==="sandbox"||cash>=price,hover,
+            hoverValid:hover>=0&&eligible(hover),
+            dragLabel:dragStart&&dragEnd&&tool!=="move"?preview.length+"区画 / $"+(mode==="sandbox"?0:price):""});
+          viewLastFrame=now;
+        }
+        requestAnimationFrame(draw);
+        return;
+      }
       const backdrop = g.createLinearGradient(0, 0, 0, h);
       backdrop.addColorStop(0, "#274b55");
       backdrop.addColorStop(1, "#142e37");
@@ -2009,9 +2073,8 @@
       dragEnd = null,
       hoverCell = null;
     function cell(e, clamp = true) {
-      let r = C.getBoundingClientRect(),
-        x = Math.floor((e.clientX - r.left - ox) / s),
-        y = Math.floor((e.clientY - r.top - oy) / s);
+      const r=C.getBoundingClientRect(), p=worldFromScreen(e.clientX-r.left,e.clientY-r.top);
+      const x=Math.floor(p[0]), y=Math.floor(p[1]);
       if (!clamp && (x < 0 || y < 0 || x >= N || y >= N)) return null;
       return [Math.max(0, Math.min(N - 1, x)), Math.max(0, Math.min(N - 1, y))];
     }
@@ -2164,16 +2227,19 @@
       });
       p.strokeStyle = "#fff";
       p.lineWidth = 2;
-      p.strokeRect(
-        (-ox / s) * z,
-        (-oy / s) * z,
-        (C.width / s) * z,
-        (C.height / s) * z,
+      if(useIso){
+        p.beginPath();
+        [[0,0],[C.width,0],[C.width,C.height],[0,C.height]].forEach(([x,y],i)=>{
+          const q=worldFromScreen(x,y);
+          p[i===0?"moveTo":"lineTo"](q[0]*z,q[1]*z);
+        });
+        p.closePath();p.stroke();
+      } else p.strokeRect(
+        (-ox / s) * z,(-oy / s) * z,(C.width / s) * z,(C.height / s) * z,
       );
       c.onclick = (e) => {
         let r = c.getBoundingClientRect();
-        ox = C.width / 2 - ((e.clientX - r.left) / r.width) * N * s;
-        oy = C.height / 2 - ((e.clientY - r.top) / r.height) * N * s;
+        focusWorld(((e.clientX-r.left)/r.width)*N,((e.clientY-r.top)/r.height)*N);
         $("miniDialog").close();
       };
       $("miniDialog").showModal();
@@ -2685,6 +2751,7 @@
         ox = -9 * s;
         oy = 0;
       }
+      if(useIso)focusBuiltCity();
       recalc();
       ui();
       return true;
@@ -2841,6 +2908,7 @@
         target = -1;
         recalc();
         ui();
+        if(useIso)focusBuiltCity();
         $("info").textContent = "読み込みました";
         return true;
       } catch (e) {
@@ -2911,8 +2979,7 @@
       if (ids.length) {
         let i = ids[0];
         target = i;
-        ox = C.width / 2 - ((i % N) + 0.5) * s;
-        oy = C.height / 2 - (((i / N) | 0) + 0.5) * s;
+        focusWorld((i%N)+.5,((i/N)|0)+.5);
       }
       $("eventTitle").textContent = title;
       $("eventText").textContent = text;
@@ -3794,8 +3861,7 @@
           b.disabled = a.i < 0 || (mode !== "sandbox" && cash < a.price);
           b.onclick = () => {
             target = a.i;
-            ox = C.width / 2 - ((target % N) + 0.5) * s;
-            oy = C.height / 2 - (((target / N) | 0) + 0.5) * s;
+            focusWorld((target%N)+.5,((target/N)|0)+.5);
             selectTool(a.k);
             adviceSpeed = 0;
             $("advisor").close();
@@ -4142,6 +4208,7 @@
       speed = 1;
     }
     $("continueCity").disabled = !localStorage.getItem("aobeeCity01");
+    setViewLabel();
     function titleDraw() {
       if (!titleOpen) return;
       let c = $("skyline"),
