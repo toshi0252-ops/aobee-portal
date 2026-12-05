@@ -55,7 +55,7 @@ function launch(s){
  }s.militaryCommands=[];return armies.sort((a,b)=>a.targetCastleId.localeCompare(b.targetCastleId)||a.factionId.localeCompare(b.factionId)||a.castleId.localeCompare(b.castleId));
 }
 function safeCastle(s,f,preferred){return s.castles.find(c=>c.id===preferred&&c.ownerFactionId===f)||s.castles.filter(c=>c.ownerFactionId===f).sort((a,b)=>b.defense-a.defense||a.id.localeCompare(b.id))[0];}
-function returnArmy(s,army,units,remainingFood,preferred){const home=safeCastle(s,army.factionId,preferred);if(home){home.troops+=units.reduce((a,u)=>a+u.troops,0);home.food+=remainingFood;}for(const u of units){const o=s.officers.find(o=>o.id===u.officerId);if(home){o.status='active';o.locationCastleId=home.id;delete o.captorFactionId;}else{o.status='prisoner';o.locationCastleId=army.targetCastleId;o.captorFactionId=s.castles.find(c=>c.id===army.targetCastleId).ownerFactionId;}}}
+function returnArmy(s,army,units,remainingFood,preferred){const home=safeCastle(s,army.factionId,preferred);if(home){home.troops+=units.reduce((a,u)=>a+u.troops,0);home.food+=remainingFood;}for(const u of units){const o=s.officers.find(o=>o.id===u.officerId);if(home){o.status='active';o.locationCastleId=home.id;delete o.captorFactionId;delete o.capturedTurn;}else{o.status='prisoner';o.locationCastleId=army.targetCastleId;o.captorFactionId=s.castles.find(c=>c.id===army.targetCastleId).ownerFactionId;o.capturedTurn=s.turn;}}}
 function nextBattle(tx,random){
  while(tx.armies.length){const army=tx.armies.shift(),s=tx.state,t=s.castles.find(c=>c.id===army.targetCastleId);if(t.ownerFactionId===army.factionId){returnArmy(s,army,army.units,army.food,t.id);tx.report.military.push({castleId:t.id,result:'友軍を移送',factionId:army.factionId});continue;}
  if(D().active(s,army.factionId,t.ownerFactionId)||t.ownerFactionId!==army.targetFactionId){returnArmy(s,army,army.units,army.food,army.castleId);tx.report.military.push({castleId:t.id,result:'同盟または所有勢力の変化で進軍中止',factionId:army.factionId});continue;}
@@ -71,7 +71,7 @@ function settle(tx,battle){
  if(battle.result.winner==='attack'){
   t.ownerFactionId=army.factionId;delete t.developmentPolicy;t.troops=0;t.food=0;returnArmy(s,army,attack.filter(B().alive),battle.food.attack,t.id);returnArmy(s,army,attack.filter(u=>!B().alive(u)),0,army.castleId);
   const home=safeCastle(s,defender);if(home){home.troops+=reserve+defend.reduce((a,u)=>a+u.troops,0);home.food+=battle.food.defend;}
-  for(const o of s.officers.filter(o=>o.factionId===defender&&o.status==='active'&&o.locationCastleId===t.id)){if(home)o.locationCastleId=home.id;else{o.status='prisoner';o.captorFactionId=army.factionId;o.locationCastleId=t.id;}}
+  for(const o of s.officers.filter(o=>o.factionId===defender&&o.status==='active'&&o.locationCastleId===t.id)){if(home)o.locationCastleId=home.id;else{o.status='prisoner';o.captorFactionId=army.factionId;o.locationCastleId=t.id;o.capturedTurn=s.turn;}}
  }else{t.troops=reserve+defend.reduce((a,u)=>a+u.troops,0);t.food=battle.food.defend;returnArmy(s,army,attack,battle.food.attack,army.castleId);}
  const record={id:battle.id,turn:s.turn,castleId:t.id,attacker:army.factionId,defender,winner:battle.result.winner,reason:battle.result.reason,rounds:battle.round-1,log:clone(battle.log),attackLosses:attack.reduce((a,u)=>a+u.initial-u.troops,0),defendLosses:defend.reduce((a,u)=>a+u.initial-u.troops,0),surrendered:!safeCastle(s,defender)&&battle.result.winner==='attack'?reserve+defend.reduce((a,u)=>a+u.troops,0):0};record.participants={attack:[...new Set(attack.map(u=>u.officerId).filter(Boolean))],defend:[...new Set(defend.map(u=>u.officerId).filter(Boolean))]};root.YabouBiography?.battle(s,record);root.YabouRelationships?.battle(s,record);root.YabouChains?.battle(s,record,tx.report);root.YabouBiography?.changes(before,s,'battle:'+record.id);s.battleHistory.push(record);tx.report.battles.push(record);root.YabouDialogue?.battleResult(s,record,battle);tx.current=null;
 }
@@ -79,7 +79,8 @@ function reconcile(s){
  for(const f of s.factions){const home=safeCastle(s,f.id,f.capitalCastleId);f.capitalCastleId=home?.id||null;}
  for(const o of s.officers){if(o.status==='marching'){const home=safeCastle(s,o.factionId);if(home){o.status='active';o.locationCastleId=home.id;}else{o.status='ronin';o.factionId=null;o.locationCastleId=null;}}
   if(o.status==='active'&&!s.castles.some(c=>c.id===o.locationCastleId&&c.ownerFactionId===o.factionId)){const home=safeCastle(s,o.factionId);if(home)o.locationCastleId=home.id;else{o.status='ronin';o.factionId=null;o.locationCastleId=null;}}
-  if(o.status==='prisoner'){const prison=s.castles.find(c=>c.id===o.locationCastleId);if(!prison||prison.ownerFactionId!==o.captorFactionId){o.status='ronin';o.locationCastleId=null;o.factionId=null;delete o.captorFactionId;}}
+  if(o.status==='prisoner'){const prison=s.castles.find(c=>c.id===o.locationCastleId);if(!prison||prison.ownerFactionId!==o.captorFactionId){o.status='ronin';o.locationCastleId=null;o.factionId=null;delete o.captorFactionId;delete o.capturedTurn;}}
+  if(o.status!=='prisoner'&&o.capturedTurn!==undefined)delete o.capturedTurn;
  }
  for(const w of Object.values(s.wars))if(!aliveFaction(s,w.a)||!aliveFaction(s,w.b))w.active=false;
  for(const f of s.factions)if(!aliveFaction(s,f.id))for(const other of s.factions)if(f.id!==other.id)s.diplomacy[D().pair(f.id,other.id)].allianceUntil=0;
@@ -87,8 +88,12 @@ function reconcile(s){
  if(!aliveFaction(s,s.playerFactionId))s.ending={type:'defeat',turn:s.turn};else if(s.castles.every(c=>c.ownerFactionId===s.playerFactionId))s.ending={type:'victory',turn:s.turn};
  s.battleHistory=s.battleHistory.slice(-120);
 }
-function release(s,id){const n=clone(s),o=n.officers.find(o=>o.id===id);if(!o||o.status!=='prisoner'||o.captorFactionId!==s.playerFactionId)throw new Error('自家の捕虜ではありません');const home=safeCastle(n,o.factionId);o.status=home?'active':'ronin';o.locationCastleId=home?.id||null;if(!home)o.factionId=null;delete o.captorFactionId;root.YabouBiography?.changes(s,n,'release:'+n.turn+':'+id);root.YabouCamps?.refresh(n);return n;}
+function release(s,id){const n=clone(s),o=n.officers.find(o=>o.id===id);if(!o||o.status!=='prisoner'||o.captorFactionId!==s.playerFactionId)throw new Error('自家の捕虜ではありません');const home=safeCastle(n,o.factionId);o.status=home?'active':'ronin';o.locationCastleId=home?.id||null;if(!home)o.factionId=null;delete o.captorFactionId;delete o.capturedTurn;root.YabouBiography?.changes(s,n,'release:'+n.turn+':'+id);root.YabouCamps?.refresh(n);return n;}
+// PR-2 (prisoner recruitment): ronin-hire formula plus prisoner modifiers, clamped 5-85
+// (hire clamps at 90). Home faction destroyed +20; home alive and at war with the captor -10;
+// detained 3+ months +5 (single step, from capturedTurn; absent on pre-PR-2 saves -> no bonus).
+function prisonerChance(s,q){const o=s.officers.find(x=>x.id===q.officerId),t=s.officers.find(x=>x.id===q.targetId);if(!o||!t)return 0;let bonus=0;if(!aliveFaction(s,t.factionId))bonus+=20;else if(atWar(s,q.factionId,t.factionId))bonus-=10;if(Number.isSafeInteger(t.capturedTurn)&&s.turn-t.capturedTurn>=3)bonus+=5;return Math.max(5,Math.min(85,25+o.stats.charisma*.25+o.stats.politics*.15+q.offer/15+(root.YabouEvents?.hireBonus(s,q.factionId,t.id)||0)-(t.duty||50)*.15+(t.ambition||50)*.05-Math.abs((o.affinity||50)-(t.affinity||50))*.15+bonus));}
 function migrate(s){s=D().migrate(s);if(s.buildContract==='diplomacy-prototype-2'){s=clone(s);init(s);s.buildContract='battle-prototype-3';}return s;}
 function validateRecord(h,m,factions=m.factions){if(!h||typeof h.id!=='string'||!m.castles.some(c=>c.id===h.castleId)||!factions.some(f=>f.id===h.attacker)||!factions.some(f=>f.id===h.defender)||!['attack','defend'].includes(h.winner)||typeof h.reason!=='string'||!Array.isArray(h.log)||h.log.some(x=>typeof x!=='string')||!Number.isInteger(h.rounds)||h.rounds<0||h.rounds>12||['attackLosses','defendLosses','surrendered'].some(k=>!Number.isSafeInteger(h[k])||h[k]<0))throw new Error('合戦報告が不正です');}
-root.YabouMilitary={validateRecord,init,atWar,aliveFaction,usedOfficers,count,food,can,queue,validate,planAI,launch,nextBattle,settle,reconcile,release,migrate};
+root.YabouMilitary={validateRecord,init,atWar,aliveFaction,usedOfficers,count,food,can,queue,validate,planAI,launch,nextBattle,settle,reconcile,release,migrate,prisonerChance};
 })(globalThis);
