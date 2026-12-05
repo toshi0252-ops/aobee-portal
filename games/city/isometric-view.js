@@ -124,6 +124,7 @@
           ? v?"#28aaff70":"#ee443369"
           : "hsla("+((["happy","land"].includes(q.overlay)?v:100-v)*1.2)+",90%,50%,.48)");
       }
+      if(i===q.inspect)diamond(c,x,y,halfW-1,halfH-1,null,"#82eeef");
       if(i===q.target)diamond(c,x,y,halfW-1,halfH-1,null,"#fff09d");
       if(selected.has(i))diamond(c,x,y,halfW,halfH,q.valid?"#ffe48a83":"#f46d7795",q.valid?"#fff4c3":"#ffb9b0");
       if(i===q.hover)diamond(c,x,y,halfW,halfH,q.hoverValid?"#ffe48a66":"#f46d7780",q.hoverValid?"#fff4c3":"#ffb9b0");

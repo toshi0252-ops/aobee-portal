@@ -1,0 +1,21 @@
+// Run: node tests/city-tile-inspector.cjs
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const dir=path.join(__dirname,'../games'),q={window:{}};
+vm.runInNewContext(fs.readFileSync(path.join(dir,'city/tile-inspector.js'),'utf8'),q);
+const {describe,nearestRoad}=q.window.AobeeCityInspector;
+const defaults={tile:{t:'r',l:0},poweredDistance:2,nearestDistance:2,water:true,population:120,capacity:240,usedPower:95,happiness:77,tax:9,demand:.8};
+const ok=describe(defaults);assert.equal(ok.kind,'ok');assert.equal(ok.blockers.length,0);
+assert.ok(describe({...defaults,poweredDistance:-1,nearestDistance:4}).blockers.some(x=>x.includes('道路まで4マス')));
+assert.ok(describe({...defaults,poweredDistance:-1,nearestDistance:2}).blockers.some(x=>x.includes('道路に電気')));
+assert.ok(describe({...defaults,capacity:90}).blockers.some(x=>x.includes('電力不足')));
+assert.ok(describe({...defaults,water:false}).blockers.some(x=>x.includes('水道が届いていません')));
+assert.ok(!describe({...defaults,water:false,population:119}).blockers.some(x=>x.includes('水道')));
+assert.ok(!describe({...defaults,tile:{t:'i',l:0},water:false}).blockers.some(x=>x.includes('水道')));
+assert.ok(describe({...defaults,tile:{t:'r',l:3},usedPower:239}).closing.includes('最大レベル'));
+assert.ok(describe({...defaults,tile:{t:'r',l:2}}).summary.includes('24人'));
+const grid=Array.from({length:9*9},()=>({t:'grass'}));grid[18]={t:'road'};
+assert.equal(nearestRoad(grid,9,22),4);
+grid[20]={t:'sea'};assert.equal(nearestRoad(grid,9,22),6);
+const h=fs.readFileSync(path.join(dir,'aobee_city.html'),'utf8');new vm.Script(h.match(/<script>([\s\S]*?)<\/script>/)[1]);
+assert.ok(h.includes('if(tool==="move"&&moveOrigin&&!moveDragged'));
+console.log('Road-distance, power, water and growth explanations pass; tapping and dragging have separate input paths.');

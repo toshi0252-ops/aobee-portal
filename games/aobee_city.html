@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>AOBEE CITY v2.17.0</title>
+  /><title>AOBEE CITY v2.18.0</title>
   <style>
     * {
       box-sizing: border-box;
@@ -633,9 +633,25 @@
         margin: 6px 0;
       }
     }
-  </style>
+    main{position:relative}
+  #tileInspector[hidden]{display:none}
+  #tileInspector{
+    position:absolute;z-index:9;left:10px;bottom:9px;width:min(370px,calc(100% - 22px));
+    max-height:min(300px,54%);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+    padding:10px 13px 12px;color:#edf6fb;background:#132d40f5;border:1px solid #6893a7;
+    border-radius:12px;box-shadow:0 5px 18px #081a2bb3;font-size:13px;line-height:1.4;
+  }
+  #tileInspector[data-kind="warn"]{border-color:#ecb17d}
+  #tileInspector header{display:flex;justify-content:space-between;align-items:center;padding:0;gap:8px;background:none}
+  #tileInspector h2{margin:0;color:#ffdc92;font-size:16px}
+  #tileInspector p,#tileInspector ul{margin:5px 0 0}
+  #tileInspector ul{padding-left:19px}
+  #tileInspector li+li{margin-top:3px}
+  #tileInspector button{flex:0 0 auto;min-height:36px;padding:4px 9px}
+  #inspectSummary,#inspectFoot{color:#d6e8f3;font-size:12px}
+</style>
   <header>
-    <b>★ AOBEE CITY v2.17.0</b>
+    <b>★ AOBEE CITY v2.18.0</b>
     <span id="stats"></span><button onclick="newCity()">新規都市</button
     ><button onclick="audioSettings()">音設定</button
     ><button onclick="exportCity()">書出</button
@@ -652,6 +668,14 @@
   </header>
   <main>
     <canvas id="c"></canvas>
+    <section id="tileInspector" hidden aria-labelledby="inspectTitle">
+      <header><h2 id="inspectTitle">区画の状態</h2><button type="button" onclick="closeTileInspector()">閉じる</button></header>
+      <div aria-live="polite">
+        <p id="inspectSummary"></p>
+        <ul id="inspectReasons"></ul>
+        <p id="inspectFoot"></p>
+      </div>
+    </section>
     <aside>
       都市需要
       <div id="demand"></div>
@@ -986,13 +1010,14 @@
       ><button onclick="openScenarios()">シナリオモード</button
       ><button onclick="startCity('sandbox')">資金無制限モード</button
       ><button data-bgm onclick="toggleMusic(this)">♪ BGM：OFF</button>
-      <small> CITY BUILDING SIMULATION · v2.17.0</small>
+      <small> CITY BUILDING SIMULATION · v2.18.0</small>
     </div>
   </section>
   <script src="./city/road-access.js?v=walk3"></script>
+  <script src="./city/tile-inspector.js?v=inspect1"></script>
   <script src="./city/isometric-terrain.js?v=iso1"></script>
   <script src="./city/isometric-sprites.js?v=iso1"></script>
-  <script src="./city/isometric-view.js?v=walk3"></script>
+  <script src="./city/isometric-view.js?v=inspect1"></script>
   <script>
     const N = 64,
       $ = (id) => document.getElementById(id),
@@ -1167,6 +1192,8 @@
       if (pointer !== null && C.hasPointerCapture(pointer)) C.releasePointerCapture(pointer);
       down = false;
       pointer = last = dragStart = dragEnd = hoverCell = null;
+      moveOrigin=null;moveDragged=false;
+      closeTileInspector();
       selectTool("move");
     }
     function neighbors(i) {
@@ -1300,6 +1327,7 @@
     }
     function ui() {
       analyze();
+      refreshTileInspector();
       toolButtons.forEach((b, i) => {
         let k = Object.keys(defs)[i];
         b.title =
@@ -1406,7 +1434,7 @@
           const price=preview.length*defs[tool][1];
           const hover=hoverCell&&tool!=="move"&&!dragStart ? hoverCell[1]*N+hoverCell[0] : -1;
           isoView.draw(g,{w:C.width,h:C.height,grid,N,ox,oy,scale:s,dusk,time:now/1000,local,hazards,
-            overlay:$("overlay").value,target,preview,valid:mode==="sandbox"||cash>=price,hover,
+            overlay:$("overlay").value,target,inspect:inspectedTile,preview,valid:mode==="sandbox"||cash>=price,hover,
             hoverValid:hover>=0&&eligible(hover),
             dragLabel:dragStart&&dragEnd&&tool!=="move"?preview.length+"区画 / $"+(mode==="sandbox"?0:price):""});
           viewLastFrame=now;
@@ -2039,6 +2067,10 @@
               1,
             );
           }
+          if(i===inspectedTile){
+            g.strokeStyle="#82eeef";g.lineWidth=2;
+            g.strokeRect(X+2,Y+2,s-4,s-4);
+          }
           if (i === target) {
             g.strokeStyle = "#ffe755";
             g.lineWidth = 3;
@@ -2092,6 +2124,41 @@
       dragStart = null,
       dragEnd = null,
       hoverCell = null;
+    let inspectedTile=-1, moveOrigin=null, moveDragged=false;
+    const cityInspector=window.AobeeCityInspector;
+    function closeTileInspector(){
+      inspectedTile=-1;
+      $("tileInspector").hidden=true;
+      viewLastFrame=0;
+    }
+    function inspectTile(p){
+      if(!p||!cityInspector){closeTileInspector();return;}
+      inspectedTile=p[1]*N+p[0];
+      refreshTileInspector();
+      viewLastFrame=0;
+    }
+    function refreshTileInspector(){
+      if(inspectedTile<0||!cityInspector||!grid[inspectedTile])return;
+      const tile=grid[inspectedTile],i=inspectedTile,m=local[i]||{},z=["r","c","i"].indexOf(tile.t);
+      const r=cityInspector.describe({tile,name:defs[tile.t]?.[0],poweredDistance:zoneRoadDistance[i],
+        nearestDistance:cityInspector.nearestRoad(grid,N,i),water:!!m.water,population:pop,
+        capacity:cap,usedPower:need,happiness:m.happy??70,tax:Number($("tax").value),
+        demand:z>=0?dem[z]:undefined});
+      const panel=$("tileInspector"),title=r.title+"  "+(i%N+1)+", "+(((i/N)|0)+1);
+      const key=JSON.stringify([title,r]);
+      if(panel.dataset.message!==key){
+        panel.dataset.message=key;panel.dataset.kind=r.kind;
+        $("inspectTitle").textContent=title;
+        $("inspectSummary").textContent=r.summary;
+        $("inspectFoot").textContent=r.closing;
+        const list=$("inspectReasons");list.replaceChildren();
+        for(const reason of r.blockers){
+          const li=document.createElement("li");li.textContent=reason;list.append(li);
+        }
+        list.hidden=!r.blockers.length;
+      }
+      panel.hidden=false;
+    }
     function cell(e, clamp = true) {
       const r=C.getBoundingClientRect(), p=worldFromScreen(e.clientX-r.left,e.clientY-r.top);
       const x=Math.floor(p[0]), y=Math.floor(p[1]);
@@ -2194,12 +2261,18 @@
       C.setPointerCapture(e.pointerId);
       down = true;
       last = [e.clientX, e.clientY];
+      moveOrigin=tool==="move"?last:null;
+      moveDragged=false;
       if (tool !== "move") dragStart = dragEnd = cell(e, false);
     };
     C.onpointermove = (e) => {
       hoverCell = cell(e, false);
       if (!down || pointer !== e.pointerId) return;
       if (tool === "move") {
+        if(moveOrigin&&!moveDragged){
+          if(Math.hypot(e.clientX-moveOrigin[0],e.clientY-moveOrigin[1])<8)return;
+          moveDragged=true;
+        }
         ox += e.clientX - last[0];
         oy += e.clientY - last[1];
         last = [e.clientX, e.clientY];
@@ -2211,11 +2284,15 @@
     C.onpointerup = (e) => {
       if (pointer !== e.pointerId) return;
       if (tool !== "move" && dragStart) buildBatch(planned(dragStart, cell(e)));
+      else if(tool==="move"&&moveOrigin&&!moveDragged&&Math.hypot(e.clientX-moveOrigin[0],e.clientY-moveOrigin[1])<8)
+        inspectTile(cell(e,false));
+      moveOrigin=null;moveDragged=false;
       down = false;
       pointer = null;
       dragStart = dragEnd = null;
     };
     C.onpointercancel = C.onlostpointercapture = () => {
+      moveOrigin=null;moveDragged=false;
       down = false;
       pointer = null;
       dragStart = dragEnd = null;
