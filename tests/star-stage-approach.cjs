@@ -172,6 +172,7 @@ console.log('Passed first crumble recovery, control-free spring and mushroom bou
    assert.ok(JSON.stringify(got[0])===JSON.stringify(expected[0]),'Stage '+id+' floor coverage changed unexpectedly');
    assert.ok(got[1]===expected[1], 'Stage '+id+' lost or duplicated an enemy');
    assert.ok(got[2]>=expected[2], 'Stage '+id+' entrance lost an active enemy');
+   if(id>1) for(const [x,y] of d.S)for(const [u,v] of d.R)assert.ok(Math.hypot(x-u,y-v)>=21,'Overlapping reward sprites in stage '+id);
  }
  loadVM(1);const a=c.testAobee;a.close();const initial=a.data();
  const land=approachFootprint(initial)[0];
