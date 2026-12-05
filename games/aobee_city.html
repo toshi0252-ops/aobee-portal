@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>AOBEE CITY v2.15.0</title>
+  /><title>AOBEE CITY v2.17.0</title>
   <style>
     * {
       box-sizing: border-box;
@@ -635,7 +635,7 @@
     }
   </style>
   <header>
-    <b>★ AOBEE CITY v2.15.0</b>
+    <b>★ AOBEE CITY v2.17.0</b>
     <span id="stats"></span><button onclick="newCity()">新規都市</button
     ><button onclick="audioSettings()">音設定</button
     ><button onclick="exportCity()">書出</button
@@ -681,6 +681,7 @@
       ><select id="overlay">
         <option value="">通常</option>
         <option value="traffic">交通</option>
+        <option value="access">道路アクセス</option>
         <option value="pollution">公害</option>
         <option value="happy">幸福</option>
         <option value="water">水道</option>
@@ -699,10 +700,10 @@
     ><button onclick="openMap()">全体マップ</button
     ><button onclick="zoom(1.25)">拡大＋</button
     ><button onclick="zoom(.8)">縮小－</button
-    ><button onclick="ox=0;oy=0">原点</button
+    ><button onclick="resetCamera()">原点</button
     ><button onclick="document.body.classList.toggle('hide-panel')">
       情報表示切替</button
-    ><span id="info"></span>
+    ><button id="cityViewToggle" type="button" aria-pressed="false" hidden onclick="switchCityView()">表示：クラシック</button><span id="info"></span>
   </footer>
   <dialog
     id="audioDialog"
@@ -985,9 +986,13 @@
       ><button onclick="openScenarios()">シナリオモード</button
       ><button onclick="startCity('sandbox')">資金無制限モード</button
       ><button data-bgm onclick="toggleMusic(this)">♪ BGM：OFF</button>
-      <small> CITY BUILDING SIMULATION · v2.15.0</small>
+      <small> CITY BUILDING SIMULATION · v2.17.0</small>
     </div>
   </section>
+  <script src="./city/road-access.js?v=walk3"></script>
+  <script src="./city/isometric-terrain.js?v=iso1"></script>
+  <script src="./city/isometric-sprites.js?v=iso1"></script>
+  <script src="./city/isometric-view.js?v=walk3"></script>
   <script>
     const N = 64,
       $ = (id) => document.getElementById(id),
@@ -1003,7 +1008,7 @@
       cash = 20000,
       month = 0,
       speed = 1,
-      tool = "road",
+      tool = "move",
       s = 28,
       ox = 0,
       oy = 0,
@@ -1014,6 +1019,53 @@
       dem = [0.7, 0.5, 0.7],
       net = 0,
       cityScaleCost = 0;
+    const cityViewKey = "aobeeCityViewStyle", isoView = window.AobeeCityView,
+      isoAvailable = !!(isoView && window.AobeeCityIsoTerrain && window.AobeeCityIsoSprites);
+    let useIso = false, viewLastFrame = 0;
+    try {
+      const choice = new URLSearchParams(location.search).get("view");
+      useIso = isoAvailable && (choice ? choice === "dimetric" : localStorage.getItem(cityViewKey) === "dimetric");
+    } catch {}
+    function screenSize() { return [C.clientWidth || C.width,C.clientHeight || C.height]; }
+    function worldFromScreen(px,py) {
+      return useIso ? isoView.unproject(true,px,py,s,ox,oy) : [(px-ox)/s,(py-oy)/s];
+    }
+    function focusWorld(x,y) {
+      const [w,h]=screenSize();
+      const p=useIso ? isoView.project(true,x,y,s) : [x*s,y*s];
+      ox=w/2-p[0];oy=h/2-p[1];viewLastFrame=0;
+    }
+    function setViewLabel() {
+      const b=$("cityViewToggle");
+      b.hidden=!isoAvailable;
+      b.textContent=useIso ? "表示：立体" : "表示：クラシック";
+      b.setAttribute("aria-pressed",String(useIso));
+      b.title="街とセーブはそのまま、見た目を切り替える";
+    }
+    function switchCityView() {
+      if(!isoAvailable||down)return;
+      const [w,h]=screenSize(), p=worldFromScreen(w/2,h/2);
+      useIso=!useIso;
+      focusWorld(...p.map(x=>Math.max(.5,Math.min(N-.5,x))));
+      hoverCell=null;
+      try { localStorage.setItem(cityViewKey,useIso?"dimetric":"classic"); } catch {}
+      setViewLabel();
+    }
+    function resetCamera() {
+      if(useIso)focusWorld(11,9);
+      else ox=oy=0;
+    }
+    function focusBuiltCity() {
+      if(!useIso)return;
+      let minX=N,minY=N,maxX=-1,maxY=-1;
+      grid.forEach((a,i)=>{
+        if(["grass","tree","sea","hill"].includes(a.t))return;
+        const x=i%N,y=(i/N)|0;
+        minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
+      });
+      if(maxX>=0)focusWorld((minX+maxX+1)/2,(minY+maxY+1)/2);
+      else resetCamera();
+    }
     const defs = {
         move: ["移動", 0],
         road: ["道路", 20],
@@ -1068,13 +1120,14 @@
       b.append(icon, document.createTextNode(v[0] + (v[1] ? " $" + v[1] : "")));
       b.onclick = () => {
         tool = k;
-        document
-          .querySelectorAll("#tools button")
-          .forEach((x) => x.classList.remove("on"));
-        b.classList.add("on");
+        document.querySelectorAll("#tools button").forEach((x) => {
+          x.classList.toggle("on", x === b);
+          x.setAttribute("aria-pressed", String(x === b));
+        });
       };
       $("tools").append(b);
       if (k === tool) b.classList.add("on");
+      b.setAttribute("aria-pressed", String(k === tool));
     }
     const categories = {
       基本: ["move", "road", "clear"],
@@ -1110,6 +1163,12 @@
       if (group) showCategory(group, true);
       toolButtons[Object.keys(defs).indexOf(k)].click();
     }
+    function resetCityInput() {
+      if (pointer !== null && C.hasPointerCapture(pointer)) C.releasePointerCapture(pointer);
+      down = false;
+      pointer = last = dragStart = dragEnd = hoverCell = null;
+      selectTool("move");
+    }
     function neighbors(i) {
       let x = i % N,
         y = (i / N) | 0;
@@ -1120,6 +1179,30 @@
         y < N - 1 ? i + N : -1,
       ].filter((x) => x >= 0);
     }
+    // Keep the simulation playable if the optional asset fails to load; fall back
+    // to the previously shipped one-cell frontage, without changing saves.
+    const cityRoadModel=window.AobeeCityTraffic;
+    let zoneRoadDistance=new Int8Array(N*N).fill(-1);
+    function accessMap(seeds){
+      if(cityRoadModel)return cityRoadModel.walkMap(grid,N,seeds);
+      const distance=new Int8Array(grid.length).fill(-1),closest=new Int32Array(grid.length).fill(-1);
+      for(const j of seeds){distance[j]=0;closest[j]=j;}
+      for(const j of seeds)for(const i of neighbors(j))if(distance[i]<0&&
+        !["sea","hill","seawall"].includes(grid[i].t)){distance[i]=1;closest[i]=j;}
+      return {distance,closest};
+    }
+    function poweredRoads(){
+      if(cityRoadModel)return cityRoadModel.powerRoads(grid,N);
+      const q=[],seen=new Set();
+      grid.forEach((a,i)=>{if(a.t==="plant"){q.push(i);seen.add(i)}});
+      for(let k=0;k<q.length;k++)for(const j of neighbors(q[k]))
+        if(!seen.has(j)&&["road","plant"].includes(grid[j].t)){seen.add(j);q.push(j)}
+      return q.filter(i=>grid[i].t==="road");
+    }
+    if(!cityRoadModel)$("overlay").querySelector('[value="access"]').hidden=true;
+    $("overlay").addEventListener("change",e=>{
+      if(e.target.value==="access")$("info").textContent="道路アクセス：水色＝通電道路、緑・黄＝徒歩1〜3マス、赤＝圏外";
+    });
     function recalc() {
       pop = jobs = cap = need = 0;
       let cj = 0;
@@ -1143,20 +1226,6 @@
     function tick() {
       recalc();
       analyze();
-      let powered = new Set(),
-        q = [];
-      grid.forEach((a, i) => {
-        if (a.t === "plant") {
-          powered.add(i);
-          q.push(i);
-        }
-      });
-      for (let j = 0; j < q.length; j++)
-        for (let n of neighbors(q[j]))
-          if (!powered.has(n) && ["road", "plant"].includes(grid[n].t)) {
-            powered.add(n);
-            q.push(n);
-          }
       let order = Array.from({ length: grid.length }, (_, i) => i);
       for (let j = order.length - 1; j > 0; j--) {
         let k = (Math.random() * (j + 1)) | 0;
@@ -1166,9 +1235,7 @@
         let a = grid[i],
           k = ["r", "c", "i"].indexOf(a.t);
         if (k < 0) continue;
-        let ok = neighbors(i).some(
-          (n) => grid[n].t === "road" && powered.has(n),
-        );
+        const ok=zoneRoadDistance[i]>=0;
         if (
           ok &&
           (a.t !== "r" || pop < 120 || local[i].water > 0) &&
@@ -1333,6 +1400,20 @@
         pulse = (Math.sin(now / 420) + 1) / 2,
         dusk = month % 12 >= 9 ? 0.14 : 0;
       hazards = hazards.filter((hazard) => hazard.until > now);
+      if(useIso) {
+        if(now-viewLastFrame>=40){
+          const preview=(dragStart&&dragEnd&&tool!=="move")?planned(dragStart,dragEnd).filter(eligible):[];
+          const price=preview.length*defs[tool][1];
+          const hover=hoverCell&&tool!=="move"&&!dragStart ? hoverCell[1]*N+hoverCell[0] : -1;
+          isoView.draw(g,{w:C.width,h:C.height,grid,N,ox,oy,scale:s,dusk,time:now/1000,local,hazards,
+            overlay:$("overlay").value,target,preview,valid:mode==="sandbox"||cash>=price,hover,
+            hoverValid:hover>=0&&eligible(hover),
+            dragLabel:dragStart&&dragEnd&&tool!=="move"?preview.length+"区画 / $"+(mode==="sandbox"?0:price):""});
+          viewLastFrame=now;
+        }
+        requestAnimationFrame(draw);
+        return;
+      }
       const backdrop = g.createLinearGradient(0, 0, 0, h);
       backdrop.addColorStop(0, "#274b55");
       backdrop.addColorStop(1, "#142e37");
@@ -1939,7 +2020,10 @@
             }
           }
           let mode = $("overlay").value;
-          if (mode && local[i]) {
+          if (mode==="access"&&cityRoadModel&&local[i]){
+            const color=cityRoadModel.color(a,local[i].access);
+            if(color)rect(color,0,0,1,1);
+          } else if (mode && local[i]) {
             let v = local[i][mode];
             rect(
               mode === "water"
@@ -2009,9 +2093,8 @@
       dragEnd = null,
       hoverCell = null;
     function cell(e, clamp = true) {
-      let r = C.getBoundingClientRect(),
-        x = Math.floor((e.clientX - r.left - ox) / s),
-        y = Math.floor((e.clientY - r.top - oy) / s);
+      const r=C.getBoundingClientRect(), p=worldFromScreen(e.clientX-r.left,e.clientY-r.top);
+      const x=Math.floor(p[0]), y=Math.floor(p[1]);
       if (!clamp && (x < 0 || y < 0 || x >= N || y >= N)) return null;
       return [Math.max(0, Math.min(N - 1, x)), Math.max(0, Math.min(N - 1, y))];
     }
@@ -2164,16 +2247,19 @@
       });
       p.strokeStyle = "#fff";
       p.lineWidth = 2;
-      p.strokeRect(
-        (-ox / s) * z,
-        (-oy / s) * z,
-        (C.width / s) * z,
-        (C.height / s) * z,
+      if(useIso){
+        p.beginPath();
+        [[0,0],[C.width,0],[C.width,C.height],[0,C.height]].forEach(([x,y],i)=>{
+          const q=worldFromScreen(x,y);
+          p[i===0?"moveTo":"lineTo"](q[0]*z,q[1]*z);
+        });
+        p.closePath();p.stroke();
+      } else p.strokeRect(
+        (-ox / s) * z,(-oy / s) * z,(C.width / s) * z,(C.height / s) * z,
       );
       c.onclick = (e) => {
         let r = c.getBoundingClientRect();
-        ox = C.width / 2 - ((e.clientX - r.left) / r.width) * N * s;
-        oy = C.height / 2 - ((e.clientY - r.top) / r.height) * N * s;
+        focusWorld(((e.clientX-r.left)/r.width)*N,((e.clientY-r.top)/r.height)*N);
         $("miniDialog").close();
       };
       $("miniDialog").showModal();
@@ -2685,6 +2771,8 @@
         ox = -9 * s;
         oy = 0;
       }
+      resetCityInput();
+      if(useIso)focusBuiltCity();
       recalc();
       ui();
       return true;
@@ -2841,6 +2929,8 @@
         target = -1;
         recalc();
         ui();
+        if(useIso)focusBuiltCity();
+        resetCityInput();
         $("info").textContent = "読み込みました";
         return true;
       } catch (e) {
@@ -2911,8 +3001,7 @@
       if (ids.length) {
         let i = ids[0];
         target = i;
-        ox = C.width / 2 - ((i % N) + 0.5) * s;
-        oy = C.height / 2 - (((i / N) | 0) + 0.5) * s;
+        focusWorld((i%N)+.5,((i/N)|0)+.5);
       }
       $("eventTitle").textContent = title;
       $("eventText").textContent = text;
@@ -3068,18 +3157,20 @@
         fac = [];
       cost = 0;
       tourism = 0;
+      const everyRoad=[];
+      for(let i=0;i<n;i++)if(grid[i].t==="road")everyRoad.push(i);
+      const jobRoad=accessMap(everyRoad).closest;
+      zoneRoadDistance=accessMap(poweredRoads()).distance;
       grid.forEach((a, i) => {
         if (service[a.t]) {
           cost += service[a.t][1];
           fac.push(i);
         }
         if (a.t === "station") stations.push(i);
-        if (["c", "i"].includes(a.t) && a.l)
-          for (let j of neighbors(i))
-            if (grid[j].t === "road" && dist[j] < 0) {
-              dist[j] = 0;
-              q.push(j);
-            }
+        if (["c","i"].includes(a.t)&&a.l){
+          const j=jobRoad[i];
+          if(j>=0&&dist[j]<0){dist[j]=0;q.push(j);}
+        }
       });
       for (let k = 0; k < q.length; k++)
         for (let j of neighbors(q[k]))
@@ -3109,12 +3200,11 @@
       }
       let distance = (i, j) =>
         Math.abs((i % N) - (j % N)) + Math.abs(((i / N) | 0) - ((j / N) | 0));
+      const commuteRoad=accessMap(q).closest;
       grid.forEach((a, i) => {
         if (a.t !== "r" || !a.l) return;
-        let j = neighbors(i)
-          .filter((j) => dist[j] >= 0)
-          .sort((a, b) => dist[a] - dist[b])[0];
-        if (j !== undefined)
+        const j=commuteRoad[i];
+        if (j>=0)
           flow[j] +=
             a.l *
             12 *
@@ -3125,6 +3215,7 @@
         if (parent[i] >= 0) flow[parent[i]] += flow[i];
       }
       local = Array.from({ length: n }, () => ({
+        access: -1,
         water: 0,
         pollution: 0,
         happy: 70,
@@ -3184,13 +3275,14 @@
       let total = 0,
         weight = 0;
       local.forEach((m, i) => {
+        m.access=zoneRoadDistance[i];
         m.pollution = Math.max(0, Math.min(100, m.pollution));
         m.traffic = Math.max(
           0,
           Math.min(
             100,
             Math.round(
-              Math.max(flow[i], ...neighbors(i).map((j) => flow[j])) / 4,
+              Math.max(flow[i],flow[commuteRoad[i]]||0,...neighbors(i).map((j)=>flow[j]))/4,
             ) + effectSum("traffic"),
           ),
         );
@@ -3608,7 +3700,7 @@
       function add(group, priority, k, title, reason, score) {
         let candidates = k
           ? grid
-              .map((a, i) => (empty(i) && near(i) ? i : -1))
+              .map((a, i) => (empty(i) && (["r","c","i"].includes(k)?zoneRoadDistance[i]>=0:near(i)) ? i : -1))
               .filter((i) => i >= 0)
           : [];
         if (k === "road" && !count("road"))
@@ -3794,8 +3886,7 @@
           b.disabled = a.i < 0 || (mode !== "sandbox" && cash < a.price);
           b.onclick = () => {
             target = a.i;
-            ox = C.width / 2 - ((target % N) + 0.5) * s;
-            oy = C.height / 2 - (((target / N) | 0) + 0.5) * s;
+            focusWorld((target%N)+.5,((target/N)|0)+.5);
             selectTool(a.k);
             adviceSpeed = 0;
             $("advisor").close();
@@ -4142,6 +4233,7 @@
       speed = 1;
     }
     $("continueCity").disabled = !localStorage.getItem("aobeeCity01");
+    setViewLabel();
     function titleDraw() {
       if (!titleOpen) return;
       let c = $("skyline"),
