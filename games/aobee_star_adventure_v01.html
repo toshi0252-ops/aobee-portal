@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>あおびー 星降る大冒険 v0.29.9</title>
+<title>あおびー 星降る大冒険 v0.30.0</title>
 <style>
   :root{color-scheme:dark;--sky:#73cef2;--navy:#173b68;--gold:#ffd84a;--panel:rgba(12,35,68,.82)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -65,6 +65,35 @@
    #levelList button.done{background:linear-gradient(#43c698,#17796f)}
    #pausedLevels{z-index:14;left:12%;right:12%;bottom:17%;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
    @media(max-height:410px){.title-panel{padding:10px 14px}.title-panel p{margin-top:6px}.title-panel h1 span{margin-top:4px}.progress-menu{margin-top:6px}.progress-button{font-size:13px;padding:5px 10px;min-width:90px}#clearActions{bottom:max(4%,env(safe-area-inset-bottom))}}
+
+  /* Landscape: artwork and text are separate panels, never a cover layer. */
+  @media (orientation:landscape) {
+    #storyOverlay.open {
+      display:grid;grid-template-columns:minmax(0,1.65fr) minmax(210px,1fr);
+      grid-template-rows:minmax(0,1fr);align-items:stretch;justify-content:stretch;
+      gap:clamp(9px,2vw,28px);
+      padding:max(9px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+              max(9px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+      background:radial-gradient(ellipse at 23% 40%,#1c3851,#06162b 72%);
+    }
+    #storyOverlay::after{display:none}
+    #storyOverlay .story-art {
+      position:relative;inset:auto;min-width:0;min-height:0;width:100%;height:100%;
+      object-fit:contain;object-position:center;animation:none;transform:none;
+    }
+    #storyOverlay .story-card {
+      align-self:center;min-width:0;min-height:0;width:100%;max-height:100%;margin:0;
+      padding:clamp(11px,2.8vh,27px);border-radius:clamp(12px,2vw,22px);
+      overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;
+      background:linear-gradient(145deg,#0d2541,#183957);box-shadow:0 8px 26px #0007;
+    }
+    #storyOverlay .story-card h2{font-size:clamp(22px,4.5vh,37px);line-height:1.15;overflow-wrap:anywhere}
+    #storyOverlay .story-card p{font-size:clamp(13px,2.2vh,18px);line-height:1.58;overflow-wrap:anywhere}
+    #storyOverlay .story-card .story-kicker{margin-top:0;font-size:clamp(11px,1.65vh,15px)}
+    #storyOverlay .story-next{width:100%;min-height:44px;margin:0;font-size:clamp(14px,2vh,18px);touch-action:manipulation}
+    #storyOverlay.art-unavailable.open{grid-template-columns:minmax(210px,540px);justify-content:center}
+    #storyOverlay.art-unavailable .story-art{display:none}
+  }
 </style>
 </head>
 <body>
@@ -83,7 +112,7 @@
     <img class="title-hero" src="../assets/characters/adventure-title-landscape-v2.webp" alt="八つの世界と星の城を望む、あおびー 星降る大冒険 キービジュアル">
     <div class="title-panel"><p class="title-kicker">AOBEE STAR ADVENTURE</p><h1 id="titleMark">あおびー<span>星降る大冒険</span></h1><p>八つに砕けた星の光を取り戻す、<br>小さな勇者の大冒険。</p><button class="start-button" id="startGame">冒険をはじめる<small>音が鳴ります</small></button><div class="progress-menu"><button class="progress-button primary" id="resumeGame" type="button" hidden>続きから</button><button class="progress-button" id="titleLevels" type="button">ステージ選択</button></div></div>
   </section>
-  <section id="storyOverlay" aria-hidden="true" aria-label="物語"><img class="story-art" id="storyArt" alt=""><div class="story-card"><p class="story-kicker" id="storyKicker"></p><h2 id="storyTitle"></h2><p id="storyText"></p><button class="story-next" id="storyNext">冒険を続ける<small>JUMP / GEAR / タップ</small></button></div></section>
+  <section id="storyOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="storyTitle"><img class="story-art" id="storyArt" alt=""><div class="story-card"><p class="story-kicker" id="storyKicker"></p><h2 id="storyTitle"></h2><p id="storyText"></p><button class="story-next" id="storyNext">冒険を続ける<small>JUMP / GEAR / タップ</small></button></div></section>
   <section id="clearActions" aria-label="クリア後の操作" hidden><button id="clearNext" type="button">次のステージへ</button><button id="clearLevels" type="button">ステージ選択</button><button id="clearTitle" type="button">タイトルへ</button></section>
   <section id="pausedLevels" aria-label="ポーズメニュー" hidden><button id="playResume" type="button">冒険に戻る</button><button id="pauseLevels" type="button">ステージ選択</button></section>
   <div id="levelPicker" hidden><section class="debug-window" role="dialog" aria-modal="true" aria-labelledby="levelTitle"><header class="debug-head"><div><strong id="levelTitle">ステージ選択</strong><small id="levelCount"></small></div><button class="debug-close" id="levelClose" type="button" aria-label="閉じる">×</button></header><div id="levelList" class="debug-stages"></div><footer class="debug-foot">クリア済みは何度でも遊べます。進行はこのブラウザに保存されます。</footer></section></div>
@@ -93,7 +122,7 @@
 (()=>{'use strict';
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),msg=document.querySelector('#message');
 const params=new URLSearchParams(location.search),hashParams=new URLSearchParams(location.hash.slice(1)),requestedStage=params.get('stage')||hashParams.get('stage'),stageId=requestedStage||'1';
-const titleScreen=document.querySelector('#titleScreen'),debugOverlay=document.querySelector('#debugOverlay'),debugStages=document.querySelector('#debugStages'),storyOverlay=document.querySelector('#storyOverlay'),storyArt=document.querySelector('#storyArt'),storyKicker=document.querySelector('#storyKicker'),storyTitle=document.querySelector('#storyTitle'),storyText=document.querySelector('#storyText'),storyNext=document.querySelector('#storyNext');titleScreen.hidden=Boolean(requestedStage);const stageUrl=stage=>location.pathname+'?stage='+stage+'&v=0299';debugStages.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{location.href=stageUrl(button.dataset.stage)});const setDebug=open=>{debugOverlay.classList.toggle('open',open);debugOverlay.setAttribute('aria-hidden',String(!open));if(open)document.querySelector('#debugClose').focus()};document.querySelector('#debugClose').onclick=()=>setDebug(false);debugOverlay.addEventListener('pointerdown',e=>{if(e.target===debugOverlay)setDebug(false)});
+const titleScreen=document.querySelector('#titleScreen'),debugOverlay=document.querySelector('#debugOverlay'),debugStages=document.querySelector('#debugStages'),storyOverlay=document.querySelector('#storyOverlay'),storyArt=document.querySelector('#storyArt'),storyKicker=document.querySelector('#storyKicker'),storyTitle=document.querySelector('#storyTitle'),storyText=document.querySelector('#storyText'),storyNext=document.querySelector('#storyNext');titleScreen.hidden=Boolean(requestedStage);const stageUrl=stage=>location.pathname+'?stage='+stage+'&v=0300';debugStages.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{location.href=stageUrl(button.dataset.stage)});const setDebug=open=>{debugOverlay.classList.toggle('open',open);debugOverlay.setAttribute('aria-hidden',String(!open));if(open)document.querySelector('#debugClose').focus()};document.querySelector('#debugClose').onclick=()=>setDebug(false);debugOverlay.addEventListener('pointerdown',e=>{if(e.target===debugOverlay)setDebug(false)});
 const progressKey='aobee-star-adventure.progress.v1';
 function readProgress(){
  try{
@@ -143,7 +172,7 @@ document.querySelector('#titleLevels').onclick=()=>setLevelMenu(true);
 document.querySelector('#clearLevels').onclick=()=>setLevelMenu(true);
 document.querySelector('#pauseLevels').onclick=()=>setLevelMenu(true);
 document.querySelector('#playResume').onclick=()=>togglePause();
-document.querySelector('#clearTitle').onclick=()=>{location.href=location.pathname+'?v=0299'};
+document.querySelector('#clearTitle').onclick=()=>{location.href=location.pathname+'?v=0300'};
 resumeGame.onclick=()=>{const next=nextUncleared();if(next!==null)location.href=stageUrl(next)};
 levelClose.onclick=()=>setLevelMenu(false);
 clearNext.onclick=()=>{if(stage40){if(endingPage===0){endingPage=1;updateClearMenu()}return}location.href=stageUrl(stageIndex+1)};
@@ -3017,7 +3046,7 @@ function drawBossDialogue(){const intro=bossIntroStep>=0,outro=bossOutroStep>=0;
  }
  function drawStunCue(){if(boss.state!=='stunned'||boss.hp<=0)return;const cx=boss.x-camera+boss.w/2;ctx.save();const pulse=.6+.4*Math.sin(performance.now()*.018);ctx.globalAlpha=.3+.22*Math.sin(performance.now()*.018);ctx.strokeStyle='#ffd52f';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,606,boss.w/2+16,12,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=pulse;const bob=Math.sin(performance.now()*.01)*6,ty=boss.y-58+bob;ctx.fillStyle='#ffd52f';ctx.strokeStyle='#7a4b00';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-16,ty);ctx.lineTo(cx+16,ty);ctx.lineTo(cx,ty+22);ctx.closePath();ctx.fill();ctx.stroke();ctx.font='900 25px sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeText('踏め！',cx,ty-12);ctx.fillStyle='#fff';ctx.fillText('踏め！',cx,ty-12);ctx.restore()}
  let endingPage=0;function drawEnding(){const rs=resonanceStars.filter(s=>s.taken).length;ctx.textAlign='center';if(endingPage===0){if(endingGearArt.complete&&endingGearArt.naturalWidth>0)ctx.drawImage(endingGearArt,W/2-390,46,780,520);ctx.fillStyle='#fff';ctx.font='900 24px sans-serif';ctx.fillText('止まっていた星の鼓動が戻った',W/2,612);ctx.fillText('城から七つの世界へ 光が流れ出した',W/2,650);ctx.fillStyle='#9feaff';ctx.font='900 19px sans-serif';}else{if(endingFinaleArt.complete&&endingFinaleArt.naturalWidth>0)ctx.drawImage(endingFinaleArt,W/2-540,50,1080,360);ctx.fillStyle='#ffe04d';ctx.font='900 30px sans-serif';ctx.fillText('はじまりの星が戻った！ 世界に光が満ちた！',W/2,472);ctx.font='900 25px sans-serif';ctx.fillText('帰り道には、もう星の灯りがともってるよ',W/2,522);ctx.fillStyle='#fff';ctx.font='900 20px sans-serif';ctx.fillText(`小さな星　${stars} / 12　共鳴星　${rs} / 3　宝箱　${chestOpen?'発見！':'未発見'}`,W/2,566);ctx.fillStyle='#cfe8ff';ctx.font='700 15px sans-serif';ctx.fillText('企画・物語：葵　WORLD 4・5・6・8 実装：MUSE　遊んでくれて ありがとう！',W/2,606);ctx.fillStyle='#9feaff';ctx.font='900 20px sans-serif';}}  function draw(){ctx.save();if(screenShake>0)ctx.translate((Math.random()-.5)*screenShake,(Math.random()-.5)*screenShake);if(bossRoom){drawBossRoomScene()}else{drawBackground();drawOcean();drawPalace();drawWreck();drawCorals();drawPalaceSpikes();drawCastleLight();drawIcicles();drawDeepLights();drawWorld2Scenery();drawWorld4Scenery();drawWorld5Scenery();drawWorld6Scenery();drawWind();drawLeaves();drawVines();drawTreeVines();drawSpores();drawPoison();const propT=performance.now()/1000;paintCoursePropLayer('back',propT);if(stage1)drawLookoutLift();else drawTerraceBacks();for(const p of platforms){const prop=coursePropSurfaces.get(p);if(prop){paintCourseProp(prop,propT);continue}if(isTerrainTerrace(p)){const x=p.x-camera;if(x<W+100&&x+p.w>-100)drawTerraceFace(p,x);continue}drawPlatform(p);drawWorld2Platform(p);drawWorld4Platform(p);drawWorld5Platform(p);drawWorld6Platform(p)}if(stage40&&!s40.arena)drawS40Ghosts();drawLavaZones();drawBombs();drawConveyors();drawUpdrafts();drawMushroomCaps();drawWorld2Details();paintCoursePropLayer('front',propT);signs.forEach(drawSign);for(const p of platforms)drawEncounterLanding(p,p.x-camera);starItems.forEach(drawStar);resonanceStars.forEach(drawResonance);(stage36||stage37||stage38||stage39||stage40)?enemies.forEach(drawWorld8Enemy):(stage31||stage32||stage33||stage34||stage35)?enemies.forEach(drawSkyEnemy):(stage26||stage27||stage28||stage29||stage30)?enemies.forEach(drawWorld6Enemy):(stage21||stage22||stage23||stage24||stage25)?enemies.forEach(drawWorld5Enemy):(stage16||stage17||stage18||stage19||stage20)?enemies.forEach(drawWorld4Enemy):(stage11||stage12||stage13||stage14||stage15)?enemies.forEach(drawSeaEnemy):(stage6||stage7||stage8||stage9||stage10)?enemies.forEach(drawWorld2Enemy):enemies.forEach(drawEnemy);drawBossGate();drawAvalanche();drawSnowfall();drawEmbers();drawGear();if(stage40)drawS40Nodes();drawCheckpoint();drawChest();drawGoal();drawPlayer();drawWaterFront();drawParticles();drawCaveLights();drawDarkness()}ctx.restore();
- ctx.fillStyle='#ffffffaa';ctx.font='900 17px sans-serif';ctx.textAlign='center';ctx.fillText(`WORLD ${stageNo}　${stageName}　v0.29.9`,W/2,H-18);
+ ctx.fillStyle='#ffffffaa';ctx.font='900 17px sans-serif';ctx.textAlign='center';ctx.fillText(`WORLD ${stageNo}　${stageName}　v0.30.0`,W/2,H-18);
  if((stage5||stage10||stage15||stage20||stage25||stage30||stage35||stage40)&&boss.active&&!boss.dead){ctx.fillStyle='#1b1529d9';ctx.fillRect(W/2-250,22,500,66);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 17px sans-serif';ctx.fillText(stage40?'星を守る大歯車　ノクス・ギア':stage35?'天空の騎士　セレスナイト':stage30?'機械都市の支配者　ギガクロック':stage25?'炎の竜　ヴォルガドラゴン':stage20?'氷の巨人　フロストゴーレム':stage15?'海底宮殿の主　キング・オクト':stage10?'森の女王　フローラ・クイーン':'草原の守護者　グランモール',W/2,45);ctx.fillStyle='#4a2731';ctx.fillRect(W/2-210,57,420,16);ctx.fillStyle=boss.hp<=Math.ceil(boss.maxHp/3)?'#ff594d':'#ffd14a';ctx.fillRect(W/2-210,57,420*(boss.hp/boss.maxHp),16)}
  if(intro>0){ctx.fillStyle=`rgba(7,24,46,${Math.min(.72,intro*.55)})`;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 28px sans-serif';ctx.fillText(`WORLD ${stageNo}`,W/2,H*.38);ctx.fillStyle='#ffe04d';ctx.font='900 60px sans-serif';ctx.fillText(stageName,W/2,H*.49);ctx.fillStyle='#fff';ctx.font='900 20px sans-serif';ctx.fillText(stage40?'はじまりの星を取り戻し、ノクス・ギアを救おう。':stage39?'ベルト、上昇気流、動く足場。城の仕掛けを乗り継ごう。':stage38?'歯車で橋をつなぎ、押し戻すベルトを弱めよう。':stage37?'重力の井戸を登り、迷宮を抜けよう。':stage36?'星屑の回廊を抜け、星の城の奥へ進もう。':stage35?'天空騎士の盾を崩し、王国の星を取り戻そう。':stage34?'星風を渡り、天空城への航路を切り開こう。':stage33?'浮遊島を巡り、星石の橋をつなごう。':stage32?'強風を読み、空の回廊を突破しよう。':stage31?'雲の階段を駆け上がり、天空王国へ向かおう。':stage30?'黒い歯車に操られた支配者を救い、都市の星を取り戻そう。':stage25?'黒い歯車に狂わされた竜を救い、火山の星を取り戻そう。':stage20?'黒い歯車に狂わされた巨人を救おう。':stage15?'宮殿の主を救い、海の星の欠片を取り戻そう。':stage14?'発光生物の光をつなぎ、深海の闇を越えよう。':stage13?'沈没船の船内外を巡り、眠る宝を見つけよう。':stage12?'潮流とサンゴの道を読み、水中迷宮を抜けよう。':stage11?'潮の満ち引きを読み、波打ち際を駆け抜けよう。':stage10?'森の怒りを鎮め、星の欠片を取り戻せ。':stage9?'枝とリフトを駆け、秘密基地を突破しよう。':stage8?'毒沼を見極め、安全な道を切り開こう。':stage7?'跳ねて、舞って、巨大キノコの谷を越えよう。':stage6?'森の声を聞き、ツタと枝の道を見つけよう。':stage5?'大地の怒りを越え、最初の星を取り戻せ。':stage4?'枝を駆け、葉を蹴り、空を目指せ。':stage3?'光の届かない場所ほど、星は強く輝く。':stage2?'風を読めば、空だって道になる。':'小さな勇者の、大きな一歩。',W/2,H*.57)}
  if(finished){const rs=resonanceStars.filter(s=>s.taken).length,perfect=stars===12&&rs===3&&chestOpen;ctx.fillStyle='#07182edb';ctx.fillRect(0,0,W,H);if(stage40){drawEnding()}else{ctx.fillStyle=perfect?'#ffe04d':'#fff';ctx.textAlign='center';ctx.font='900 64px sans-serif';ctx.fillText(stage40?'WORLD 8 CLEAR！':stage35?'WORLD 7 CLEAR！':stage30?'WORLD 6 CLEAR！':stage25?'WORLD 5 CLEAR！':stage20?'WORLD 4 CLEAR！':stage15?'WORLD 3 CLEAR！':stage10?'WORLD 2 CLEAR！':stage5?'WORLD 1 CLEAR！':perfect?'PERFECT CLEAR！':'STAGE CLEAR！',W/2,165);ctx.fillStyle='#fff';ctx.font='900 25px sans-serif';ctx.fillText(`タイム ${finishTime.toFixed(1)}秒`,W/2,245);ctx.fillText(`小さな星　${stars} / 12`,W/2,292);ctx.fillText(`共鳴星　${rs} / 3`,W/2,339);ctx.fillText(`宝箱　${chestOpen?'発見！':'未発見'}`,W/2,386);ctx.fillStyle='#9feaff';ctx.font='900 20px sans-serif';}}
