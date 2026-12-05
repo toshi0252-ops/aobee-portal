@@ -15,6 +15,7 @@ const html=raw.replace(' requestAnimationFrame(t=>{last=t;frame(t)});', ` window
  }},
  progress(){return {cleared:[...cleared],next:nextUncleared(),done:finished,page:endingPage}},
  // Isolated obstacle drill: only set the starting square and time; the player still uses game input.
+ placeForDrill(x,feet,vy){intro=0;Object.assign(player,{x,y:feet-player.h,vx:0,vy,grounded:false,groundPlat:null})},
  drill(x){intro=0;Object.assign(player,{x,y:FLOOR-player.h,vx:0,vy:0,grounded:true,groundPlat:null})},
  landmark(){return {liftY:moving.y,lookout:resonanceStars[1].taken,ground:player.groundPlat?.x??null,below:player.y+player.h>FLOOR}},
 
@@ -44,6 +45,44 @@ function loadVM(s){
 }
 const mode=process.argv[3]||'all';
 
+// This drill uses normal input from spawn; the two accelerations distinguish
+// a dry jump from the first swim stroke without poking at engine internals.
+if(mode==='all'){
+ const lessons=['tide','current','wreck','light','palace','ice','icicle','chase','gust','snow'];
+ for(let id=11;id<=20;id++){
+  loadVM(id);
+  const lesson=lessons[id-11],d=c.testAobee.data();
+  assert.ok(d.P.some(p=>p.lesson===lesson&&p.x<1100&&p.w>=125),
+    'World 3/4 stage '+id+' is missing its distinct early '+lesson+' landing');
+  assert.ok(d.S.length===12&&d.R.length===3,'World 3/4 stage '+id+' reward count changed');
+ }
+ loadVM(11);const a=c.testAobee;a.close();a.ctl({step:400});
+ let jump=false,stomp=false,stone=false,shore=false;
+ for(let i=0;i<900;i++){
+  const state=a.get();
+  if(state.combo>0)stomp=true;
+  if(state.groundPlat===756&&state.on)stone=true;
+  if(state.x>825&&state.feet>430){shore=true;break;}
+  if(state.x>440&&state.on)jump=true;
+  const stoneLip=state.on&&state.x>=686&&state.x<695;
+  a.ctl({right:true,jump:(!stomp&&jump&&state.x<535)||(stomp&&stoneLip)});
+ }
+ assert.ok(shore&&stomp&&stone&&a.get().hearts===3,
+   '3-1 should permit a dry-ground stomp onto the stepping stone before the tide');
+ a.ctl({right:true,step:2});a.ctl({right:true,jump:true});
+ const stroke=a.get();
+ assert.ok(stroke.vy<-260&&stroke.vy>-410&&!stroke.on,
+  'The next jump input at the tide edge should be an upward water stroke, not a normal land jump');
+ loadVM(18);const chase=c.testAobee;chase.close();chase.ctl({step:400});
+ chase.ctl({right:true,step:290});
+ assert.ok(chase.get().on&&chase.get().x===555&&chase.get().vx===0,
+  '4-3’s first ice mound must stop a plain ground run');
+ chase.ctl({right:true,jump:true,step:85});chase.ctl({right:true,step:30});
+ assert.ok(chase.get().on&&chase.get().x>715&&chase.get().x<998&&chase.get().hearts===3,
+  '4-3’s quick normal hop should cross the mound without damage or cutting the floor');
+}
+
+
 function approachFootprint(d){
  const ground=d.P.filter(p=>!p.bridge&&!p.moving&&p.y===610&&p.active!==false&&p.w>0).sort((a,b)=>a.x-b.x);
  const coverage=[];
@@ -54,20 +93,20 @@ function approachFootprint(d){
  }
  return [coverage,d.E.length,d.E.filter(e=>e[0]<1450&&e[8]!==false).length];
 }
-// v0.28.0 (92a480b) baseline: union of ground intervals, enemy count, and
-// live enemies before x=1450. Compare distances as well as counts, since
-// v0.29.0 made some holes four times wider while keeping the same count.
+// Ground intervals and enemy counts for the authored W1–2 courses and the
+// preserved floor footprint for W3–8. Exact intervals guard against regressions
+// that enlarge pits or empty the opening runway while keeping the same count.
 const baseline = [
  [[[0,2110],[2204,4420],[4532,6500]],9,0],
- [[[0,650],[760,1180],[1320,1760],[1900,2420],[2580,3010],[3180,4700],[4800,5300],[5400,6500]],9,2],
- [[[0,620],[760,1170],[1320,1790],[1950,2380],[2520,3040],[3200,4700],[4800,5250],[5350,6500]],9,2],
- [[[0,570],[720,1110],[1270,1680],[1870,2300],[2480,2930],[3100,4700],[4800,5250],[5350,6500]],9,3],
- [[[0,720],[820,1540],[1640,2360],[2460,4700],[4800,6000]],7,2],
- [[[0,850],[950,1450],[1580,2100],[2220,2780],[2900,3500],[3650,4300],[4450,5100],[5250,5900],[6050,7200]],14,2],
- [[[0,760],[900,1420],[1580,2140],[2300,2780],[2940,3540],[3700,4280],[4460,5080],[5260,5820],[6000,7600]],14,2],
- [[[0,700],[880,1360],[1540,2040],[2220,2700],[2880,3400],[3580,4100],[4300,4800],[5000,5520],[5720,6240],[6440,7800]],10,2],
- [[[0,900],[1040,1560],[1700,2220],[2380,2900],[3060,3580],[3740,4260],[4420,4940],[5100,5620],[5780,6300],[6460,8000]],10,2],
- [[[0,720],[820,1540],[1640,2360],[2460,4700],[4800,6000]],9,2],
+ [[[0,1430],[1550,2830],[2990,4140],[4270,6500]],9,2],
+ [[[0,1220],[1360,2470],[2600,4090],[4220,5480],[5590,6500]],9,2],
+ [[[0,1340],[1460,2880],[3020,4890],[5020,6500]],9,2],
+ [[[0,1630],[1740,2390],[2490,6000]],7,2],
+ [[[0,1470],[1580,3450],[3580,4900],[5040,5800],[5930,7200]],14,2],
+ [[[0,1430],[1555,2660],[2810,3500],[3630,5280],[5400,7600]],14,2],
+ [[[0,1050],[1190,2600],[2750,4060],[4210,4900],[5040,6030],[6170,7800]],10,2],
+ [[[0,1450],[1580,2770],[2900,3940],[4070,5590],[5730,8000]],10,2],
+ [[[0,1580],[1700,2350],[2470,6000]],9,2],
  [[[0,880],[1050,1520],[1700,2480],[2710,3230],[3500,4330],[4590,5110],[5380,6000],[6240,7400]],8,2],
  [[[0,8200]],9,2],
  [[[0,8500]],9,2],
@@ -100,6 +139,34 @@ const baseline = [
  [[[0,1150],[1300,3550],[4350,7000]],6,1]
 ];
 if(mode==='all'){
+for(const [id,wait,x,y,want] of [
+ [3,130,575,530,'crumble'],[4,22,600,540,'spring'],[7,22,500,543,'mushroom']
+]){
+ loadVM(id);const a=c.testAobee;a.close();a.placeForDrill(x,y,80);let minVy=0;
+ for(let i=0;i<wait;i++){a.ctl({step:1});minVy=Math.min(minVy,a.get().vy)}
+ if(want==='crumble')assert.ok(a.data().P.some(p=>p.x===535&&p.active===false)&&a.get().feet===610&&a.get().hearts===3,'first crumble falls to its real recovery floor');
+ else assert.ok(minVy<(want==='spring'?-760:-860),'press-free bounce uses the intended leaf/mushroom impulse');
+}
+{
+ loadVM(6);const a=c.testAobee;a.close();a.drill(737);
+ let peak=Infinity;
+ for(let i=0;i<150;i++){a.ctl({jump:i<105,step:1});peak=Math.min(peak,a.get().feet)}
+ assert.ok(peak<420,'hold jump on the first visible vine reaches above a regular jump');
+}
+{
+ loadVM(2);const a=c.testAobee;a.close();a.drill(650);
+ let peak=Infinity;
+ for(let i=0;i<150;i++){a.ctl({jump:i<105,step:1});peak=Math.min(peak,a.get().feet)}
+ assert.ok(peak<470,'first visible wind column changes a regular jump');
+}
+{
+ loadVM(9);const a=c.testAobee;a.close();a.placeForDrill(3972,630,100);
+ a.ctl({step:55});assert.equal(a.get().groundPlat,3938);
+ for(let i=0;i<120&&a.get().x<4135;i++)a.ctl({right:true,jump:i<55,step:1});
+ a.ctl({step:46});assert.ok(a.get().x>=4135&&a.get().hearts===3,'lower creek floor and ordinary jump bring the player back onto the intended route');
+}
+console.log('Passed first crumble recovery, control-free spring and mushroom bounces, wind/vine lift, and treehouse creek escape.');
+
  for(let id=1;id<=40;id++){
    loadVM(id);const a=c.testAobee;const d=a.data();const got=approachFootprint(d), expected=baseline[id-1];
    assert.ok(JSON.stringify(got[0])===JSON.stringify(expected[0]),'Stage '+id+' floor coverage changed unexpectedly');
@@ -187,16 +254,16 @@ if(mode==='all'||mode==='save'){
  assert.equal(elements.get('#clearActions').hidden,true);
  p.crossGoal();assert.ok(p.progress().done);assert.equal(p.progress().next,2);assert.equal(elements.get('#clearActions').hidden,false);
  p.ctl({jump:true,step:8});assert.equal(c.location.href,'','Jump after clear must neither navigate nor retry');
- elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=2&v=0296');
+ elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=2&v=0297');
  loadVM();assert.ok(c.testAobee.progress().cleared.includes(1));assert.equal(elements.get('#resumeGame').textContent,'続きから 1-2');
  elements.get('#titleLevels').onclick();const list=elements.get('#levelList').children;
  assert.equal(list.length,40);assert.ok(!list[0].disabled&&!list[1].disabled&&list[2].disabled);
- list[0].onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=1&v=0296');
+ list[0].onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=1&v=0297');
  loadVM(1);c.testAobee.close();c.testAobee.crossGoal();assert.equal(c.testAobee.progress().next,2,'Replay cannot roll the save back');
  loadVM(5);const boss5=c.testAobee;boss5.close();boss5.crossGoal();while(fifo.length)fifo.shift()();
  assert.equal(elements.get('#clearActions').hidden,true,'World memory precedes clear choices');
  boss5.close();assert.equal(c.location.href,'','Dismiss memory without moving to the next level');
- elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=6&v=0296');
+ elements.get('#clearNext').onclick();assert.equal(c.location.href,'/games/aobee_star_adventure_v01.html?stage=6&v=0297');
  loadVM(40);const final=c.testAobee;final.close();final.crossGoal();while(fifo.length)fifo.shift()();final.close();
  elements.get('#clearNext').onclick();assert.equal(final.progress().page,1);assert.equal(elements.get('#clearNext').hidden,true);
  final.ctl({jump:true,step:8});assert.equal(c.location.href,'','No retry after epilogue');
