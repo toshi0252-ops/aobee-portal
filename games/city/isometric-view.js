@@ -115,7 +115,10 @@
     const selected=q.preview instanceof Set?q.preview:new Set(q.preview);
     for(const f of t){
       const {i,x,y,halfW,halfH}=f;
-      if(q.overlay&&q.local[i]){
+      if(q.overlay==="access"&&g.AobeeCityTraffic&&q.local[i]){
+        const color=g.AobeeCityTraffic.color(q.grid[i],q.local[i].access);
+        if(color)diamond(c,x,y,halfW,halfH,color);
+      }else if(q.overlay&&q.local[i]){
         const v=q.local[i][q.overlay];
         if(Number.isFinite(v))diamond(c,x,y,halfW,halfH,q.overlay==="water"
           ? v?"#28aaff70":"#ee443369"

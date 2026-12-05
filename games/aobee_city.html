@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>AOBEE CITY v2.16.1</title>
+  /><title>AOBEE CITY v2.17.0</title>
   <style>
     * {
       box-sizing: border-box;
@@ -635,7 +635,7 @@
     }
   </style>
   <header>
-    <b>★ AOBEE CITY v2.16.1</b>
+    <b>★ AOBEE CITY v2.17.0</b>
     <span id="stats"></span><button onclick="newCity()">新規都市</button
     ><button onclick="audioSettings()">音設定</button
     ><button onclick="exportCity()">書出</button
@@ -681,6 +681,7 @@
       ><select id="overlay">
         <option value="">通常</option>
         <option value="traffic">交通</option>
+        <option value="access">道路アクセス（3マス）</option>
         <option value="pollution">公害</option>
         <option value="happy">幸福</option>
         <option value="water">水道</option>
@@ -985,12 +986,13 @@
       ><button onclick="openScenarios()">シナリオモード</button
       ><button onclick="startCity('sandbox')">資金無制限モード</button
       ><button data-bgm onclick="toggleMusic(this)">♪ BGM：OFF</button>
-      <small> CITY BUILDING SIMULATION · v2.16.1</small>
+      <small> CITY BUILDING SIMULATION · v2.17.0</small>
     </div>
   </section>
+  <script src="./city/road-access.js?v=walk3"></script>
   <script src="./city/isometric-terrain.js?v=iso1"></script>
   <script src="./city/isometric-sprites.js?v=iso1"></script>
-  <script src="./city/isometric-view.js?v=iso1"></script>
+  <script src="./city/isometric-view.js?v=walk3"></script>
   <script>
     const N = 64,
       $ = (id) => document.getElementById(id),
@@ -1177,6 +1179,30 @@
         y < N - 1 ? i + N : -1,
       ].filter((x) => x >= 0);
     }
+    // Keep the simulation playable if the optional asset fails to load; fall back
+    // to the previously shipped one-cell frontage, without changing saves.
+    const cityRoadModel=window.AobeeCityTraffic;
+    let zoneRoadDistance=new Int8Array(N*N).fill(-1);
+    function accessMap(seeds){
+      if(cityRoadModel)return cityRoadModel.walkMap(grid,N,seeds);
+      const distance=new Int8Array(grid.length).fill(-1),closest=new Int32Array(grid.length).fill(-1);
+      for(const j of seeds){distance[j]=0;closest[j]=j;}
+      for(const j of seeds)for(const i of neighbors(j))if(distance[i]<0&&
+        !["sea","hill","seawall"].includes(grid[i].t)){distance[i]=1;closest[i]=j;}
+      return {distance,closest};
+    }
+    function poweredRoads(){
+      if(cityRoadModel)return cityRoadModel.powerRoads(grid,N);
+      const q=[],seen=new Set();
+      grid.forEach((a,i)=>{if(a.t==="plant"){q.push(i);seen.add(i)}});
+      for(let k=0;k<q.length;k++)for(const j of neighbors(q[k]))
+        if(!seen.has(j)&&["road","plant"].includes(grid[j].t)){seen.add(j);q.push(j)}
+      return q.filter(i=>grid[i].t==="road");
+    }
+    if(!cityRoadModel)$("overlay").querySelector('[value="access"]').hidden=true;
+    $("overlay").addEventListener("change",e=>{
+      if(e.target.value==="access")$("info").textContent="道路アクセス：水色＝通電道路、緑・黄＝徒歩1〜3マス、赤＝圏外";
+    });
     function recalc() {
       pop = jobs = cap = need = 0;
       let cj = 0;
@@ -1200,20 +1226,6 @@
     function tick() {
       recalc();
       analyze();
-      let powered = new Set(),
-        q = [];
-      grid.forEach((a, i) => {
-        if (a.t === "plant") {
-          powered.add(i);
-          q.push(i);
-        }
-      });
-      for (let j = 0; j < q.length; j++)
-        for (let n of neighbors(q[j]))
-          if (!powered.has(n) && ["road", "plant"].includes(grid[n].t)) {
-            powered.add(n);
-            q.push(n);
-          }
       let order = Array.from({ length: grid.length }, (_, i) => i);
       for (let j = order.length - 1; j > 0; j--) {
         let k = (Math.random() * (j + 1)) | 0;
@@ -1223,9 +1235,7 @@
         let a = grid[i],
           k = ["r", "c", "i"].indexOf(a.t);
         if (k < 0) continue;
-        let ok = neighbors(i).some(
-          (n) => grid[n].t === "road" && powered.has(n),
-        );
+        const ok=zoneRoadDistance[i]>=0;
         if (
           ok &&
           (a.t !== "r" || pop < 120 || local[i].water > 0) &&
@@ -2010,7 +2020,10 @@
             }
           }
           let mode = $("overlay").value;
-          if (mode && local[i]) {
+          if (mode==="access"&&cityRoadModel&&local[i]){
+            const color=cityRoadModel.color(a,local[i].access);
+            if(color)rect(color,0,0,1,1);
+          } else if (mode && local[i]) {
             let v = local[i][mode];
             rect(
               mode === "water"
@@ -3144,18 +3157,20 @@
         fac = [];
       cost = 0;
       tourism = 0;
+      const everyRoad=[];
+      for(let i=0;i<n;i++)if(grid[i].t==="road")everyRoad.push(i);
+      const jobRoad=accessMap(everyRoad).closest;
+      zoneRoadDistance=accessMap(poweredRoads()).distance;
       grid.forEach((a, i) => {
         if (service[a.t]) {
           cost += service[a.t][1];
           fac.push(i);
         }
         if (a.t === "station") stations.push(i);
-        if (["c", "i"].includes(a.t) && a.l)
-          for (let j of neighbors(i))
-            if (grid[j].t === "road" && dist[j] < 0) {
-              dist[j] = 0;
-              q.push(j);
-            }
+        if (["c","i"].includes(a.t)&&a.l){
+          const j=jobRoad[i];
+          if(j>=0&&dist[j]<0){dist[j]=0;q.push(j);}
+        }
       });
       for (let k = 0; k < q.length; k++)
         for (let j of neighbors(q[k]))
@@ -3185,12 +3200,11 @@
       }
       let distance = (i, j) =>
         Math.abs((i % N) - (j % N)) + Math.abs(((i / N) | 0) - ((j / N) | 0));
+      const commuteRoad=accessMap(q).closest;
       grid.forEach((a, i) => {
         if (a.t !== "r" || !a.l) return;
-        let j = neighbors(i)
-          .filter((j) => dist[j] >= 0)
-          .sort((a, b) => dist[a] - dist[b])[0];
-        if (j !== undefined)
+        const j=commuteRoad[i];
+        if (j>=0)
           flow[j] +=
             a.l *
             12 *
@@ -3201,6 +3215,7 @@
         if (parent[i] >= 0) flow[parent[i]] += flow[i];
       }
       local = Array.from({ length: n }, () => ({
+        access: -1,
         water: 0,
         pollution: 0,
         happy: 70,
@@ -3260,13 +3275,14 @@
       let total = 0,
         weight = 0;
       local.forEach((m, i) => {
+        m.access=zoneRoadDistance[i];
         m.pollution = Math.max(0, Math.min(100, m.pollution));
         m.traffic = Math.max(
           0,
           Math.min(
             100,
             Math.round(
-              Math.max(flow[i], ...neighbors(i).map((j) => flow[j])) / 4,
+              Math.max(flow[i],flow[commuteRoad[i]]||0,...neighbors(i).map((j)=>flow[j]))/4,
             ) + effectSum("traffic"),
           ),
         );
@@ -3684,7 +3700,7 @@
       function add(group, priority, k, title, reason, score) {
         let candidates = k
           ? grid
-              .map((a, i) => (empty(i) && near(i) ? i : -1))
+              .map((a, i) => (empty(i) && (["r","c","i"].includes(k)?zoneRoadDistance[i]>=0:near(i)) ? i : -1))
               .filter((i) => i >= 0)
           : [];
         if (k === "road" && !count("road"))
