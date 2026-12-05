@@ -19,7 +19,25 @@ const P={
  stone:['#b6cac4','#7d9997','#5b7480'],
  pool:['#7cd6db','#4d9ca9','#36748e'],
  red:['#df846d','#ab514e','#784049'],
+ cream:['#f6e2ba','#d7aa81','#97766c'],
+ lilac:['#d7b6c8','#ac829e','#746388'],
+ mint:['#b5d0ad','#86a98e','#587e7e'],
+ petrol:['#83b3ba','#5d8995','#365c71'],
 };
+const industrialChimneys=[
+ [[-.38,-.36,.61],[-.20,-.37,.84]],
+ [[-.36,-.33,.73],[-.18,-.35,.96]],
+ [[-.38,-.33,.57],[.27,-.33,.91]],
+ [[-.37,-.36,.66],[-.19,-.37,1.02]]
+];
+function variant(seed,index=0){
+ const n=Number.isFinite(seed)?seed|0:index|0;
+ return (Math.imul(n^(n>>>7),0x45d9f3b)>>>16)&3;
+}
+function smokeSources(tile,seed,index){
+ if(tile?.t==='plant')return [[-.39,-.37,.95],[-.21,-.35,.68]];
+ return tile?.t==='i'&&tile.l>=2?industrialChimneys[variant(seed,index)].slice(0,tile.l>=3?2:1):[];
+}
 function drawTile(ctx,tile,x,y,view){
  const type=tile?.t;
  if(!zones.has(type)&&!services.has(type))return false;
@@ -27,7 +45,7 @@ function drawTile(ctx,tile,x,y,view){
  if(!(hw>0&&hh>0))return false;
  const level=Math.max(0,Math.min(3,tile.l|0));
  const seed=Number.isFinite(view.seed)?Math.abs(view.seed|0):((view.index|0)*1597334677)>>>0;
- const v=seed%3;
+ const v=variant(view.seed,view.index);
  const dark=!!view.dusk, lit=dark?'#fff2ae':'#d8f4ef';
  const tiny=hw<11;
  const pt=(u,v,z=0)=>[Math.round(x+(u-v)*hw),Math.round(y+(u+v)*hh-z*hw)];
@@ -100,12 +118,22 @@ function drawTile(ctx,tile,x,y,view){
    }
   }
  }
- function hut(u,v,w,d,wall,roof,h=.23){
+ function hut(u,v,w,d,wall,roof,h=.23,roofType=0){
   shadow(u,v,w,d);box(u,v,w,d,h,wall);
-  const a=u-.028,b=u+w+.028,c=v-.028,e=v+d+.028,V=(c+e)/2,H=h+.155;
-  face([[a,c,h],[b,c,h],[b,V,H],[a,V,H]],roof[0]);
-  face([[a,V,H],[b,V,H],[b,e,h],[a,e,h]],roof[1]);
-  face([[b,c,h],[b,V,H],[b,e,h]],roof[2]);
+  const a=u-.028,b=u+w+.028,c=v-.028,e=v+d+.028,V=(c+e)/2,U=(a+b)/2,H=h+.155;
+  if(roofType===1){
+   face([[a,c,h],[b,c,h],[U,c+.08,H]],roof[0]);
+   face([[a,c,h],[a,e,h],[U,e-.08,H],[U,c+.08,H]],roof[1]);
+   face([[a,e,h],[b,e,h],[U,e-.08,H]],roof[1]);
+   face([[b,c,h],[b,e,h],[U,e-.08,H],[U,c+.08,H]],roof[2]);
+  }else if(roofType===2){
+   trim(a,c,b-a,e-c,.045,roof,h);
+   box(a+.07,c+.07,.14,.13,.045,P.pool,h+.089);
+  }else{
+   face([[a,c,h],[b,c,h],[b,V,H],[a,V,H]],roof[0]);
+   face([[a,V,H],[b,V,H],[b,e,h],[a,e,h]],roof[1]);
+   face([[b,c,h],[b,V,H],[b,e,h]],roof[2]);
+  }
   windows(u,v,w,d,h,2,1,'dark');
  }
  function plaza(c='#a2a18a'){flat(-.44,-.44,.88,.88,c);flat(-.4,-.4,.80,.80,'#c6c3a3')}
@@ -138,54 +166,69 @@ function drawTile(ctx,tile,x,y,view){
  if(zones.has(type)&&!level){reserved();return true}
  if(type==='r'){
   path(-.34,.18,.72,.16,'#c6bc91');
+  const q=[P.cream,P.cement,P.mint,P.lilac][v];
   if(level===1){
-   if(v===1){hut(-.37,-.28,.34,.32,P.cement,P.terra,.22);hut(.05,-.07,.30,.30,P.sand,P.navy,.18)}
-   else {hut(-.30,-.29,.55,.46,P.cement,v===2?P.spruce:P.terra,.24);conifer(.31,.24,.62,v===0)}
+   if(v===1){hut(-.37,-.28,.34,.32,q,P.terra,.22);hut(.05,-.07,.30,.30,P.sand,P.navy,.18,1)}
+   else {const roofs=[P.terra,P.navy,P.spruce,P.petrol];hut(-.30,-.29,.55,.46,q,roofs[v],v===2?.29:.23,v===2?1:v===3?2:0);conifer(.31,.24,.62,v===0)}
   }else if(level===2){
-   shadow(-.34,-.29,.64,.6);trim(-.34,-.29,.38,.52,.68,P.cement);windows(-.34,-.29,.38,.52,.68,2,3);
-   trim(.09,-.22,.29,.45,.39,v===1?P.sand:P.stone);windows(.09,-.22,.29,.45,.39,1,2);
+   shadow(-.34,-.29,.64,.6);
+   const h=[.61,.69,.53,.77][v], d=[.52,.51,.46,.55][v];
+   trim(-.34,-.29,.38,d,h,q);windows(-.34,-.29,.38,d,h,2,3);
+   trim(.09,-.22,.29,.45,v===3?.50:.39,v===1?P.sand:P.stone);windows(.09,-.22,.29,.45,v===3?.50:.39,1,2);
+   if(v===2)box(-.27,-.25,.18,.29,.063,P.spruce,h+.058);
+   else if(!tiny)box(-.28,-.24,.14,.19,.045,v===3?P.forest:P.zinc,h+.06);
    conifer(.31,.32,.5,v===1);
   }else{
    shadow(-.33,-.34,.72,.68);trim(-.34,-.29,.64,.60,.18,P.cement);
-   const q=v===2?P.navy:P.cement, h=v===1?1.45:1.28;
-   trim(-.27,-.27,.46,.46,h,q,.18);windows(-.27,-.27,.46,.46,h,3,6,'two',.18);
-   trim(-.18,-.21,.28,.26,.15,v===1?P.forest:P.zinc,h+.24);
+   const h=[1.19,1.43,1.27,1.59][v], w=[.48,.41,.46,.41][v];
+   trim(-.28,-.27,w,.46,h,q,.18);windows(-.28,-.27,w,.46,h,3,6,'two',.18);
+   if(v===3){trim(.13,-.21,.22,.36,.80,P.lilac,.18);windows(.13,-.21,.22,.36,.80,2,4,'two',.18)}
+   else trim(-.18,-.21,.28,.26,.15,v===1?P.forest:P.zinc,h+.24);
    if(v===2)flagpole(-.03,-.09,.22,h+.39,'#f4a877');
-   if(!tiny)conifer(.29,.29,.51,true);
+   if(!tiny)conifer(.30,.29,.5,true);
   }
  }else if(type==='c'){
   plaza('#829491');
+  const awning=['#d76963','#b475a8','#54aaa0','#d7a354'][v];
   if(level===1){
-   shadow(-.32,-.26,.66,.50);trim(-.32,-.26,.66,.50,.33,P.stone);
-   box(-.33,.19,.67,.11,.07,[v===0?'#d76963':v===1?'#b475a8':'#54aaa0','#eee2bb','#758289'],.21);
-   if(!tiny)for(let j=0;j<4;j++)flat(-.32+j*.17,.19,.075,.11,'#fff1cf',.281);
+   const h=[.33,.36,.29,.40][v],q=[P.stone,P.cream,P.mint,P.brick][v];
+   shadow(-.32,-.26,.66,.50);trim(-.32,-.26,.66,.50,h,q);
+   if(v===2){trim(-.28,-.22,.38,.19,.07,P.pool,h+.05);box(-.10,.19,.37,.11,.07,[awning,'#eee2bb','#758289'],.21);}
+   else {
+    box(-.33,.19,.67,.11,.07,[awning,'#eee2bb','#758289'],.21);
+    if(!tiny)for(let j=0;j<4;j++)flat(-.32+j*.17,.19,.075,.11,'#fff1cf',.281);
+   }
    windows(-.32,-.26,.66,.50,.24,3,1);
   }else if(level===2){
-   shadow(-.36,-.34,.71,.64);trim(-.34,-.30,.68,.56,.62,P.navy);
-   windows(-.34,-.30,.68,.56,.62,3,3);
-   trim(-.27,-.23,.36,.24,.12,P.stone,.67);
+   const h=[.59,.70,.64,.85][v],q=[P.navy,P.brick,P.petrol,P.lilac][v];
+   shadow(-.36,-.34,.71,.64);trim(-.34,-.30,.68,.56,h,q);
+   windows(-.34,-.30,.68,.56,h,3,v===3?4:3);
+   trim(-.27,-.23,v===2?.52:.36,.24,.12,v===2?P.forest:P.stone,h+.05);
    box(.26,-.12,.09,.33,.16,P.gold,.19);
   }else{
    shadow(-.36,-.34,.72,.66);trim(-.37,-.31,.7,.61,.23,P.stone);
-   const h=[1.74,1.97,1.57][v], q=v===1?P.blue:P.glass;
-   trim(-.29,-.29,.48,.47,h,q,.23);windows(-.29,-.29,.48,.47,h,3,8,'dark',.23);
-   trim(-.235,-.245,.37,.35,.09,P.stone,h+.28);
-   if(v!==2){box(-.13,-.13,.17,.17,.18,q,h+.42);wire(-.05,-.05,h+.6,h+.89,'#e9efe2');}
-   else {trim(.22,-.21,.16,.30,.69,P.navy,.23);windows(.22,-.21,.16,.30,.69,1,2,'two',.23)}
+   const h=[1.74,1.92,1.57,1.43][v], q=[P.glass,P.blue,P.petrol,P.lilac][v];
+   const w=v===3?.41:.48,d=v===1?.41:.47;
+   trim(-.29,-.29,w,d,h,q,.23);windows(-.29,-.29,w,d,h,3,8,'dark',.23);
+   trim(-.235,-.245,w-.1,d-.11,.09,P.stone,h+.28);
+   if(v<=1){box(-.13,-.13,.17,.17,.18,q,h+.42);wire(-.05,-.05,h+.6,h+.84,'#e9efe2');}
+   else {const wing=v===3?1.15:.69;trim(.15,-.21,.20,.30,wing,P.navy,.23);windows(.15,-.21,.20,.30,wing,1,v===3?5:3,'two',.23)}
   }
  }else if(type==='i'){
   plaza('#918f86');shadow(-.34,-.28,.67,.58);
-  const h=.24+.065*level,q=v===1?P.sand:P.zinc;
+  const h=.18+.09*level+[0,.065,-.025,.035][v],q=[P.zinc,P.sand,P.brick,P.petrol][v];
+  for(const [u,w,z] of smokeSources(tile,view.seed,view.index))chimney(u,w,z,P.smoke);
   box(-.35,-.24,.70,.51,h,q);
-  for(let j=0;j<level;j++){
-   const u=-.32+j*.216, w=.207;
-   face([[u,-.24,h],[u+w,-.24,h],[u+w,.27,h+.09],[u,.27,h+.09]],j%2?P.smoke[0]:q[0]);
-   face([[u,.27,h],[u+w,.27,h],[u+w,.27,h+.09],[u,.27,h+.09]],P.smoke[1]);
+  const roofCount=v%2===0?level:Math.min(4,level+1);
+  for(let j=0;j<roofCount;j++){
+   const step=.64/roofCount,u=-.32+j*step,w=step-.015;
+   const bump=v===2?.12:.07;
+   face([[u,-.24,h],[u+w,-.24,h],[u+w,.27,h+bump],[u,.27,h+bump]],j%2?P.smoke[0]:q[0]);
+   face([[u,.27,h],[u+w,.27,h],[u+w,.27,h+bump],[u,.27,h+bump]],P.smoke[1]);
   }
   grille(-.35,-.24,.70,.51,h*.68);
-  if(level>1)chimney(-.38,-.36,.61,P.smoke);
-  if(level===3){chimney(-.20,-.37,.84,P.brick);circleBed(.27,-.20,.15,P.zinc,.1,.23)}
-  if(level===1)circleBed(.22,.31,.095,P.zinc,.025,.08);
+  if(level===3||v===2)circleBed(.29,.21,level===3?.135:.085,P.zinc,.04,level===3?.31:.12);
+  if(level===1&&v!==2)circleBed(.22,.31,.095,P.zinc,.025,.08);
  }else if(type==='tree'||type==='forest'){
   conifer(-.18,-.19,.86,v===1);if(!tiny){conifer(.17,-.04,1,v===2);conifer(-.09,.24,.71,v===0)}
  }else if(type==='park'){
@@ -255,5 +298,5 @@ function drawTile(ctx,tile,x,y,view){
  }
  return true;
 }
-global.AobeeCityIsoSprites=Object.freeze({drawTile});
+global.AobeeCityIsoSprites=Object.freeze({drawTile,smokeSources});
 })(window);
