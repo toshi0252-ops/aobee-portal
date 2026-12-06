@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>AOBEE CITY v2.19.1</title>
+  /><title>AOBEE CITY v2.19.2</title>
   <style>
     * {
       box-sizing: border-box;
@@ -664,7 +664,7 @@
   #inspectSummary,#inspectFoot{color:#d6e8f3;font-size:12px}
 </style>
   <header>
-    <b>★ AOBEE CITY v2.19.1</b>
+    <b>★ AOBEE CITY v2.19.2</b>
     <span id="stats"></span><button onclick="newCity()">新規都市</button
     ><button onclick="audioSettings()">音設定</button
     ><button onclick="exportCity()">書出</button
@@ -1024,7 +1024,7 @@
       ><button onclick="openScenarios()">シナリオモード</button
       ><button onclick="startCity('sandbox')">資金無制限モード</button
       ><button data-bgm onclick="toggleMusic(this)">♪ BGM：OFF</button>
-      <small> CITY BUILDING SIMULATION · v2.19.1</small>
+      <small> CITY BUILDING SIMULATION · v2.19.2</small>
     </div>
   </section>
   <script src="./city/road-access.js?v=walk3"></script>
@@ -1242,7 +1242,10 @@
       toolButtons[Object.keys(defs).indexOf(k)].click();
     }
     function resetCityInput() {
-      if (pointer !== null && C.hasPointerCapture(pointer)) C.releasePointerCapture(pointer);
+      // 不正な pointerId では hasPointerCapture 自体が例外を投げるため防御する
+      try {
+        if (pointer !== null && C.hasPointerCapture(pointer)) C.releasePointerCapture(pointer);
+      } catch (e) {}
       down = false;
       pointer = last = dragStart = dragEnd = hoverCell = null;
       moveOrigin=null;moveDragged=false;
@@ -2353,7 +2356,8 @@
     C.onpointerdown = (e) => {
       if (pointer !== null) return;
       pointer = e.pointerId;
-      C.setPointerCapture(e.pointerId);
+      // 捕捉に失敗してもタップ処理は続行する（例外で pointer が残り詰むのを防ぐ）
+      try { C.setPointerCapture(e.pointerId); } catch (err) {}
       down = true;
       last = [e.clientX, e.clientY];
       moveOrigin=tool==="move"?last:null;
@@ -2378,13 +2382,17 @@
     };
     C.onpointerup = (e) => {
       if (pointer !== e.pointerId) return;
-      if (tool !== "move" && dragStart) buildBatch(planned(dragStart, cell(e)));
-      else if(tool==="move"&&moveOrigin&&!moveDragged&&Math.hypot(e.clientX-moveOrigin[0],e.clientY-moveOrigin[1])<8)
-        inspectTile(cell(e,false));
-      moveOrigin=null;moveDragged=false;
-      down = false;
-      pointer = null;
-      dragStart = dragEnd = null;
+      try {
+        if (tool !== "move" && dragStart) buildBatch(planned(dragStart, cell(e)));
+        else if(tool==="move"&&moveOrigin&&!moveDragged&&Math.hypot(e.clientX-moveOrigin[0],e.clientY-moveOrigin[1])<8)
+          inspectTile(cell(e,false));
+      } finally {
+        // 建設処理が例外を投げても入力状態は必ず初期化する
+        moveOrigin=null;moveDragged=false;
+        down = false;
+        pointer = null;
+        dragStart = dragEnd = null;
+      }
     };
     C.onpointercancel = C.onlostpointercapture = () => {
       moveOrigin=null;moveDragged=false;
