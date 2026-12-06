@@ -666,7 +666,7 @@ function resetRace() {
   const ghost = records[courseType] && records[courseType].ghost;
   R = {
     diffKey: key, elapsed: 0, completed: 0, cpNext: 0, n: 0, lapStart: 0, lapTimes: [], lapText: '', lapNotice: 0,
-    boost: 0, driftCharge: 0, driftStage: 0, sideSlip: 0, shake: 0, hitFlash: 0, collisionCooldown: 0, wasOnRoad: true, roadKick: 0,
+    boost: 0, driftCharge: 0, driftStage: 0, driftDir: 0, miniTurboPending: 0, sideSlip: 0, shake: 0, hitFlash: 0, collisionCooldown: 0, wasOnRoad: true, roadKick: 0,
     fallTimer: 0, fallCooldown: 0, fallKind: '', heldItem: null, itemNotice: 0, shield: 0, invincible: 0, spin: 0, itemCooldown: 0,
     steerVisual: 0, rank: 1, rankNotice: 0, rankText: '', rankSeen: false, ghostRec: [], ghostNext: 0, ghost: ghost && ghost.length > 6 ? ghost : null,
   };
@@ -728,7 +728,7 @@ function useItem() {
 function hitPlayer(slow, spinTime, flash) {
   if (R.shield > 0) { R.shield = 0; return false; }
   if (R.invincible > 0) return false;
-  car.v *= slow; R.spin = Math.max(R.spin, spinTime); R.hitFlash = Math.max(R.hitFlash, flash); buzz(60); return true;
+  car.v *= slow; R.spin = Math.max(R.spin, spinTime); cancelMiniTurbo(R); R.hitFlash = Math.max(R.hitFlash, flash); buzz(60); return true;
 }
 function spawnParts(x, y, n, color, speed, life = 0.4) {
   for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = speed * (0.4 + Math.random() * 0.8); parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - speed * 0.4, life, max: life, color, owner: activePlayerSlot }); }
@@ -773,7 +773,7 @@ function respawnToRoad() {
   if (!running || done || countdown > 0 || vsActive) return;
   const n = nearest(car.x, car.y), at = road[n.i], next = road[(n.i + 1) % N_ROAD];
   car.x = at.x; car.y = at.y; car.a = Math.atan2(next.y - at.y, next.x - at.x); car.v = 42; car.idx = n.i;
-  R.sideSlip = 0; R.spin = 0;
+  R.sideSlip = 0; R.spin = 0; cancelMiniTurbo(R);
 }
 function updateFall(dt) {
   R.fallTimer -= dt;
@@ -783,11 +783,18 @@ function updateFall(dt) {
   R.fallCooldown = 2; R.fallKind = ''; R.heldItem = null; R.itemNotice = 0; R.shield = 0; R.invincible = 0; R.spin = 0; R.itemCooldown = 0; bolts = [];
 }
 
+function resetDriftCharge(state) {
+  state.driftCharge = 0; state.driftStage = 0; state.driftDir = 0;
+}
+function cancelMiniTurbo(state) {
+  resetDriftCharge(state); state.miniTurboPending = 0;
+}
 function updatePlayer(dt) {
   const turn = Number(keys.right) - Number(keys.left);
   if (R.spin > 0) car.v *= Math.max(0, 1 - dt * 3);
   nearest(car.x, car.y, car.idx); const onRoad = NR.d < TUNE.roadHalf; car.idx = NR.i;
-  const drifting = keys.drift && car.v > 80;
+  const fastEnough = car.v > 80;
+  const drifting = keys.drift && fastEnough;
 
   // --- 速度 ---
   let target = launch.penalty > 0 ? 0 : keys.brake ? 0 : (keys.accel ? (onRoad ? TUNE.maxSpeed : TUNE.offroadSpeed) : 0);
@@ -806,15 +813,21 @@ function updatePlayer(dt) {
   if (R.roadKick > 0) { car.v = Math.min(TUNE.maxSpeed, car.v + 72 * dt); R.roadKick = Math.max(0, R.roadKick - dt); }
 
   // --- ドリフトとミニターボ（青→橙→桃） ---
-  if (drifting) {
-    R.driftCharge += dt; R.sideSlip += (turn * 19 - R.sideSlip) * Math.min(1, dt * 4.7);
+  const turboAllowed = fastEnough && car.v > 80 && R.spin <= 0 && !keys.brake;
+  const releasedStage = turboAllowed ? R.miniTurboPending : 0;
+  R.miniTurboPending = 0;
+  if (drifting && turboAllowed) {
+    // ステアを戻しても火花は残るが、直進中はチャージしない。
+    if (turn !== 0) {
+      R.driftCharge += dt; R.driftDir = turn;
+    }
+    R.sideSlip += (turn * 19 - R.sideSlip) * Math.min(1, dt * 4.7);
     let stage = 0; DRIFT_STAGES.forEach((s, i) => { if (R.driftCharge >= s.t) stage = i + 1; });
     if (stage > R.driftStage) { sound(520 + stage * 160, 0.1, 'triangle', 0.05); buzz(15); }
     R.driftStage = stage;
-    if (stage > 0 && Math.random() < 0.9) spawnParts(160 + (turn >= 0 ? 1 : -1) * 22 + R.steerVisual * 8, 226, 1, DRIFT_STAGES[stage - 1].color, 82);
+    if (stage > 0 && Math.random() < 0.9) spawnParts(160 + R.driftDir * 22 + R.steerVisual * 8, 226, 1, DRIFT_STAGES[stage - 1].color, 82);
   } else {
-    if (R.driftStage > 0 && turn !== 0) { R.boost = Math.max(R.boost, DRIFT_STAGES[R.driftStage - 1].boost); R.shake = 7; sound(300, 0.28, 'sawtooth', 0.06, 430); buzz(35); spawnParts(160, 224, 12, DRIFT_STAGES[R.driftStage - 1].color, 115, 0.5); }
-    R.driftCharge = 0; R.driftStage = 0; R.sideSlip *= Math.max(0, 1 - dt * 8);
+    resetDriftCharge(R); R.sideSlip *= Math.max(0, 1 - dt * 8);
   }
 
   // --- 操舵・移動 ---
@@ -830,7 +843,13 @@ function updatePlayer(dt) {
   nearest(car.x, car.y, car.idx); car.idx = NR.i; const edgeD = NR.d;
   if ((courseType === 'coast' || courseType === 'star') && edgeD > TUNE.voidEdge && R.fallCooldown <= 0) {
     R.fallKind = courseType === 'coast' ? 'water' : 'space'; R.fallTimer = TUNE.fallTime; car.v = 0; R.shake = 8; R.sideSlip = 0; buzz([60, 30, 120]);
+    clearDriftInput(activePlayerSlot);
     Object.keys(keys).forEach(k => setKey(k, false)); return;
+  }
+  if (releasedStage > 0) {
+    const turbo = DRIFT_STAGES[releasedStage - 1];
+    R.boost = Math.max(R.boost, turbo.boost); R.shake = 7;
+    sound(300, 0.28, 'sawtooth', 0.06, 430); buzz(35); spawnParts(160, 224, 12, turbo.color, 115, 0.5);
   }
 
   // --- レール（反発＋向きを逸らす） ---
@@ -1521,35 +1540,56 @@ function setKey(k, v) {
 function setKey2(k, v) {
   keys2[k] = v; document.querySelectorAll(`[data-vs2="${k}"]`).forEach(b => b.classList.toggle('down', v));
 }
-function releaseAll() { activePointers.clear(); Object.keys(keys).forEach(k => setKey(k, false)); }
-function releaseAll2() { activePointers2.clear(); Object.keys(keys2).forEach(k => setKey2(k, false)); }
+const driftSources = [new Set(), new Set()];
+function setDriftSource(slot, source, pressed, intentional = false) {
+  const sources = driftSources[slot - 1];
+  const state = slot === 1 ? R : P2?.R;
+  const set = slot === 1 ? setKey : setKey2;
+  if (pressed) sources.add(source);
+  else if (!sources.delete(source)) return;
+  set('drift', sources.size > 0);
+  if (!pressed && sources.size === 0 && state) {
+    if (intentional && running && !done && countdown <= 0 && state.fallTimer <= 0 && state.spin <= 0) {
+      state.miniTurboPending = Math.max(state.miniTurboPending, state.driftStage);
+      resetDriftCharge(state);
+    } else cancelMiniTurbo(state);
+  }
+}
+function clearDriftInput(slot) {
+  driftSources[slot - 1].clear();
+  const state = slot === 1 ? R : P2?.R;
+  if (state) cancelMiniTurbo(state);
+  (slot === 1 ? setKey : setKey2)('drift', false);
+}
+function releaseAll() { activePointers.clear(); clearDriftInput(1); Object.keys(keys).forEach(k => setKey(k, false)); }
+function releaseAll2() { activePointers2.clear(); clearDriftInput(2); Object.keys(keys2).forEach(k => setKey2(k, false)); }
 function useItem2() { if (!vsActive || !P2) return; withPlayer(P2,keys2,2,()=>useItem()); }
 for (const b of document.querySelectorAll('[data-key]')) {
   const k=b.dataset.key;
-  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);activePointers.set(e.pointerId,k);if(k==='item')useItem();else setKey(k,true);});
-  for(const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev,e=>{if(activePointers.get(e.pointerId)===k){activePointers.delete(e.pointerId);if(k!=='item')setKey(k,[...activePointers.values()].includes(k));}});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);activePointers.set(e.pointerId,k);if(k==='item')useItem();else if(k==='drift')setDriftSource(1,e.pointerId,true);else setKey(k,true);});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev,e=>{if(activePointers.get(e.pointerId)===k){activePointers.delete(e.pointerId);if(k==='drift')setDriftSource(1,e.pointerId,false,ev==='pointerup');else if(k!=='item')setKey(k,[...activePointers.values()].includes(k));}});
 }
 for (const b of document.querySelectorAll('[data-vs1]')) {
   const k=b.dataset.vs1;
-  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);activePointers.set(e.pointerId,'v1:'+k);if(k==='item')useItem();else setKey(k,true);});
-  for(const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev,e=>{if(activePointers.get(e.pointerId)==='v1:'+k){activePointers.delete(e.pointerId);if(k!=='item')setKey(k,[...activePointers.values()].includes('v1:'+k));}});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);activePointers.set(e.pointerId,'v1:'+k);if(k==='item')useItem();else if(k==='drift')setDriftSource(1,e.pointerId,true);else setKey(k,true);});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev,e=>{if(activePointers.get(e.pointerId)==='v1:'+k){activePointers.delete(e.pointerId);if(k==='drift')setDriftSource(1,e.pointerId,false,ev==='pointerup');else if(k!=='item')setKey(k,[...activePointers.values()].includes('v1:'+k));}});
 }
 for (const b of document.querySelectorAll('[data-vs2]')) {
   const k=b.dataset.vs2;
-  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);activePointers2.set(e.pointerId,k);if(k==='item')useItem2();else setKey2(k,true);});
-  for(const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev,e=>{if(activePointers2.get(e.pointerId)===k){activePointers2.delete(e.pointerId);if(k!=='item')setKey2(k,[...activePointers2.values()].includes(k));}});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);activePointers2.set(e.pointerId,k);if(k==='item')useItem2();else if(k==='drift')setDriftSource(2,e.pointerId,true);else setKey2(k,true);});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev,e=>{if(activePointers2.get(e.pointerId)===k){activePointers2.delete(e.pointerId);if(k==='drift')setDriftSource(2,e.pointerId,false,ev==='pointerup');else if(k!=='item')setKey2(k,[...activePointers2.values()].includes(k));}});
 }
 const KEYMAP_NORMAL={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'brake',ArrowUp:'accel',KeyW:'accel',Space:'drift',KeyE:'item',KeyX:'item',KeyA:'left',KeyD:'right'};
 const KEYMAP_P1={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'brake',ArrowUp:'accel',Space:'drift',KeyE:'item'};
 const KEYMAP_P2={KeyA:'left',KeyD:'right',KeyS:'brake',KeyW:'accel',ShiftLeft:'drift',ShiftRight:'drift',KeyF:'item'};
 window.addEventListener('keydown',e=>{
   if(e.code==='KeyR' && !vsActive){ if(running && !done && countdown<=0){ e.preventDefault(); respawnToRoad(); } return; }
-  if(vsActive && !onlineActive){const k1=KEYMAP_P1[e.code],k2=KEYMAP_P2[e.code];if(k1){e.preventDefault();if(k1==='item'){if(!e.repeat)useItem();}else setKey(k1,true);} if(k2){e.preventDefault();if(k2==='item'){if(!e.repeat)useItem2();}else setKey2(k2,true);} return;}
-  const k=KEYMAP_NORMAL[e.code];if(!k)return;e.preventDefault();if(k==='item'){if(!e.repeat)useItem();}else setKey(k,true);
+  if(vsActive && !onlineActive){const k1=KEYMAP_P1[e.code],k2=KEYMAP_P2[e.code];if(k1){e.preventDefault();if(k1==='item'){if(!e.repeat)useItem();}else if(k1==='drift'){if(!e.repeat)setDriftSource(1,e.code,true);}else setKey(k1,true);} if(k2){e.preventDefault();if(k2==='item'){if(!e.repeat)useItem2();}else if(k2==='drift'){if(!e.repeat)setDriftSource(2,e.code,true);}else setKey2(k2,true);} return;}
+  const k=KEYMAP_NORMAL[e.code];if(!k)return;e.preventDefault();if(k==='item'){if(!e.repeat)useItem();}else if(k==='drift'){if(!e.repeat)setDriftSource(1,e.code,true);}else setKey(k,true);
 });
 window.addEventListener('keyup',e=>{
-  if(vsActive && !onlineActive){const k1=KEYMAP_P1[e.code],k2=KEYMAP_P2[e.code];if(k1){e.preventDefault();if(k1!=='item')setKey(k1,false);} if(k2){e.preventDefault();if(k2!=='item')setKey2(k2,false);} return;}
-  const k=KEYMAP_NORMAL[e.code];if(!k)return;e.preventDefault();if(k!=='item')setKey(k,false);
+  if(vsActive && !onlineActive){const k1=KEYMAP_P1[e.code],k2=KEYMAP_P2[e.code];if(k1){e.preventDefault();if(k1==='drift')setDriftSource(1,e.code,false,true);else if(k1!=='item')setKey(k1,false);} if(k2){e.preventDefault();if(k2==='drift')setDriftSource(2,e.code,false,true);else if(k2!=='item')setKey2(k2,false);} return;}
+  const k=KEYMAP_NORMAL[e.code];if(!k)return;e.preventDefault();if(k==='drift')setDriftSource(1,e.code,false,true);else if(k!=='item')setKey(k,false);
 });
 window.addEventListener('blur',()=>{releaseAll();releaseAll2();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAll();releaseAll2();}});
