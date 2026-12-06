@@ -39,7 +39,7 @@
     frost:{name:'おやすみ結晶',cost:90,range:135,damage:8,rate:.95,slow:.45,color:'#a499ff',desc:'3秒間、敵の移動を遅くする。'},
     shadow:{name:'わるびー',cost:150,range:215,damage:65,rate:1.4,color:'#ee659c',desc:'高威力の一撃。ボスに強い。'}
   };
-  const DIFFICULTY = {easy:{hp:.8,speed:.9,lives:25,reward:1.1},normal:{hp:1,speed:1,lives:20,reward:1},hard:{hp:1.3,speed:1.08,lives:15,reward:1}};
+  const DIFFICULTY = {easy:{hp:.8,speed:.9,lives:25,reward:1.1},normal:{hp:1,speed:1,lives:20,reward:1},hard:{hp:1.45,speed:1.12,lives:15,reward:1}};
   const center = ([c,r]) => ({x:c*CELL+CELL/2,y:r*CELL+CELL/2});
   const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
   function buildPath(points) {
@@ -70,16 +70,16 @@
     upgrade(id){const t=this.towers.find(t=>t.id===id);if(!t||t.level>=3||!['build','wave'].includes(this.state))return false;const cost=this.upgradeCost(t);if(this.money<cost)return false;this.money-=cost;t.spent+=cost;t.level++;this.emit('upgrade',{tower:t});return true;}
     sell(id){const t=this.towers.find(t=>t.id===id);if(!t||!['build','wave'].includes(this.state))return false;const refund=Math.floor(t.spent*.7);this.money+=refund;this.towers=this.towers.filter(x=>x!==t);this.emit('sell',{tower:t,refund});return true;}
     enemyPosition(e){const n=Math.min(this.points.length-2,Math.floor(e.progress/CELL));const a=this.points[n],b=this.points[n+1];const f=Math.min(1,(e.progress-n*CELL)/CELL);return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};}
-    createEnemy(kind,wave){let hp=38+wave*17+this.stage*12,speed=43+wave*1.4,reward=9;let scale=1;
+    createEnemy(kind,wave){let hp=38+wave*30+this.stage*12,speed=43+wave*1.4,reward=9;let scale=1;
       if(kind==='runner'){hp*=.65;speed*=1.7;reward=10;scale=.8;}
-      if(kind==='tank'){hp*=2.6;speed*=.67;reward=19;scale=1.22;}
-      if(kind==='boss'){hp*=11;speed*=.56;reward=90;scale=1.7;}
+      if(kind==='tank'){hp*=2.6;speed*=.67;reward=16;scale=1.22;}
+      if(kind==='boss'){hp*=13;speed*=.56;reward=70;scale=1.7;}
       hp=Math.round(hp*this.diff.hp);return {id:++this.uid,kind,hp,maxHp:hp,speed:speed*this.diff.speed,reward:Math.round(reward*this.diff.reward),scale,progress:0,slowUntil:0,x:this.points[0].x,y:this.points[0].y,hit:0};
     }
     startWave(){if(this.state!=='build'||this.wave>=this.map.waves)return false;
       this.wave++;this.state='wave';this.spawnClock=0;this.spawn=[];
       const count=7+this.wave*2+this.stage*2;
-      for(let i=0;i<count;i++){let kind='blob';if(this.wave>=2&&i%4===2)kind='runner';if(this.wave>=4&&i%5===4)kind='tank';this.spawn.push({at:i*.78,kind});}
+      for(let i=0;i<count;i++){let kind='blob';const mode=this.wave%3;if(mode===2){if(this.wave>=2&&i%3===1)kind='runner';if(this.wave>=6&&i%7===6)kind='tank';}else if(mode===0){if(this.wave>=4&&i%4===3)kind='tank';if(this.wave>=2&&i%6===4)kind='runner';}else{if(this.wave>=2&&i%4===2)kind='runner';if(this.wave>=4&&i%5===4)kind='tank';}this.spawn.push({at:i*.78,kind});}
       if(this.wave%5===0||this.wave===this.map.waves)this.spawn.push({at:count*.78+.5,kind:'boss'});
       this.emit('wave',{wave:this.wave});return true;
     }
@@ -105,9 +105,9 @@
         this.emit('shot',{type:t.type});
       }
       this.enemies=this.enemies.filter(e=>e.hp>0);
-      if(!this.spawn.length&&!this.enemies.length){this.money+=35+this.wave*4;this.score+=100+this.lives*5;
-        if(this.wave>=this.map.waves){this.state='victory';this.score+=this.lives*100;this.emit('victory');}
-        else{this.state='build';this.emit('clear',{bonus:35+this.wave*4});}}
+      if(!this.spawn.length&&!this.enemies.length){this.money+=10+this.wave*1;this.score+=100+this.lives*5;
+        if(this.wave>=this.map.waves){this.state='victory';this.score+=this.lives*100+this.money;this.emit('victory');}
+        else{this.state='build';this.emit('clear',{bonus:10+this.wave*1});}}
     }
     snapshot(){return {stage:this.stage,difficulty:this.difficulty,wave:this.wave,state:this.state,money:this.money,lives:this.lives,score:this.score,kills:this.kills,towers:this.towers.length,enemies:this.enemies.length,pending:this.spawn.length,skillCooldown:this.skillCooldown};}
   }
