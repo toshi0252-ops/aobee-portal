@@ -267,7 +267,8 @@
       .train-btn .tname { font-size: 15px; font-weight: 900; }
       .train-btn .tdesc { font-size: 11.5px; color: var(--ink-soft); line-height: 1.45; }
       .train-btn .teff { margin-left: auto; text-align: right; font-size: 12px; font-weight: 700; color: var(--turf); white-space: nowrap; line-height: 1.6; }
-      @media (prefers-color-scheme: dark) { .train-btn .teff { color: #7cc491; } }
+      .train-btn .trisk { color: #c0392b; font-weight: 900; }
+      @media (prefers-color-scheme: dark) { .train-btn .teff { color: #7cc491; } .train-btn .trisk { color: #ff9d8a; } }
 
       .log-box {
         background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius);
@@ -2099,12 +2100,14 @@ var trainPages = Math.ceil(TRAININGS.length / 4);
 uiTrainPage = clamp(uiTrainPage, 0, trainPages - 1);
 TRAININGS.slice(uiTrainPage * 4, uiTrainPage * 4 + 4).forEach(function (t) {
 var dis = (t.id === 'turf' && h.flags.noTurf);
+var riskNow = trainingInjuryRisk(h, t);
+var riskWarn = (t.injury > 0 && riskNow > t.injury + 1e-9)? '<br><span class="trisk">⚠ 脚元に注意（ケガ約' + Math.round(riskNow * 100) + '%）</span>': '';
 var eff = t.eff;
 if (t.id === 'pool' && h.flags.poolBonus) eff = '疲労回復↑ スタミナ↑';
 if (h.flags.nextTrainingBonus && t.gain && (t.gain.speed || t.gain.stamina || t.gain.guts)) eff += '（星読みで効率UP中）';
 html += '<button type="button" class="train-btn" data-train="' + t.id + '"' + (dis? ' disabled': '') + '>' +
 '<span class="ticon">' + t.icon + '</span><span><span class="tname">' + t.name + '</span><br><span class="tdesc">' + t.desc + (dis? '（長雨で使用不可）': '') + '</span></span>' +
-'<span class="teff">' + esc(eff) + '<br>疲労' + (t.fatigue > 0? '+' + t.fatigue: t.fatigue === -100? '全回復': String(t.fatigue)) + '</span></button>';
+'<span class="teff">' + esc(eff) + '<br>疲労' + (t.fatigue > 0? '+' + t.fatigue: t.fatigue === -100? '全回復': String(t.fatigue)) + riskWarn + '</span></button>';
 });
 html += '</div>';
 html += pagerHTML(uiTrainPage, trainPages, '調教メニュー');
@@ -2126,6 +2129,13 @@ if (optIn) optIn.addEventListener('click', function () { h.flags.skipOpt = false
 var rnow = $('btn-retire-now');
 if (rnow) rnow.addEventListener('click', function () { seasonChoiceMid = true; show('seasonEnd'); });
 }
+function trainingInjuryRisk(h, t) {
+// 怪我リスクの実式（doTraining の判定と調教画面の注意表示で共用）
+// 基本値＋疲労ボーナス（55以上で+0.03、75以上で+0.06）＋2シーズン目以降の年齢ボーナス
+var risk = t.injury + (h.fatigue >= 75? 0.06: h.fatigue >= 55? 0.03: 0);
+if (seasonOf(h) >= 2) risk += (seasonMonthOf(h) >= 7 ? 0.05 : 0.02) + (seasonOf(h) >= 3 ? 0.02 : 0);
+return risk;
+}
 function doTraining(tid) {
 var h = S.horse;
 var t = TRAININGS.filter(function (x) { return x.id === tid;})[0];
@@ -2133,8 +2143,7 @@ var lines = [];
 var bonus = 1 + (h.flags.nextTrainingBonus || 0);
 var poolMul = (tid === 'pool' && h.flags.poolBonus)? 1.6: 1;
 // 怪我判定（2シーズン目以降は年齢でリスクが上がり、後半ほど大きい）
-var risk = t.injury + (h.fatigue >= 75? 0.06: h.fatigue >= 55? 0.03: 0);
-if (seasonOf(h) >= 2) risk += (seasonMonthOf(h) >= 7 ? 0.05 : 0.02) + (seasonOf(h) >= 3 ? 0.02 : 0);
+var risk = trainingInjuryRisk(h, t);
 var injured = Math.random() < risk;
 if (injured) {
 var downStat = pick(['speed', 'stamina', 'guts']);
