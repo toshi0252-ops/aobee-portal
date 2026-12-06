@@ -4,7 +4,7 @@ const c=document.getElementById("c"),x=c.getContext("2d");function R(){let d=Mat
 let start=0,over=0,paused=0,score=0,best=0,f=0,obs=[],its=[],ens=[],pop=[],nextO=80,nextI=100,nextE=170,eff=0,timer=0,combo=0,comboT=0,ready=0,inv=0,newBest=0,shake=0,starInv=0,boots=0,shield=0,wing=0,enemyChain=0,nextPower=720;
 try{best=Number(localStorage.getItem("aobeeBest")||0)||0}catch(e){}
 const p={x:70,y:0,w:46,h:46,vy:0,g:.72,j:-11.2,ground:1,jumps:0,hold:0,hf:0,spin:0,rescues:0},GY=()=>Math.max(200,window.innerHeight-48)-88,FY=()=>GY()-p.h,r=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(r(a,b+1)),spd=()=>Math.max(3,Math.min(9.5,5.2+eff));
-function reset(){score=f=0;obs=[];its=[];ens=[];pop=[];eff=timer=0;combo=0;comboT=0;ready=55;inv=150;newBest=0;shake=0;starInv=boots=wing=enemyChain=0;shield=0;nextPower=ri(600,900);nextO=ri(75,130);nextI=ri(80,140);nextE=ri(150,240);p.y=FY();p.vy=0;p.ground=1;p.jumps=0;p.rescues=0;p.hold=0;p.spin=0;over=0;start=1}
+function reset(){score=f=0;openingGate=0;obs=[];its=[];ens=[];pop=[];eff=timer=0;combo=0;comboT=0;ready=55;inv=150;newBest=0;shake=0;starInv=boots=wing=enemyChain=0;shield=0;nextPower=ri(600,900);nextO=ri(75,130);nextI=ri(80,140);nextE=ri(150,240);p.y=FY();p.vy=0;p.ground=1;p.jumps=0;p.rescues=0;p.hold=0;p.spin=0;over=0;start=1}
 function msg(a,b,s,l=55){pop.push({x:a,y:b,s,l})}
 function down(){if(over||!start){reset();return}if(p.ground){p.vy=p.j;p.ground=0;p.jumps=1;p.hold=1;p.hf=0}else if(p.jumps<2||(p.vy>0&&p.rescues<2)){if(p.vy>0){p.rescues++;p.vy=p.rescues===1?-8.2:-6.2;}else p.vy=-10.2;p.jumps++;p.hold=1;p.hf=0;p.spin=6.28;msg(p.x+35,p.y,p.jumps<=2?"2段ジャンプ!":"レスキュージャンプ!",38)}}function up(){p.hold=0}
 c.addEventListener("pointerdown",e=>{if(paused)return;audioReady();titleAobeeVoice();e.preventDefault();down()});c.addEventListener("pointerup",e=>{e.preventDefault();up()});c.addEventListener("pointercancel",up);
@@ -84,6 +84,42 @@ Object.assign(soundBtn.style,{position:"fixed",right:"14px",top:"14px",zIndex:"9
 function syncSoundBtn(){soundBtn.textContent=sfxOn?"🔊":"🔇";soundBtn.title=sfxOn?"効果音 ON（タップでミュート）":"効果音 OFF（タップでON）";}
 soundBtn.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();sfxOn=!sfxOn;try{localStorage.setItem("aobee_sfx",sfxOn?"on":"off")}catch(err){}if(sfxOn){audioReady();tone(740,.07,"sine",.035,160)}syncSoundBtn();});
 document.body.appendChild(soundBtn); syncSoundBtn();
+// A fixed 15-second route at 60 simulation steps/sec. Arrival frames are measured at
+// the player's front rather than the viewport edge, so the gaps work at every width.
+const OPENING_END=900;
+const OPENING_GATES=[
+  {at:155,h:40,w:32,lesson:"tap",lead:8},
+  {at:380,h:102,w:40,lesson:"hold",lead:17},
+  {at:675,h:40,w:32,lesson:"tap",lead:8},
+  {at:770,h:102,w:40,lesson:"hold",lead:17},
+];
+let openingGate=0;
+function updateOpening(speed){
+  while(openingGate<OPENING_GATES.length&&f>=OPENING_GATES[openingGate].at-90){
+    const gate=OPENING_GATES[openingGate++];
+    const gx=p.x+p.w-5+(gate.at-f+1)*speed;
+    obs.push({x:gx,y:GY()-gate.h,w:gate.w,h:gate.h,lesson:gate.lesson,lead:gate.lead});
+    // A star draws the eye to the path over the crate without changing speed or giving invincibility.
+    its.push({x:gx+gate.w*.45,y:GY()-(gate.lesson==="hold"?151:99),r:18,type:"score",val:100,b:0,openingHeight:gate.lesson==="hold"?151:99});
+  }
+  if(f===OPENING_END){
+    nextO=ri(15,32);nextI=ri(15,28);nextPower=ri(120,220);nextE=ri(65,100);
+  }
+}
+function drawOpeningCue(o){
+  if(o.x>=innerWidth-20||o.x<p.x+10)return;
+  const high=o.lesson==="hold", label=high?"長押し":"タップ";
+  const width=70, px=Math.max(width/2+5,Math.min(innerWidth-width/2-5,o.x+o.w/2));
+  const py=Math.max(57,o.y-(high?70:83));
+  const approach=(o.x-(p.x+p.w-5))/spd();
+  const now=Math.abs(approach-o.lead)<=5;
+  x.save();x.fillStyle=now?"#fff19c":"#103755";x.strokeStyle=high?"#ffd466":"#b5ffd8";
+  x.lineWidth=2;x.beginPath();x.roundRect(px-width/2,py-32,width,27,11);x.fill();x.stroke();
+  x.textAlign="center";x.textBaseline="middle";x.font="bold 15px sans-serif";
+  x.fillStyle=now?"#3f2b12":"#fff";x.fillText(label,px,py-18);
+  x.fillStyle=high?"#ffd466":"#b5ffd8";
+  x.beginPath();x.moveTo(px-6,py-1);x.lineTo(px,py+6);x.lineTo(px+6,py-1);x.fill();x.restore();
+}
 function obstacle(){let q=Math.random(),w=q<.4?r(25,38):q<.8?r(30,45):r(55,90),h=q<.4?r(28,48):q<.8?r(50,78):r(28,44);obs.push({x:innerWidth+30,y:GY()-h,w,h})}
 
 function powerItem(){
@@ -117,10 +153,10 @@ function die(){if(!over){over=1;best=Math.max(best,Math.floor(score));p.hold=0;
 try{localStorage.setItem("aobeeBest",String(best))}catch(e){}
 if(navigator.vibrate)navigator.vibrate(80)}}
 function update(){if(!start||over||paused)return;if(ready>0){ready--;if(ready==20)SFX.go();return}f++;if(p.hold&&p.vy<0&&p.hf<14){p.vy-=.36;p.hf++}p.vy+=p.g;if(wing>0&&p.vy>4.2)p.vy=4.2;p.y+=p.vy;if(p.y>=FY()){const wasAir=!p.ground;if(wasAir&&p.vy>3)msg(p.x+18,FY()+38,"✦",16);p.y=FY();p.vy=0;p.ground=1;p.jumps=0;p.rescues=0;p.hold=0}else p.ground=0;if(p.spin>0)p.spin=Math.max(0,p.spin-.24);if(timer>0&&!--timer)eff=0;let s=spd();
-if(--nextO<=0){obstacle();nextO=ri(72,145)}if(--nextI<=0){item();nextI=ri(85,155)}if(--nextPower<=0){powerItem();nextPower=ri(900,1500)}if(--nextE<=0){let d=Math.min(1,f/3600);if(dangerClear(f<1200?250:190))enemyPattern();nextE=ri(Math.round(225-45*d),Math.round(335-55*d))}
-for(let i=obs.length-1;i>=0;i--){let o=obs[i];o.x-=s;if(hit(p,o))die();if(o.x+o.w<0)obs.splice(i,1)}
+if(f<=OPENING_END)updateOpening(s);else{if(--nextO<=0){obstacle();nextO=ri(72,145)}if(--nextI<=0){item();nextI=ri(85,155)}if(--nextPower<=0){powerItem();nextPower=ri(900,1500)}if(--nextE<=0){let d=Math.min(1,f/3600);if(dangerClear(f<1200?250:190))enemyPattern();nextE=ri(Math.round(225-45*d),Math.round(335-55*d))}}
+for(let i=obs.length-1;i>=0;i--){let o=obs[i];o.x-=s;if(o.lesson)o.y=GY()-o.h;if(hit(p,o))die();if(o.x+o.w<0)obs.splice(i,1)}
 for(let i=ens.length-1;i>=0;i--){let e=ens[i];e.t+=.08;if(e.type=="run"){e.x-=s+1;e.y=GY()-e.h}else if(e.type=="hop"){e.x-=s+.4;e.y=GY()-e.h-Math.abs(Math.sin(e.t))*58}else{e.x-=s+.7;e.y=GY()-125+Math.sin(e.t)*45}if(hit(p,e,6))die();if(e.x+e.w<0)ens.splice(i,1)}
-for(let i=its.length-1;i>=0;i--){let a=its[i];a.x-=s;a.b+=.08;if(ih(a)){if(a.type=="up")SFX.up();else if(a.type=="down")SFX.down();else if(a.type=="gear")SFX.gear();else SFX.star();
+for(let i=its.length-1;i>=0;i--){let a=its[i];a.x-=s;a.b+=.08;if(a.openingHeight)a.y=GY()-a.openingHeight;if(ih(a)){if(a.type=="up")SFX.up();else if(a.type=="down")SFX.down();else if(a.type=="gear")SFX.gear();else SFX.star();
 if(a.type=="starinv"){starInv=300;enemyChain=0;msg(p.x+45,p.y,"★ 無敵!",80)}
 else if(a.type=="boots"){boots=600;msg(p.x+45,p.y,"👟 ふみつけ!",80)}
 else if(a.type=="shield"){shield=1;msg(p.x+45,p.y,"🛡 シールド!",80)}
@@ -274,7 +310,7 @@ function draw(){
   // 障害物：完成絵に合わせた木箱・石ブロック風
   for(let o of obs){
     let grad=x.createLinearGradient(o.x,o.y,o.x+o.w,o.y+o.h);
-    grad.addColorStop(0,"#b98b55");grad.addColorStop(1,"#6c4a31");
+    grad.addColorStop(0,o.lesson==="tap"?"#88c29a":"#b98b55");grad.addColorStop(1,o.lesson==="hold"?"#68422d":o.lesson==="tap"?"#386b55":"#6c4a31");
     x.fillStyle=grad;x.fillRect(o.x,o.y,o.w,o.h);
     x.strokeStyle="#493424";x.lineWidth=2;x.strokeRect(o.x,o.y,o.w,o.h);
     x.strokeStyle="rgba(255,226,166,.55)";
@@ -284,7 +320,14 @@ function draw(){
       x.beginPath();x.moveTo(o.x,o.y);x.lineTo(o.x+o.w,o.y+o.h);
       x.moveTo(o.x+o.w,o.y);x.lineTo(o.x,o.y+o.h);x.stroke();
     }
+    if(o.lesson){
+      x.fillStyle=o.lesson==="hold"?"#ffe091":"#c3f9a9";
+      x.fillRect(o.x+2,o.y+1,o.w-4,4);
+      if(o.lesson==="hold") x.fillRect(o.x+1,o.y+o.h/2,o.w-2,3);
+    }
   }
+
+  if(start&&!over&&ready===0)for(const o of obs)if(o.lesson)drawOpeningCue(o);
 
   for(let e of ens)enemyDraw(e);
 
@@ -380,7 +423,19 @@ function draw(){
     x.fillText("タップでもう一回！",innerWidth/2,Math.max(200,window.innerHeight-48)/2+75);
   }
 }
-(function loop(){update();draw();if(shake>0)x.restore();requestAnimationFrame(loop)})();
+// Keep jump windows and the 15-second opener consistent on 60/90/120 Hz displays.
+const STEP_MS=1000/60;
+let lastFrame=null, carried=0;
+function loop(now){
+  if(lastFrame!==null)carried+=Math.min(4*STEP_MS,Math.max(0,now-lastFrame));
+  lastFrame=now;
+  if(document.hidden)carried=0;
+  while(carried+0.001>=STEP_MS){update();carried-=STEP_MS;}
+  const wasShaking=shake>0;
+  draw();if(wasShaking)x.restore();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
 </script>
 <style id="aobeeMenuStyle">
 #aobeeMenu{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;
