@@ -1,0 +1,68 @@
+// Usage: CHROMIUM_PATH=/path/to/chromium node tests/mix-training-browser.cjs
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root=path.resolve(__dirname,'..');
+const game='/games/AOBEE_MIX_POWER_v2.32_4GAUGE.html';
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png'};
+const server=http.createServer((req,res)=>{
+  const u=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+u.pathname);
+  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end();
+  res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
+  fs.createReadStream(file).pipe(res);
+});
+
+async function main(){
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});
+  try{
+    const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    const errors=[];p.on('pageerror',e=>errors.push(e.message));
+    await p.goto('http://127.0.0.1:'+server.address().port+game);
+    const tap=id=>p.locator('#'+id).tap();
+    const ctl=k=>p.locator('[data-act="'+k+'"]').tap();
+    const tokens=()=>p.locator('#board .cell').allTextContents();
+    const end=()=>p.locator('#trainingEnd.show').waitFor({state:'visible'});
+    await tap('titlePractice');
+    assert.match(await p.locator('#trainingGoal').textContent(),/1 \/ 3.*2 FLOW/);
+    assert.equal(await p.locator('#warubeeBattle').isVisible(),false);
+    assert.equal(await p.locator('#fallState').textContent(),'手動のみ');
+    await p.waitForFunction(()=>document.querySelector('[data-act=drop]').getBoundingClientRect().bottom<=innerHeight);
+    const original=await tokens();
+    await p.waitForTimeout(1100);assert.deepEqual(await tokens(),original);
+    if(process.env.MIX_SCREENSHOTS)await p.screenshot({path:process.env.MIX_SCREENSHOTS+'/practice.png'});
+    await ctl('left');await ctl('drop');await end();
+    assert.equal(await p.locator('#trainingEndTitle').textContent(),'もう一回！');
+    assert.equal(await p.locator('#trainingNext').isVisible(),false);
+    await tap('trainingRetry');assert.deepEqual(await tokens(),original);
+    await ctl('drop');await end();
+    assert.equal(await p.locator('#trainingEndTitle').textContent(),'クリア！');
+    assert.match(await p.locator('#trainingFeedback').textContent(),/2 FLOW/);
+    await tap('trainingNext');
+    assert.match(await p.locator('#trainingGoal').textContent(),/2 \/ 3.*3 FLOW/);
+    await ctl('right');await ctl('cw');await ctl('drop');await end();
+    assert.match(await p.locator('#trainingFeedback').textContent(),/3 FLOW/);
+    await tap('trainingNext');
+    assert.match(await p.locator('#trainingGoal').textContent(),/3 \/ 3.*STAR SPLASH/);
+    assert.equal(await p.locator('#mixText0').textContent(),'92%');
+    assert.equal(await p.locator('#mixText2').textContent(),'84%');
+    await ctl('right');await ctl('drop');await end();
+    assert.match(await p.locator('#trainingFeedback').textContent(),/STAR SPLASH 発動/);
+    assert.equal(await p.locator('#mixText0').textContent(),'0%');
+    assert.equal(await p.locator('#mixText2').textContent(),'0%');
+    assert.equal(await p.locator('#trainingEndTitle').textContent(),'3問クリア！');
+    await tap('trainingTitle');await tap('titleStart');
+    assert.equal(await p.locator('#warubeeBattle').isVisible(),true);
+    assert.equal(await p.locator('#trainingBar').isVisible(),false);
+    assert.equal(await p.locator('#score').textContent(),'0');
+    assert.equal(await p.locator('#mixText0').textContent(),'0%');
+    const firstNormal=await tokens();await p.waitForTimeout(1100);
+    assert.notDeepEqual(await tokens(),firstNormal,'normal drop timer still running');
+    assert.deepEqual(errors,[]);
+    console.log('390px touch: no auto-drop or Warubee in practice; exact retries; 2 FLOW, 3 FLOW, real STAR SPLASH; normal game restored.');
+  } finally { await browser.close(); }
+}
+main().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());
