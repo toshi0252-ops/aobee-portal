@@ -35,7 +35,12 @@ async function main() {
     await page.locator('#tourHeading').filter({ hasText: '星キャッチ！ おわり！' }).waitFor({ state: 'visible', timeout: 68000 });
     const key = 'aobeeRhythmKoboTourProgressV1';
     const saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
-    assert.deepEqual(saved, { version: 1, results: [{ key: 'hoshi', tier: 'いまいち', score: 0 }] });
+    assert.equal(saved.version, 1);
+    assert.equal(saved.results.length, 1);
+    assert.equal(saved.results[0].key, 'hoshi');
+    assert.equal(saved.results[0].tier, 'いまいち');
+    // Not tapping still correctly avoids decoy stars, so the score need not be zero.
+    assert.ok(Number.isFinite(saved.results[0].score) && saved.results[0].score >= 0 && saved.results[0].score < 0.45);
     await page.reload();
     await tap('btnStart');
     const button = page.locator('#btnTour');
