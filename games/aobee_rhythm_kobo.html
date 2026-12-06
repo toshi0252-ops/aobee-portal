@@ -660,6 +660,7 @@
       /* ---------- ツアーモード ---------- */
       .tour-entry { width: min(92vw, 430px); margin-top: 12px; }
       .tour-btn { width: 100%; border: 2.5px solid rgba(255,255,255,.7); font-size: 1.06rem; padding: 13px 16px; line-height: 1.4; }
+      #btnTourRestart { min-height: 44px; margin-top: 6px; }
       .tour-entry-note { margin: 7px 0 0; color: var(--ink-dim); font-weight: 800; font-size: .88rem; line-height: 1.6; }
       .tour-entry-note #tourBestLine { color: var(--gold); }
       #scr-tour, #scr-tour-result { align-items: center; padding: 22px 18px 30px; overflow-y: auto; text-align: center; }
@@ -1317,6 +1318,7 @@
         <p class="title-sub">ツアーで通して遊ぶか、ステージを選んで遊ぼう</p>
         <div class="tour-entry">
           <button class="btn tour-btn" id="btnTour" type="button">★ ツアーモード ― 音楽祭の1日（全6ステージ通し）</button>
+          <button class="btn sub hidden" id="btnTourRestart" type="button">ツアーをはじめから</button>
           <p class="tour-entry-note">ストーリーに沿って全ステージを通して遊ぶモード<span id="tourBestLine"></span></p>
         </div>
         <div class="stage-select" role="group" aria-label="ステージ選択">
@@ -5630,6 +5632,7 @@
     }
     function goMenu() {
       refreshTitleMeta();
+      refreshTourEntry();
       showScreen('scr-menu');
     }
     var STAGE_CARDS = { hoshi: 'cardHoshi', gear: 'cardGear', post: 'cardPost', ika: 'cardIka', bell: 'cardBell', live: 'cardLive' };
@@ -5922,6 +5925,28 @@
     };
     var tour = null; // { idx, results: [{key, tier, score}] }
     var tourNextAction = null;
+    var TOUR_PROGRESS_KEY = 'aobeeRhythmKoboTourProgressV1';
+    function readTourProgress() {
+      try {
+        var data = JSON.parse(store.get(TOUR_PROGRESS_KEY));
+        if (!data || data.version !== 1 || !Array.isArray(data.results) || !data.results.length || data.results.length > TOUR_STAGES.length) return null;
+        return data.results.every(function (r, i) {
+          return r && r.key === TOUR_STAGES[i].key && TIERS.indexOf(r.tier) !== -1 && Number.isFinite(r.score) && r.score >= 0 && r.score <= 1;
+        }) ? data.results : null;
+      } catch (e) { return null; }
+    }
+    function refreshTourEntry() {
+      var saved = readTourProgress();
+      $('btnTour').textContent = !saved ? '★ ツアーモード ― 音楽祭の1日（全6ステージ通し）'
+        : saved.length === TOUR_STAGES.length ? '★ ツアーのつづき：エンディングへ'
+        : '★ ツアーのつづき：' + (saved.length + 1) + '/' + TOUR_STAGES.length + ' ' + TOUR_STAGES[saved.length].name;
+      $('btnTourRestart').classList.toggle('hidden', !saved);
+    }
+    function resumeTour(results) {
+      var complete = results.length === TOUR_STAGES.length;
+      tour = { idx: complete ? TOUR_STAGES.length - 1 : results.length, results: results };
+      if (complete) showTourEnding(); else showTourStageIntro();
+    }
     function openTourStage(key) {
       if (key === 'gear') openGearStage('main');
       else if (key === 'post') openPostStage('main');
@@ -5943,6 +5968,7 @@
       }
       $('btnTourNext').textContent = opts.nextLabel || 'つぎへ';
       $('btnTourRetry').classList.toggle('hidden', !opts.retry);
+      $('btnTourQuit').textContent = tour && tour.results.length ? '中断してタイトルへ' : 'タイトルへ';
       tourNextAction = opts.onNext || null;
       showScreen('scr-tour');
     }
@@ -5975,6 +6001,8 @@
       var prev = tour.results[tour.idx];
       if (!prev || score > prev.score) tour.results[tour.idx] = { key: stage, tier: tier, score: score };
       var kept = tour.results[tour.idx];
+      // Only completed stages are saved. Reloading during a song restarts that song, not the tour.
+      store.set(TOUR_PROGRESS_KEY, JSON.stringify({ version: 1, results: tour.results }));
       sndFanfare();
       showTourPanel({
         progress: 'ツアー ' + (tour.idx + 1) + '/6 ― ' + s.name,
@@ -6035,14 +6063,25 @@
       } else {
         $('tourBestNote').textContent = 'ツアーベスト：' + (prevBest || tier);
       }
+      store.remove(TOUR_PROGRESS_KEY);
       tour = null;
       showScreen('scr-tour-result');
       sndFanfare();
     }
-    $('btnTour').addEventListener('click', function () {
-      initAudio();
+    function beginTourFromMenu() {
       if (store.get('aobeeHoshiCalibMs') === null) openCalib('tour');
       else startTour();
+    }
+    $('btnTour').addEventListener('click', function () {
+      initAudio();
+      var saved = readTourProgress();
+      if (saved) resumeTour(saved); else beginTourFromMenu();
+    });
+    $('btnTourRestart').addEventListener('click', function () {
+      if (!window.confirm('途中のツアーだけを消して、最初から始める？ ベスト記録は残るよ。')) return;
+      store.remove(TOUR_PROGRESS_KEY);
+      initAudio();
+      beginTourFromMenu();
     });
     $('btnTourNext').addEventListener('click', function () {
       if (tourNextAction) { var f = tourNextAction; tourNextAction = null; f(); }
