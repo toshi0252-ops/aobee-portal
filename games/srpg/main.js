@@ -332,6 +332,15 @@ function render() {
   st.foresight = (st.phase === "player" && !st.result) ? E.foreseeThreats(st) : null;
   grid.setHighlights(moveTiles, attackTiles);
   grid.render(st);
+  if (sel?.mode === "inspectEnemy" && st.phase === "player" && !st.result) {
+    const width = st.stage.terrain[0].length;
+    const cells = $("grid").children;
+    const enemy = sel.unit;
+    const tiles = E.enemyThreatTiles(st, enemy);
+    for (const { x, y } of tiles) cells[y * width + x].classList.add("hl-enemy-reach");
+    cells[enemy.y * width + enemy.x].classList.add("hl-enemy-source");
+    sel.hasThreatTiles = tiles.length > 0;
+  }
   renderPanel();
 }
 function targetTiles() {
@@ -361,7 +370,7 @@ function weaponBlockReason(u, w) {
 function renderPanel() {
   if (st.result) return renderResultPanel();
   if (!sel) {
-    let html = "<h3>味方フェイズ (TURN " + st.turn + ")</h3><div class='stat'>味方ユニットをタップして選択。移動→武器→予測→攻撃の順に進みます。ほしコマンドはSPを消費します。</div>";
+    let html = "<h3>味方フェイズ (TURN " + st.turn + ")</h3><div class='stat'>味方ユニットをタップして選択。移動→武器→予測→攻撃の順に進みます。ほしコマンドはSPを消費します。敵をタップすると攻撃範囲が見られます。</div>";
     const fw = st.foresight ? Object.values(st.foresight) : [];
     if (fw.length) html += "<div class='stat' style='color:#fca5a5'>⚠ ティアの予見: " + fw.length + "人が次の敵フェイズで危険" + (fw.some(t => t.lethal) ? "（撃墜の恐れあり！）" : "") + "</div>";
     panel.show(html + "<div class='row'><button id='btn-suspend'>中断してタイトルへ</button></div>");
@@ -370,6 +379,15 @@ function renderPanel() {
   }
   const u = sel.unit;
   let html = panel.unitCard(u);
+  if (sel.mode === "inspectEnemy") {
+    const note = u.passive ? "この敵は行動しません。" : !sel.hasThreatTiles
+      ? "今の配置・武器では攻撃できるマスがありません。"
+      : "しま模様：今の配置で、次の敵フェイズにこの敵が移動して攻撃できるマス。実際の狙い先は味方の配置などで変わります。";
+    panel.show(html + "<div class='stat enemy-range-info' role='status'>" + note +
+      "</div><div class='row'><button id='btn-hide-enemy-range'>範囲を閉じる</button></div>");
+    $("btn-hide-enemy-range").addEventListener("click", () => { sel = null; render(); });
+    return;
+  }
   if (sel.mode === "select") {
     html += "<div class='stat'>青いマスをタップで移動。その場に留まる場合は自分のマスをタップ。</div>";
     panel.show(html);
@@ -458,12 +476,19 @@ function addHoshiButtons(u, mode) {
 function onTapCell(x, y) {
   if (busy || !st || st.result || st.phase !== "player") return;
   const tapped = E.unitAt(st, x, y);
-  if (!sel) {
+  const inspecting = sel?.mode === "inspectEnemy";
+  if (tapped?.side === "enemy" && (!sel || inspecting || sel.mode === "select")) {
+    sel = inspecting && sel.unit === tapped ? null : { unit: tapped, mode: "inspectEnemy" };
+    render();
+    return;
+  }
+  if (!sel || inspecting) {
+    if (inspecting) { sel = null; render(); }
     if (tapped && tapped.side === "ally" && !tapped.acted) {
       sel = { unit: tapped, mode: "select", preMove: { x: tapped.x, y: tapped.y } };
       render();
     } else if (tapped) {
-      panel.show(panel.unitCard(tapped) + "<div class='stat'>" + (tapped.side === "enemy" ? "敵ユニット" : tapped.side === "npc" ? "守る対象" : "行動済み") + "</div>");
+      panel.show(panel.unitCard(tapped) + "<div class='stat'>" + (tapped.side === "npc" ? "守る対象" : "行動済み") + "</div>");
     }
     return;
   }

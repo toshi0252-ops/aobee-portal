@@ -329,6 +329,25 @@
     // counterOnly の武器（汎用敵の反撃用副兵装）は、自分から撃ちには行かず反撃でのみ使う
     return d >= w.min && d <= w.max && atk.en >= (w.en || 0) && atk.morale >= (w.morale || 0) && !w.heal && !w.supply && (!w.counterOnly || forCounter) && comboPartnerOk(st, atk, w);
   }
+  // 現在の配置から、次の敵フェイズにこの敵が攻撃し得るマス。AIの標的選択は予告しない。
+  function enemyThreatTiles(st, enemy) {
+    if (!enemy || enemy.side !== "enemy" || enemy.hp <= 0 || enemy.passive) return [];
+    const weapons = enemy.weapons.filter(w => !w.heal && !w.supply && !w.counterOnly &&
+      enemy.en >= (w.en || 0) && enemy.morale >= (w.morale || 0));
+    if (!weapons.length) return [];
+    const h = st.stage.terrain.length, w = st.stage.terrain[0].length;
+    const origins = computeMoveRange(st, enemy).map(t => ({ ...enemy, x: t.x, y: t.y }));
+    const tiles = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const occupant = unitAt(st, x, y);
+      if (occupant && occupant.side === "enemy") continue;
+      if (!occupant && !Number.isFinite(moveCostAt(st, x, y))) continue;
+      const target = { x, y };
+      if (origins.some(from => dist(from, target) > 0 &&
+          weapons.some(weapon => canUseWeapon(st, from, target, weapon, false)))) tiles.push(target);
+    }
+    return tiles;
+  }
   function chooseStance(st, atk, def) {
     // 敵の防御側: 反撃できる武器があるなら基本は反撃する（スパロボ系の標準挙動）。
     // ただし、この一撃の期待被害で落ちる見込みの時だけ、下の期待値計算で守りの手を選ぶ。
@@ -891,7 +910,7 @@
     if (saved.protectIds) st.protectIds = deepCopyPlain(saved.protectIds);
     return st;
   }
-  const api = { TERRAIN, terrainAt, terrainChar, moveCostAt, terrainBonusFor, dist, createRun, startStage, deployInfo, unitAt, living, computeMoveRange, reachableSet, fogPenalty, hitRate, damage, isShielded, canUseWeapon, comboPartnerOk, forecast, resolveCombat, healAction, supplyAction, applyHoshi, bestWeaponVs, foreseeThreats, enemyPhase, npcPhase, startPlayerPhase, updateResult, buildSave, saveRun, loadRun, SAVE_SLOTS, saveRunToSlot, loadRunFromSlot, saveSlotInfo, serializeState, restoreState, nextStageIndex, stageKey, STAGE_KEYS_V1, KEY_RENAMES_V3, stagePath, stageIntroLines, stageAfterLines, applyStageClear, checkCoreChoice, applyCoreChoice, checkGate, stageLevel, gainExp, MOD_TRACKS, MOD_MAX, MOD_PER, HOSHI_COST, modCost, buyMod, buyPart, equipPart, unequipPart, learnHoshi, calcBonuses };
+  const api = { TERRAIN, terrainAt, terrainChar, moveCostAt, terrainBonusFor, dist, createRun, startStage, deployInfo, unitAt, living, computeMoveRange, reachableSet, fogPenalty, hitRate, damage, isShielded, canUseWeapon, comboPartnerOk, forecast, resolveCombat, healAction, supplyAction, applyHoshi, bestWeaponVs, enemyThreatTiles, foreseeThreats, enemyPhase, npcPhase, startPlayerPhase, updateResult, buildSave, saveRun, loadRun, SAVE_SLOTS, saveRunToSlot, loadRunFromSlot, saveSlotInfo, serializeState, restoreState, nextStageIndex, stageKey, STAGE_KEYS_V1, KEY_RENAMES_V3, stagePath, stageIntroLines, stageAfterLines, applyStageClear, checkCoreChoice, applyCoreChoice, checkGate, stageLevel, gainExp, MOD_TRACKS, MOD_MAX, MOD_PER, HOSHI_COST, modCost, buyMod, buyPart, equipPart, unequipPart, learnHoshi, calcBonuses };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.SRPGEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
