@@ -20,6 +20,9 @@ body.landscape.panel-hidden #panel{display:none}
 .cell{aspect-ratio:1;border:1px solid rgba(255,255,255,.12);position:relative;display:flex;align-items:center;justify-content:center}
 .t-plain{background:#3f6212}.t-path{background:#57534e}.t-gear{background:#581c87}.t-forest{background:#14532d}.t-village{background:#92400e}.t-river{background:#0369a1}.t-water{background:#0e7490}.t-sand{background:#9a7b2d}.t-lamp{background:#a16207}.t-block{background:#1c1917}
 .cell.hl-move{outline:2px solid #38bdf8;outline-offset:-2px;background-image:linear-gradient(rgba(56,189,248,.35),rgba(56,189,248,.35))}
+.cell.hl-enemy-reach::before{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #fbbf24;background:repeating-linear-gradient(135deg,rgba(251,191,36,.38) 0 3px,rgba(120,53,15,.12) 3px 7px)}
+.cell.hl-enemy-source{outline:2px solid #fef3c7;outline-offset:-2px}
+.enemy-range-info{border-left:3px solid #fbbf24;padding-left:8px;color:#fef3c7}
 .cell.hl-attack{outline:2px solid #f87171;outline-offset:-2px;background-image:linear-gradient(rgba(248,113,113,.35),rgba(248,113,113,.35))}
 .chip-unit{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#111;border:2px solid rgba(255,255,255,.7);z-index:2}
 .chip-unit.enemy{border-radius:6px;color:#fff}.chip-unit.boss{border-color:#fbbf24;box-shadow:0 0 6px #fbbf24}
@@ -216,6 +219,6 @@ body.landscape.panel-hidden #panel{display:none}
 <script src="../common/v1/dialog.js"></script>
 <script src="../common/v1/gridmap.js"></script>
 <script src="../common/v1/battle.js"></script>
-<script src="engine.js"></script>
-<script src="main.js"></script>
+<script src="engine.js?v=enemy-range1"></script>
+<script src="main.js?v=enemy-range1"></script>
 </body></html>
