@@ -107,7 +107,7 @@ details.settings .race-options{justify-content:space-between}
     <div id="podium"></div>
     </div><div class="race-setup"><div id="recordLine"></div>
     <div class="race-options"><label for="raceMode">モード</label>
-      <select id="raceMode"><option value="single">シングルレース</option><option value="grandprix">グランプリ（3戦）</option><option value="online">オンラインVS（2台対戦）</option></select></div>
+      <select id="raceMode"><option value="single">シングルレース</option><option value="practice">練習走行（1周）</option><option value="grandprix">グランプリ（3戦）</option><option value="online">オンラインVS（2台対戦）</option></select></div>
     <div class="race-options"><label for="course">コース</label>
       <select id="course"><option value="meadow">あおぞら草原</option><option value="coast">しおかぜ海岸</option><option value="star">ほしぞらサーキット</option></select></div>
     <div id="onlineLobby">
@@ -123,7 +123,7 @@ details.settings .race-options{justify-content:space-between}
     </div>
     <div class="race-options" id="difficultyRow"><label for="difficulty">ライバルの強さ</label>
       <select id="difficulty"><option value="easy">やさしい</option><option value="normal" selected>ふつう</option><option value="hard">むずかしい</option></select></div>
-    <details class="settings"><summary>操作・あそび方</summary><p>スマホ：左親指で左右、右親指でアクセル。DRIFT長押しでミニターボ！ ITEMでアイテムを使おう。</p><p>PC：↑ アクセル ／ ← → ハンドル ／ Space ドリフト ／ E アイテム ／ ↓ ブレーキ ／ R コースに復帰。</p><p>海岸と星空はコース外への落下に注意。グランプリは3コースの合計ポイントで競うよ。</p></details><details class="settings">
+    <details class="settings"><summary>操作・あそび方</summary><p>スマホ：左親指で左右、右親指でアクセル。曲がりながらDRIFTを押し、火花が出たら離してミニターボ。ITEMでアイテムを使おう。</p><p>PC：↑ アクセル ／ ← → ハンドル ／ Space ドリフト ／ E アイテム ／ ↓ ブレーキ ／ R コースに復帰。</p><p>海岸と星空では路肩の矢印が急カーブの目印。コース外への落下に注意。グランプリは3コースの合計ポイントで競うよ。</p></details><details class="settings">
       <summary>⚙ せってい</summary>
       <div class="race-options"><label for="setVolume">音量</label>
         <select id="setVolume"><option value="0">OFF</option><option value="0.5">小</option><option value="1">大</option></select></div>
@@ -163,7 +163,7 @@ details.settings .race-options{justify-content:space-between}
   </div>
 </div>
 
-<script src="../assets/gp-racer-sprites.js?v=47"></script><script src="../assets/gp-turn-client.js?v=46"></script><script src="../assets/gp-connection-diagnostics-v46.js?v=46"></script><script src="../assets/gp-ice-signaling.js?v=45"></script><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="../assets/gp-curve-guides.js?v=1"></script><script src="../assets/gp-racer-sprites.js?v=47"></script><script src="../assets/gp-turn-client.js?v=46"></script><script src="../assets/gp-connection-diagnostics-v46.js?v=46"></script><script src="../assets/gp-ice-signaling.js?v=45"></script><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 (() => {
 'use strict';
@@ -202,6 +202,7 @@ const GP_COURSES = ['meadow', 'coast', 'star'];
 const GP_NAMES = ['あおびー', 'ルビー', 'レモン', 'わるびー'];
 const GP_POINTS = [10, 7, 4, 2];
 const TITLE_TEXT = '3つのコースを、アイテムとドリフトで駆け抜けよう。';
+const PRACTICE_TITLE_TEXT = 'あおぞら草原を、CPU・アイテムなしで1周。次から自己ベストのゴーストと走れるよ。';
 const ONLINE_TITLE_TEXT = 'あおびー VS わるびー。先に3周で勝利！';
 
 const COURSES = {
@@ -235,6 +236,8 @@ const store = {
 };
 const settings = Object.assign({ volume: 1, steer: 1, vibrate: 1, ghost: 1 }, store.get('aobee_gp_settings', {}));
 let records = store.get('aobee_gp_records', {});
+const PRACTICE_RECORD_KEY = 'aobee_gp_practice_meadow_v1';
+let practiceRecord = store.get(PRACTICE_RECORD_KEY, null);
 
 /* =====================================================================
  * 2. DOM参照（毎フレームのquerySelectorを避け、変化時のみ更新）
@@ -296,6 +299,7 @@ let courseType = 'meadow', courseName = '';
 const road = [];
 let boxes = [], traps = [], obstacles = [], rails = [], bolts = [], decor = [];
 let map32 = null, outsideColor = 0, fogGrad = null;
+let curveGuides = null;
 
 function interp(s) {
   s = ((s % 1) + 1) % 1;
@@ -445,18 +449,19 @@ function buildMini() {
 }
 
 function buildCourse() {
-  courseType = el.course.value; const def = COURSES[courseType]; courseName = def.name;
+  courseType = practiceActive ? 'meadow' : el.course.value; const def = COURSES[courseType]; courseName = def.name;
   road.length = 0; boxes = []; traps = []; obstacles = []; rails = []; bolts = []; decor = [];
   for (let i = 0; i < N_ROAD; i++) road.push(def.shape(i / N_ROAD * Math.PI * 2));
   paintMap(courseType); buildScenery(courseType); buildMini();
   outsideColor = rgb32(...def.outside);
   fogGrad = g.createLinearGradient(0, HORIZON - 14, 0, HORIZON + 36);
   fogGrad.addColorStop(0, `rgba(${def.fog},0)`); fogGrad.addColorStop(0.28, `rgba(${def.fog},.6)`); fogGrad.addColorStop(1, `rgba(${def.fog},0)`);
-  for (let i = 0; i < 12; i++) boxes.push(placeOnRoad({ s: (i + 0.5) / 12, lane: i % 2 ? 22 : -22, respawn: 0 }));
+  if (!practiceActive) for (let i = 0; i < 12; i++) boxes.push(placeOnRoad({ s: (i + 0.5) / 12, lane: i % 2 ? 22 : -22, respawn: 0 }));
   // v3.2: 疎なコースサイドマーカー。景色の密度と進行方向の読みやすさを両立。
   for (let i = 0; i < 8; i++) decor.push(placeOnRoad({ s: (i + 0.18) / 8, lane: (i % 2 ? 1 : -1) * 72, kind: courseType === 'star' ? 'holo' : courseType === 'coast' ? 'beacon' : 'flag', seed: i }));
   if (courseType === 'coast') for (let i = 0; i < 18; i++) if (i % 6 < 3) rails.push(placeOnRoad({ s: (i + 0.2) / 18, lane: i % 2 ? 76 : -76 }));
   if (courseType === 'star') for (let i = 0; i < 8; i++) obstacles.push(placeOnRoad({ s: (i + 0.35) / 8, lane: i % 2 ? 25 : -25 }));
+  curveGuides = globalThis.GPCurveGuides?.build(courseType, road, TUNE.roadHalf, [...rails, ...decor]);
 }
 
 /* =====================================================================
@@ -471,6 +476,7 @@ let R = {};                          // 1レース分の状態
 const launch = { pressed: false, early: false, smoke: 0, result: '', notice: 0, penalty: 0 };
 const view = { fov: 1, back: TUNE.camBack, camX: 0, camY: 0, cs: 1, sn: 0 };
 let gpActive = false, gpRound = 0, gpResults = [];
+let practiceActive = false, courseBeforePractice = null;
 let vsActive = false, onlineActive = false, activePlayerSlot = 1, P1 = null, P2 = null;
 let netPeer = null, netConn = null, netRole = '', netRoom = '', netConnected = false, netReady = false, netRemoteReady = false;
 let netEpoch = 0, netTimer = 0, netHelloTimer = 0, stopIceSignaling=()=>{};
@@ -647,6 +653,7 @@ function withPlayer(state, keyState, slot, fn) {
 }
 
 function resetRace() {
+  practiceActive = el.mode.value === 'practice';
   buildCourse();
   const a = road[0], b = road[1];
   car = { x: a.x, y: a.y, a: Math.atan2(b.y - a.y, b.x - a.x), v: 0, idx: 0 };
@@ -656,19 +663,22 @@ function resetRace() {
     { name: 'レモン', color: '#ffd14d', seat: '#c08f12', light: '#fff0a8', speed: 149, seed: 2, tint: 'rgba(255,220,110,.20)', accent: '#ffe45a', badge: 'L', emblem: 'diamond', earTip: '#e2aa18', scarf: '#ffe781', backMark: '#fff2a8' },
     { name: 'わるびー', color: '#5b516f', seat: '#241a32', light: '#ff8585', speed: 143, seed: 3, tint: 'rgba(18,18,30,.72)', accent: '#ff4d78', badge: 'W', emblem: 'bat', earTip: '#151824', scarf: '#4b2137', backMark: '#7f5cff', shell: '#3a3350', rim: '#6f6688', tire: '#11131d', aura: 'rgba(255,80,120,.20)', evil: true },
   ];
-  rivals = defs.map((def, i) => ({
+  rivals = practiceActive ? [] : defs.map((def, i) => ({
     ...def, base: def.speed * d.mult, speed: 0, s: 1 - (i + 1) * 0.009, laps: -1,
     lane: i % 2 === 0 ? -20 : 20, laneTarget: i % 2 === 0 ? -20 : 20, laneTimer: 2 + i,
     item: null, itemWait: 2 + i, shieldTime: 0, boostTime: 0, starTime: 0, stunned: 0, hazardCool: 0, mistake: 0,
     gridDelay: 0, gridBoost: 0, gridSlip: 0, wx: 0, wy: 0,
   }));
   rivals.forEach(r => { const p = lanePos(r.s, r.lane); r.wx = p.x; r.wy = p.y; });
-  const ghost = records[courseType] && records[courseType].ghost;
+  const ghost = (practiceActive ? practiceRecord : records[courseType])?.ghost;
   R = {
     diffKey: key, elapsed: 0, completed: 0, cpNext: 0, n: 0, lapStart: 0, lapTimes: [], lapText: '', lapNotice: 0,
     boost: 0, driftCharge: 0, driftStage: 0, driftDir: 0, miniTurboPending: 0, sideSlip: 0, shake: 0, hitFlash: 0, collisionCooldown: 0, wasOnRoad: true, roadKick: 0,
     fallTimer: 0, fallCooldown: 0, fallKind: '', heldItem: null, itemNotice: 0, shield: 0, invincible: 0, spin: 0, itemCooldown: 0,
-    steerVisual: 0, rank: 1, rankNotice: 0, rankText: '', rankSeen: false, ghostRec: [], ghostNext: 0, ghost: ghost && ghost.length > 6 ? ghost : null,
+    steerVisual: 0, rank: 1, rankNotice: 0, rankText: '', rankSeen: false,
+    ghostRec: practiceActive ? [Math.round(car.x), Math.round(car.y), Math.round(car.a * 100)] : [],
+    ghostNext: practiceActive ? GHOST_DT : 0,
+    ghost: Array.isArray(ghost) && ghost.length > 6 ? ghost : null,
   };
 
   onlineActive = el.mode.value === 'online'; vsActive = onlineActive;
@@ -889,6 +899,7 @@ function updatePlayer(dt) {
 function lapComplete() {
   R.completed++; R.cpNext = 0;
   const lt = R.elapsed - R.lapStart; R.lapStart = R.elapsed; R.lapTimes.push(lt);
+  if (practiceActive) { finishPractice(); return; }
   R.lapText = R.completed >= LAPS ? '' : `LAP ${R.completed}  ${fmt(lt)}`; R.lapNotice = 2.2;
   if (R.completed < LAPS) sound(660, 0.2, 'triangle', 0.06, 200);
   if (R.completed >= LAPS) { if (onlineActive) finishOnline(true, R.elapsed); else if (vsActive) finishVs(activePlayerSlot); else finishRace(); }
@@ -1016,6 +1027,7 @@ function update(dt) {
   R.elapsed += dt; tickTimers(dt);
   if (R.fallTimer > 0) updateFall(dt); else updatePlayer(dt);   // 落下中もライバルとタイマーは止めない
   if (done) return;
+  if (practiceActive) { recordGhostFrame(); return; }
   updateRivals(dt);
   const newRank = computeRank();
   if (R.rankSeen && newRank !== R.rank && R.elapsed > 1.2) {
@@ -1024,7 +1036,10 @@ function update(dt) {
     if (newRank < R.rank) { sound(760, 0.12, 'triangle', 0.04, 180); R.shake = Math.max(R.shake, 2); }
   }
   R.rank = newRank; R.rankSeen = true;
-  // ゴースト記録
+  recordGhostFrame();
+}
+
+function recordGhostFrame() {
   if (R.elapsed >= R.ghostNext) { R.ghostRec.push(Math.round(car.x), Math.round(car.y), Math.round(car.a * 100)); R.ghostNext += GHOST_DT; }
 }
 
@@ -1070,6 +1085,19 @@ function finishVs(slot) {
   showConfetti(); el.start.textContent = 'もう一度対戦'; updateRecordLine();
 }
 
+function finishPractice() {
+  const previousBest = practiceRecord?.best;
+  const newBest = !previousBest || R.elapsed < previousBest;
+  if (newBest) {
+    recordGhostFrame();
+    practiceRecord = { best: R.elapsed, ghost: R.ghostRec };
+    store.set(PRACTICE_RECORD_KEY, practiceRecord);
+  }
+  done = true; running = false; releaseAll();
+  showPanel('🏁 練習走行 完走！', `<div class="result-card"><div class="result-laps">あおぞら草原 · 1周</div><div class="result-time">${fmt(R.elapsed)}</div><div class="result-best">${newBest ? '🏆 練習ベスト更新！' : '練習ベスト ' + fmt(previousBest)}</div><div class="result-laps">次は自己ベストのゴーストと走れるよ。</div></div>`);
+  el.start.textContent = 'もう一周走る'; updateRecordLine();
+}
+
 function finishRace() {
   const rank = computeRank(), result = saveRecords();
   if (gpActive) { finishGpRound(result); return; }
@@ -1113,6 +1141,10 @@ function finishGpRound(result) {
 }
 function updateRecordLine() {
   if (el.mode.value === 'online') { el.record.textContent = netRoom ? `🌐 ONLINE VS · ROOM ${netRoom} · 3 LAPS` : '🌐 ONLINE VS · 2 DEVICES · 3 LAPS'; return; }
+  if (el.mode.value === 'practice') {
+    el.record.textContent = practiceRecord?.best ? `⏱ 練習ベスト ${fmt(practiceRecord.best)}` : '練習の記録はまだありません';
+    return;
+  }
   const rec = records[el.course.value];
   el.record.textContent = rec && rec.best ? `🏁 コースレコード ${fmt(rec.best)} ／ ベストラップ ${fmt(rec.bestLap)}` : 'このコースの記録はまだありません';
 }
@@ -1296,6 +1328,14 @@ function drawSprites() {
   for (const t of traps) pushSprite('banana', t.x, t.y, t);
   for (const b of bolts) pushSprite('bolt', b.x, b.y, b);
   for (const d of decor) pushSprite('marker', d.x, d.y, d);
+  if (curveGuides) {
+    const apex = GPCurveGuides.nextApex(curveGuides, car.idx);
+    for (const sign of curveGuides.signs) {
+      if (sign.apex === apex && GPCurveGuides.isAhead(curveGuides, sign, car.idx, view.cs, view.sn)) {
+        pushSprite('curveGuide', sign.x, sign.y, sign);
+      }
+    }
+  }
   for (const e of rivalEffects) { const q = interp(e.s); pushSprite('spark', q.x, q.y, e); }
   for (const r of rivals) pushSprite('rival', r.wx, r.wy, r);
   if (vsActive && P2) {
@@ -1306,7 +1346,7 @@ function drawSprites() {
   sprites.sort((a, b) => b.dist - a.dist);
   const t = R.elapsed || 0;
   for (const s of sprites) {
-    const size = Math.min(64, (s.kind === 'crystal' ? 14 : s.kind === 'post' ? 11 : s.kind === 'marker' ? 10 : s.kind === 'rival' || s.kind === 'ghost' || s.kind === 'vsOpponent' ? 8 : 9) * s.k);
+    const size = Math.min(64, (s.kind === 'curveGuide' ? 17 : s.kind === 'crystal' ? 14 : s.kind === 'post' ? 11 : s.kind === 'marker' ? 10 : s.kind === 'rival' || s.kind === 'ghost' || s.kind === 'vsOpponent' ? 8 : 9) * s.k);
     if (size < 1.5) continue;
     if (s.kind === 'box') drawBox(g, s.x, s.y, size, t, s.ref.s * 40);
     else if (s.kind === 'banana') drawBanana(g, s.x, s.y, size);
@@ -1314,6 +1354,7 @@ function drawSprites() {
     else if (s.kind === 'post') drawPost(g, s.x, s.y, size);
     else if (s.kind === 'bolt') drawBolt(g, s.x, s.y, size);
     else if (s.kind === 'marker') drawMarker(g, s.x, s.y, size, s.ref);
+    else if (s.kind === 'curveGuide') GPCurveGuides.draw(g, s.x, s.y, size, s.ref);
     else if (s.kind === 'spark') { g.fillStyle = '#fff2a0'; g.font = `bold ${Math.max(8, size)}px sans-serif`; g.fillText('✦', s.x - size / 2, s.y - size); }
     else if (s.kind === 'ghost') { g.globalAlpha = 0.45; shadow(g, s.x, s.y, size * 1.2); drawRival(g, s.x, s.y, size * 1.15, { color: '#17cfff', seed: 0 }); g.globalAlpha = 1; }
     else if (s.kind === 'vsOpponent') {
@@ -1454,12 +1495,13 @@ function drawOverlay() {
   ctx.beginPath(); ctx.arc(clamp(mx(car), 474, 620), clamp(my(car), 56, 183), 5.5, 0, Math.PI * 2); ctx.fillStyle = '#17cfff'; ctx.fill(); ctx.strokeStyle = '#07182b'; ctx.lineWidth = 2; ctx.stroke();
 
   ctx.fillStyle = '#132c4bd9'; ctx.fillRect(12, 45, 185, 35); ctx.font = 'bold 17px system-ui'; ctx.fillStyle = '#fff'; ctx.textAlign = 'start';
-  ctx.fillText(R.heldItem ? ITEM_NAMES[R.heldItem] : 'ITEM なし', 22, 69);
+  ctx.fillText(practiceActive ? (R.ghost && settings.ghost ? '自己ベストゴースト' : '練習走行') : (R.heldItem ? ITEM_NAMES[R.heldItem] : 'ITEM なし'), 22, 69);
   if (R.hitFlash > 0) { ctx.fillStyle = `rgba(255,85,75,${R.hitFlash * 0.65})`; ctx.fillRect(0, 0, 640, 480); }
   drawSpeedometer();
 
   const turn = upcomingTurn();
-  if (running && countdown <= 0 && car.v > 85 && turn.strength > 0.22) {
+  const boardReadable = sprites.some(s => s.kind === 'curveGuide' && s.k >= 0.37 && s.x > 22 && s.x < 298);
+  if (!boardReadable && running && countdown <= 0 && car.v > 85 && turn.strength > 0.22) {
     const strong = turn.strength > 0.55, txt = turn.dir > 0 ? 'CURVE  ››' : '‹‹  CURVE';
     ctx.save(); ctx.globalAlpha = strong ? .9 : .64; ctx.fillStyle = '#061b32cc'; rr(ctx, 224, 80, 192, 34, 12); ctx.fill(); ctx.strokeStyle = strong ? '#ffd75a' : '#91ddff'; ctx.lineWidth = 2; ctx.stroke(); ctx.font = '900 16px system-ui'; ctx.textAlign='center'; ctx.fillStyle = strong ? '#ffe780' : '#ccefff'; ctx.fillText(txt, 320, 103); ctx.restore();
   }
@@ -1470,7 +1512,7 @@ function drawOverlay() {
   if (R.boost > 0) strokeText('BOOST!', 320, 142, 21, '#ffe55b');
   if (R.rankNotice > 0) strokeText(R.rankText, 320, 205, 24, R.rankText === 'OVERTAKE!' ? '#ffe55b' : '#ff9a9a');
   if (R.lapNotice > 0 && R.lapText) strokeText(R.lapText, 320, 150, 22, '#9fffd0');
-  if (R.completed >= LAPS - 1 && R.lapNotice > 0 && R.completed === LAPS - 1) strokeText('FINAL LAP!', 320, 180, 26, '#ff9a8a');
+  if (!practiceActive && R.completed >= LAPS - 1 && R.lapNotice > 0 && R.completed === LAPS - 1) strokeText('FINAL LAP!', 320, 180, 26, '#ff9a8a');
 
   if (running && countdown <= 0 && NR.d > 62) {
     const tgt = road[car.idx];
@@ -1517,12 +1559,14 @@ function updateHud() {
   setText(el.speed, `${Math.round(car.v * 1.1)} km/h`);
   setStyle(el.respawnBtn, 'display', (running && !done && !onlineActive && NR.d > 62) ? 'block' : 'none');
   if (!running) return;
+  setStyle(el.rank.parentElement, 'display', practiceActive ? 'none' : 'block');
   setText(el.rank, R.rank + ['st', 'nd', 'rd', 'th'][Math.min(3, R.rank - 1)]);
-  const final = R.completed >= LAPS - 1;
-  setText(el.lap, final ? 'FINAL LAP' : `${Math.max(1, Math.min(LAPS, R.completed + 1))} / ${LAPS}`);
+  const final = !practiceActive && R.completed >= LAPS - 1;
+  setText(el.lap, practiceActive ? '1 / 1' : final ? 'FINAL LAP' : `${Math.max(1, Math.min(LAPS, R.completed + 1))} / ${LAPS}`);
   if (hudFinal !== final) { hudFinal = final; el.lapTile.classList.toggle('final', final); }
   setText(el.time, fmt(R.elapsed));
-  const rec = records[courseType]; setText(el.timeSmall, onlineActive ? `ONLINE · ${P1?.name || ''}` : (rec && rec.best ? `TIME · BEST ${fmt(rec.best)}` : 'TIME'));
+  const rec = practiceActive ? practiceRecord : records[courseType];
+  setText(el.timeSmall, onlineActive ? `ONLINE · ${P1?.name || ''}` : (rec?.best ? `TIME · BEST ${fmt(rec.best)}` : 'TIME'));
 }
 
 /* =====================================================================
@@ -1600,11 +1644,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAll
 function syncModeUi() {
   el.panel.classList.toggle('result-panel',false);
   const online = el.mode.value === 'online'; onlineActive = online; vsActive = online;
+  const practice = el.mode.value === 'practice';
+  if (practice) {
+    if (courseBeforePractice === null) courseBeforePractice = el.course.value;
+    el.course.value = 'meadow';
+  } else if (courseBeforePractice !== null) {
+    el.course.value = courseBeforePractice;
+    courseBeforePractice = null;
+  }
+  el.course.disabled = practice || el.mode.value === 'grandprix';
+  const itemButton = $('[data-key="item"]');
+  itemButton.disabled = practice;
+  itemButton.style.visibility = practice ? 'hidden' : '';
   el.controls.style.display = 'flex'; el.vsControls.style.display = 'none';
-  el.difficultyRow.style.display = online ? 'none' : 'flex';
+  el.difficultyRow.style.display = online || practice ? 'none' : 'flex';
   el.onlineLobby.style.display = online ? 'block' : 'none';
-  if (!online) { el.course.disabled = el.mode.value === 'grandprix'; el.start.disabled = false; el.start.textContent = 'レーススタート！'; }
-  if (!running) el.body.innerHTML = online ? ONLINE_TITLE_TEXT : TITLE_TEXT;
+  if (!online) { el.start.disabled = false; el.start.textContent = practice ? '練習スタート！' : 'レーススタート！'; }
+  if (!running) el.body.innerHTML = online ? ONLINE_TITLE_TEXT : practice ? PRACTICE_TITLE_TEXT : TITLE_TEXT;
   if (online) syncOnlineLobby(); else updateRecordLine();
 }
 
