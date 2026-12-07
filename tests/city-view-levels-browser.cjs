@@ -52,6 +52,11 @@ async function widthFits(page){
   const raw=()=>page.evaluate(k=>localStorage.getItem(k),saveKey);
   const snapshot=()=>page.evaluate(()=>JSON.stringify({save:snapshot(),pop,jobs,tool}));
   const bitmap=()=>page.locator('#c').evaluate(e=>e.toDataURL());
+  // Measure the streets/buildings in a fixed central region, at phone scale without zooming.
+  const centerPixels=()=>page.locator('#c').evaluate(e=>{
+    const w=Math.floor(e.width*.60),h=Math.floor(e.height*.45);
+    return Array.from(e.getContext('2d').getImageData(Math.floor(e.width*.20),Math.floor(e.height*.24),w,h).data);
+  });
   const settle=()=>page.waitForTimeout(110);
   const before=await snapshot();
   const stored=await raw();
@@ -66,7 +71,7 @@ async function widthFits(page){
   await view(page,'dimetric');
   await page.evaluate(()=>focusBuiltCity());
   await settle();
-  const iso=await bitmap(), mapCenter=await center(page);
+  const iso=await bitmap(), isoPixels=await centerPixels(), mapCenter=await center(page);
   if(process.env.CITY_SCREENSHOTS)await page.locator('#c').screenshot({path:'/tmp/city-level-2.png'});
   await view(page,'detail');
   await settle();
@@ -74,6 +79,11 @@ async function widthFits(page){
   samePos(mapCenter,await center(page));
   const detail=await bitmap();
   assert.notEqual(detail,iso);
+  const newPixels=await centerPixels();
+  let visibleDiff=0;
+  for(let i=0;i<newPixels.length;i+=4)
+    if(Math.max(...[0,1,2].map(j=>Math.abs(newPixels[i+j]-isoPixels[i+j])))>28)visibleDiff++;
+  assert.ok(visibleDiff/(newPixels.length/4)>.22,'the Plus style reads as distinct at ordinary smartphone scale');
   if(process.env.CITY_SCREENSHOTS)await page.locator('#c').screenshot({path:'/tmp/city-level-3.png'});
   assert.equal(await raw(),stored);
   assert.equal(await snapshot(),before);

@@ -2,9 +2,9 @@
 (function () {
   'use strict';
   const ground = ['#758548','#7c8b4c','#84904f','#788b4e','#899551','#7c8d52'];
-  const detailedGround = ['#7f9c58','#80995a','#849c58','#829c59','#829a58','#819a5c'];
-  const detailedWoods = ['#688451','#65834f','#6c8951','#678650'];
-  const detailedSea = ['#2e788d','#2e7b90','#2f7a90','#307b8d','#2f7a8f'];
+  const detailedGround = ['#7fa569','#83a86b','#87a96e','#7fa66b','#87a96e','#82a66c'];
+  const detailedWoods = ['#558568','#568769','#598b6a','#538468'];
+  const detailedSea = ['#337d9a','#347f9a','#37829d','#38849e','#337e99'];
   const woods = ['#658048','#587441','#6a8349','#627f48'];
   const groundSpeck = ['#657541','#9aa15d','#a0a067','#6e8048'];
   const shore = ['#a2a774','#b5aa77','#c6b980'];
@@ -67,23 +67,25 @@
     let links=0;
     for(let d=0;d<4;d++)if(adj[d]==='road')links|=1<<d;
     if(!links)links=1|4;
-    // Two outlines, then pavement, so road diamonds connect across their real edges.
-    for(let d=0;d<4;d++)if(links&(1<<d))piece(ctx,x,y,w,h,d,.214,-.10,.506,'#aba895');
-    diamond(ctx,x,y,w*.429,h*.429,'#aba895');
-    for(let d=0;d<4;d++)if(links&(1<<d))piece(ctx,x,y,w,h,d,.163,-.08,.507,'#515962');
-    diamond(ctx,x,y,w*.329,h*.329,'#515962');
-    if(detail&&w>=13){
+    // Keep the street graph identical. Plus has broad light paving and cool tarmac.
+    const curb=detail?'#d4cabc':'#aba895', asphalt=detail?'#3e4d62':'#515962';
+    const shoulder=detail?.275:.214, lane=detail?.188:.163;
+    for(let d=0;d<4;d++)if(links&(1<<d))piece(ctx,x,y,w,h,d,shoulder,detail?-.105:-.10,detail?.507:.506,curb);
+    diamond(ctx,x,y,w*(detail?.55:.429),h*(detail?.55:.429),curb);
+    for(let d=0;d<4;d++)if(links&(1<<d))piece(ctx,x,y,w,h,d,lane,-.08,.507,asphalt);
+    diamond(ctx,x,y,w*(detail?.379:.329),h*(detail?.379:.329),asphalt);
+    if(detail&&w>=8){
       // Parallel curb seams and broad pedestrian stripes model only the connected arms.
       const junction=(links&(links-1))!==0 && links!==5 && links!==10;
       for(let d=0;d<4;d++)if(links&(1<<d)){
         for(const side of [-1,1]){
-          band(ctx,x,y,w,h,d,.24,.50,side*.189,'#d6c9ad',Math.max(.65,w*.032));
-          band(ctx,x,y,w,h,d,.20,.50,side*.141,'#809098',Math.max(.55,w*.022));
+          band(ctx,x,y,w,h,d,.24,.50,side*.234,'#ebe0cb',Math.max(.65,w*.032));
+          band(ctx,x,y,w,h,d,.20,.50,side*.172,'#697b8c',Math.max(.55,w*.022));
         }
         if(junction){
           for(let j=-1;j<=1;j++)band(ctx,x,y,w,h,d,.28,.37,j*.085,'#e1ddc6',Math.max(1,w*.046));
-        }else if(w>=19){
-          band(ctx,x,y,w,h,(d+1)&3,-.035,.035,-.452,'#303c46',Math.max(1,w*.045));
+        }else {
+          band(ctx,x,y,w,h,d,.26,.45,0,'#e4c885',Math.max(.75,w*.042));
         }
       }
     }else if(w>=10){
@@ -178,3 +180,4 @@
   }
   window.AobeeCityIsoTerrain=Object.freeze({drawTile});
 })();
+
