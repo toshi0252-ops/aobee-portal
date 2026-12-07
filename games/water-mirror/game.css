@@ -29,3 +29,11 @@ button{min-height:44px;border:1px solid #789da0;border-radius:11px;background:#2
   .move-zone{min-width:74px}
   .actions button{min-width:50px;font-size:12px}
 }
+.narrative{border-top:1px solid #446c6c;background:linear-gradient(120deg,#1d3b3f,#122c37)}
+#objective{padding:6px 10px 0;margin:0;color:#f2d692;font-size:11px;font-weight:650;letter-spacing:.04em}
+#status{padding-top:4px;border:0;min-height:58px}
+.actions #throw:disabled{opacity:.45;cursor:default;filter:none}
+#inspectLabel{white-space:nowrap;font-size:12px}
+@media(orientation:landscape) and (max-height:580px){
+ .narrative{grid-column:2;grid-row:2;border:0}
+}

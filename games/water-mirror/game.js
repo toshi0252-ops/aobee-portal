@@ -4,6 +4,10 @@ const $ = id => document.getElementById(id);
 const ctx = $('map').getContext('2d');
 const tile = 40;
 const rooms = {
+  village:{name:'第1章　水の消えた村',grid:[
+    '########K##','#....B....#','#..~~~~~..#','#..~~~~~..#','#.........#',
+    '#....F.##.#','#.........#','#...J..U..#','#.........#','###########'
+  ],portals:{K:['hub',5,8,'up']}},
   hub:{name:'水鏡の入口',grid:[
     '#####N#####','#.........#','#~~.....~~#','#..#...#..#','#.........#',
     'W.........#','#.........#','#.........#','R.........#','###########'
@@ -20,8 +24,9 @@ const rooms = {
 const vectors={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
 const hints={
+ village:['舟のそばから北へ。水路の手前に村の子がいる。','水路の中央で北を向いて、向こうの鐘に投げ輪を当てよう。'],
  hub:['水鏡の扉には小さな鍵穴がある。西側から水の音がする。','左のアーチの先に、鍵を探しに行ってみよう。'],
- wind:['水の向こうの風車と、橋に同じ模様がついている。','風車と同じ高さの岸に立ち、水の向こうを向いて投げてみよう。'],
+ wind:['岸には橋脚しかないのに、水の中には橋が映っている。','金色が水に映る列に立って、向こう岸の風車に投げてみよう。'],
  vault:['石壁の細い格子から、向こう側の風見が見える。','左右の格子に向かって、投げ輪を一枚ずつ通そう。']
 };
 for(const {grid} of Object.values(rooms)) if(grid.length!==10||grid.some(r=>r.length!==11)) throw Error('Invalid room');
@@ -37,21 +42,24 @@ const player = () => state.player;
 const setStatus = text => {$('status').textContent=text;};
 function sync() {
   $('room').textContent=rooms[state.room].name;
-  $('items').textContent=['風の投げ輪',state.key?'青銅の鍵':'',state.shard?'水のかけら':''].filter(Boolean).join(' · ');
+  $('throw').disabled=!state.ring;
+  $('items').textContent=[state.ring?'風の投げ輪':'',state.key?'青銅の鍵':'',state.shard?'水のかけら':''].filter(Boolean).join(' · ')||'ミナモ村';
+  updateAction();
+  $('objective').textContent=state.room==='village'?(state.bell?'北東の門から遺跡へ':state.ring?'投げ輪で水路の鐘を鳴らそう':state.talked?'ミナの話を聞こう':'村の様子を見てみよう'):state.room==='wind'?(state.bridge?'石橋を渡って奥へ':'水面の映り込みを見てみよう'):state.room==='hub'?(state.key?'北の扉へ':'西の水路で鍵を探そう'):'ふたつの風見を回そう';
 }
 function reset() {
-  state={room:'hub',player:{x:5,y:8,dir:'up'},key:false,bridge:false,shortcut:false,west:false,east:false,shard:false,clear:false};
+  state={room:'village',player:{x:5,y:8,dir:'up'},talked:false,ring:false,bell:false,key:false,bridge:false,shortcut:false,west:false,east:false,shard:false,clear:false};
   step=flight=null; hintLevel=0; lastKeyAt=0; releaseStick(); pulses.length=0;
-  $('result').hidden=true;sync();setStatus('水の音がする。まずは遺跡の中を見てみよう。');
+  $('result').hidden=true;sync();setStatus('ミナモ村、朝。昨日まで舟が浮いていた場所に、今は土が見えている。');
 }
-const gateOpen = c => (c==='N'&&state.key)||(c==='R'&&state.shortcut)||c==='W'||c==='E'||c==='S';
+const gateOpen = c => (c==='K'&&state.bell)|| (c==='N'&&state.key)||(c==='R'&&state.shortcut)||c==='W'||c==='E'||c==='S';
 const opened = c => (c==='='&&state.bridge)||(c==='G'&&state.west&&state.east);
 function placePulse(x,y,color='#f9db89') {pulses.push({x,y,start:now(),color});}
 function enter([room,x,y,dir]) {
   state.room=room;state.player={x,y,dir};step=flight=null;hintLevel=0;pulses.length=0;
   const description={
-    hub:'水音が広間に響いている。',
-    wind:'水路で道が途切れている。向こう岸に何か回るものが見える。',
+    hub:'遺跡の奥で水音がする。村と違って、ここにはまだ水が残っている。',
+    wind:'岸には橋脚がふたつだけ。でも、水に映っている形は……？',
     vault:'左右の壁に、風が通り抜ける細い格子がある。'
   };
   setStatus(description[room]);sync();
@@ -59,22 +67,30 @@ function enter([room,x,y,dir]) {
 function move(dir) {
   if(state.clear||!vectors[dir]) return;
   const p=player();p.dir=dir;
-  if(step&&now()-step.start<95) return;
+  if(step&&now()-step.start<95){updateAction();return;}
   const [dx,dy]=vectors[dir],x=p.x+dx,y=p.y+dy,c=cell(x,y);
   const portal=rooms[state.room].portals[c];
   if(portal){
     if(gateOpen(c))enter(portal);
-    else setStatus(c==='N'?'青銅色の鍵穴。鍵があれば開きそうだ。':'内側からしか開かない脇の扉だ。');
+    else setStatus(c==='K'?'門は閉まっている。水路の手前にいる子に聞いてみよう。':c==='N'?'青銅色の鍵穴。鍵があれば開きそうだ。':'内側からしか開かない脇の扉だ。');
     return;
   }
-  if(c==='~'||c==='s'||c==='='&&!state.bridge){setStatus('水が深くて渡れない。');return;}
+  if(c==='~'||c==='s'||c==='='&&!state.bridge){setStatus('水が深くて渡れない。');updateAction();return;}
   if(c==='G'&&!opened(c)){setStatus('扉の左右にある風見の紋が、まだ暗い。');return;}
-  if(c==='.'||opened(c)){step={x:p.x,y:p.y,start:now()};p.x=x;p.y=y;}
+  if(c==='.'||opened(c)){
+    step={x:p.x,y:p.y,start:now()};p.x=x;p.y=y;
+    if(state.room==='village'&&!state.talked&&x===5&&y===6)setStatus('水路の手前に村の子がいる。近くで「話す」を押してみよう。');
+    updateAction();
+  } else updateAction();
 }
 function findInteract() {
-  const p=player(),[dx,dy]=vectors[p.dir],targets=['C','L','M','P','*',':','N','R','G','='];
+  const p=player(),[dx,dy]=vectors[p.dir],targets=['C','L','M','P','*',':','N','R','G','=','J','U','F','B','K'];
   const around=[[p.x+dx,p.y+dy],...[...Object.values(vectors)].map(([x,y])=>[p.x+x,p.y+y])];
   return around.find(([x,y])=>targets.includes(cell(x,y)));
+}
+function updateAction(){
+  const target=findInteract();
+  $('inspectLabel').textContent=target&&cell(...target)==='F'?(state.talked&&!state.ring?'話のつづき':'話す'):'調べる';
 }
 function inspect() {
   if(state.clear) return;
@@ -82,6 +98,19 @@ function inspect() {
   if(!target){setStatus('近くに調べられる仕掛けはなさそうだ。');return;}
   const [x,y]=target,c=cell(x,y);
   switch(c){
+    case 'J':setStatus('底に泥がついた舟。舟をつないだ縄は、まだ濡れている。');break;
+    case 'U':setStatus('井戸の釣瓶が底に着く音がした。ここも水がない。');break;
+    case 'F':
+      if(!state.talked){
+        state.talked=true;sync();
+        setStatus('ミナ「夜のうちに水が引いたの。弟と乗る舟も、もう浮かばない。水門を見に行きたいけど、遺跡の門を開ける鐘は水路の向こうで……」');
+      }else if(!state.ring){
+        state.ring=true;hintLevel=0;placePulse(x,y);sync();
+        setStatus('あおびー「ぼくが見てくるよ」　ミナ「じゃあ、これ持ってって。水路の正面から投げれば、向こうの鐘に届くよ」');
+      }else setStatus(state.bell?'ミナ「開いたね！ 北東の門を抜けると遺跡だよ。気をつけてね」':'ミナ「鐘と同じ列、水路のまんなかで北を向いて投げてみて」');
+      break;
+    case 'B':setStatus('門を開ける鐘だ。水路ごしに投げ輪が届きそう。');break;
+    case 'K':setStatus(state.bell?'門が開いている。この先は遺跡だ。':'門から伸びた鎖が、水路の向こうの鐘につながっている。');break;
     case 'C':
       if(state.key){setStatus('小箱は空だ。');break;}
       state.key=true;placePulse(x,y);sync();setStatus('青銅の鍵を手に入れた！ 入口の鍵穴と同じ色だ。');break;
@@ -98,11 +127,12 @@ function inspect() {
     case 'N':setStatus(state.key?'鍵が合った。扉の先へ進める。':'扉には青銅色の鍵穴がある。');break;
     case 'R':setStatus(state.shortcut?'脇の扉が開いている。':'かんぬきがかかっている。');break;
     case 'G':setStatus(opened(c)?'奥から淡い光がもれている。':'左右の風見の印がある。');break;
-    default:setStatus('橋の受け具に、風車の刻印がある。');
+    default:setStatus(state.bridge?'石橋が上がった。向こう岸へ渡れそう。':'橋脚の間は空っぽ。でも水面にだけ石橋が見える。金の光は少し北に揺れている。');
   }
 }
 function impact(x,y,c) {
-  if(c==='P'&&!state.bridge){state.bridge=true;placePulse(x,y);placePulse(5,5);setStatus('羽根が回った！ 水路の橋がせり上がる。');}
+  if(c==='B'&&!state.bell){state.bell=true;placePulse(x,y);placePulse(8,0);sync();setStatus('鐘が鳴り、北東の門が開いた。遺跡へ行ってみよう。');}
+  if(c==='P'&&!state.bridge){state.bridge=true;placePulse(x,y);placePulse(5,5);setStatus('水面の金の光が弾けた！ 映っていた石橋が、水からせり上がる。');}
   if(c==='*'){
     const side=x<5?'west':'east';
     if(!state[side]){state[side]=true;placePulse(x,y);
@@ -113,7 +143,7 @@ function impact(x,y,c) {
   if(c==='s'&&!state.shard&&!flight.cargo){flight.cargo=true;placePulse(x,y,'#a5f8ff');}
 }
 function throwRing(){
-  if(state.clear||flight) return;
+  if(state.clear||flight||!state.ring) return;
   const p=player(),[dx,dy]=vectors[p.dir];
   flight={x:p.x,y:p.y,fromX:p.x,fromY:p.y,dx,dy,n:0,returning:false,cargo:false,start:now(),due:now()+65};
 }
@@ -142,6 +172,7 @@ function star(x,y,r,color){
   ctx.closePath();ctx.fill();
 }
 function tileDraw(c,x,y,t){
+  if(state.room==='village'&&c!== '~'&&c!=='K'){villageTile(c,x,y,t);return;}
   const a=x*tile,b=y*tile,shade=(x*7+y*19)%7;
   rect(a,b,tile,tile,[(state.room==='wind'?'#24434a':'#29464b'),'#2c4b50','#2f4b51','#315057','#2a484d','#28484c','#304b4a'][shade]);
   if(c==='.'&&((state.room==='hub'&&(x===5||y===5))||(state.room==='vault'&&x===5&&y>4))){
@@ -152,6 +183,7 @@ function tileDraw(c,x,y,t){
   if(c==='~'||c==='='&&!opened(c)||c==='s'){
     rect(a,b,40,40,y%2?'#165369':'#184d64');rect(a,b,40,3,'#45929552');
     for(let i=0;i<3;i++){let q=(t/90+x*7+y*3+i*11)%31;path([[a+q,b+10+i*10],[a+q+5,b+10+i*10]],'#91edf248',1);}
+    drawWaterBank(c,x,y,t);
     if(c==='s'&&!state.shard&&!flight?.cargo){ellipse(a+20,b+23,12,8,'#277688');star(a+20,b+19+Math.sin(t/220)*2,11,'#a7eeff');}
   }
   if(c==='#'||c==='G'&&!opened(c)){
@@ -176,7 +208,7 @@ function tileDraw(c,x,y,t){
     rect(a+4,b+34,32,5,'#b29b72');
     if(!gateOpen(c))star(a+20,b+23,6,'#f0cb82');
     else {
-      const rotation={N:0,S:Math.PI,W:-Math.PI/2,E:Math.PI/2,R:state.room==='wind'?Math.PI:-Math.PI/2}[c];
+      const rotation={N:0,S:Math.PI,W:-Math.PI/2,K:0,E:Math.PI/2,R:state.room==='wind'?Math.PI:-Math.PI/2}[c];
       ctx.save();ctx.translate(a+20,b+23);ctx.rotate(rotation);
       path([[-7,2],[0,-4],[7,2]],'#b0e0ce');ctx.restore();
     }
@@ -207,6 +239,7 @@ function draw(t){
   tickStick(t);
   updateFlight(t);
   rooms[state.room].grid.forEach((row,y)=>[...row].forEach((c,x)=>tileDraw(c,x,y,t)));
+  if(state.room==='wind'&&!state.bridge)drawReflection(t);
   for(let i=pulses.length-1;i>=0;i--){
     const q=pulses[i],p=(t-q.start)/540;if(p>=1){pulses.splice(i,1);continue;}
     ctx.globalAlpha=1-Math.max(p,0);ctx.strokeStyle=q.color;ctx.lineWidth=3;
@@ -294,3 +327,4 @@ for(const [id,action] of [['inspect',inspect],['throw',throwRing]]){
 $('again').onclick=reset;
 $('hint').onclick=()=>{if(!state.clear)setStatus(hints[state.room][Math.min(1,hintLevel++)]);};
 reset(); requestAnimationFrame(draw);
+
