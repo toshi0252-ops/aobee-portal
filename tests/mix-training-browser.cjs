@@ -26,6 +26,18 @@ async function main(){
     const ctl=k=>p.locator('[data-act="'+k+'"]').tap();
     const tokens=()=>p.locator('#board .cell').allTextContents();
     const end=()=>p.locator('#trainingEnd.show').waitFor({state:'visible'});
+    await p.locator('.mix-title-upper').evaluate(el=>el.decode());
+    assert.equal(await p.locator('.mix-title-upper').evaluate(el=>el.naturalWidth),941);
+    const menu=p.locator('.title-actions button');
+    assert.equal(await menu.count(),6);
+    const boxes=await Promise.all((await menu.all()).map(b=>b.boundingBox()));
+    for(let i=1;i<boxes.length;i++)assert.ok(boxes[i-1].y+boxes[i-1].height<=boxes[i].y,'menu rows must not overlap');
+    if(process.env.MIX_SCREENSHOTS)await p.screenshot({path:process.env.MIX_SCREENSHOTS+'/title.png'});
+    for(const name of ['遊び方','ブロック紹介','ギャラリー','設定']){
+      await p.getByRole('button',{name,exact:true}).tap();
+      assert.ok(await p.locator('#titleModal').isVisible());
+      await tap('titleModalClose');
+    }
     await tap('titlePractice');
     assert.equal(await p.locator('#practicePicker').isVisible(),true);
     assert.match(await p.locator('#practiceProgress').textContent(),/0 \/ 43/);
@@ -81,7 +93,8 @@ async function main(){
     assert.deepEqual(errors,[]);
     for(const v of [{width:320,height:568},{width:680,height:360}]){
       await p.setViewportSize(v);await p.reload();
-      const nav=await p.locator('.title-actions').boundingBox();assert.ok(nav.y>=0&&nav.y+nav.height<=v.height);
+      const settings=p.getByRole('button',{name:'設定',exact:true});
+      await settings.tap();assert.ok(await p.locator('#titleModal').isVisible());await tap('titleModalClose');
       await tap('titlePractice');const pick=await p.locator('#practicePicker').boundingBox();
       assert.ok(pick.y>=0&&pick.y+pick.height<=v.height);
       await p.getByRole('button',{name:'超むず',exact:true}).tap();

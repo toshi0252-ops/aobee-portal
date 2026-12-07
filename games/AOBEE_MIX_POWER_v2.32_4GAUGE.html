@@ -117,26 +117,29 @@ html,body{margin:0;padding:0;overflow-x:hidden}
  .title-menu{bottom:6%;gap:5px}.title-menu button{min-height:39px}.title-menu .title-start{min-height:46px}
 }
 
-/* v1.13 approved single-art portrait title */
-.title-screen.title-art-screen{
- position:fixed;inset:0;z-index:1000;background:#48b7ef;
- display:flex;align-items:center;justify-content:center;overflow:hidden;
-}
-.title-art-frame{
- position:relative;height:100dvh;max-height:100dvh;
- aspect-ratio:1024/1536;max-width:100vw;overflow:hidden;background:#8ddcf6;
-}
-.title-art-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
-.title-hotspot{
- position:absolute;z-index:5;border:0;background:transparent;color:transparent;
- padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-}
-.title-hotspot:focus-visible{outline:3px solid #fff8;outline-offset:-3px;border-radius:22px}
-.hs-start{left:8%;top:62.0%;width:84%;height:8.1%}
-.hs-howto{left:10%;top:70.6%;width:80%;height:5.9%}
-.hs-blocks{left:10%;top:77.0%;width:80%;height:5.9%}
-.hs-gallery{left:10%;top:83.5%;width:80%;height:5.9%}
-.hs-settings{left:10%;top:90.0%;width:80%;height:5.8%}
+/* Original 941 × 1671 art, with a 107px row inserted at y=1185. */
+#titleScreen.title-art-screen{position:fixed;inset:0;z-index:1000;background:#8ddcf6;display:flex;align-items:flex-start;justify-content:center;overflow:auto}
+.mix-title-composition{position:relative;flex:none;margin:auto 0;width:min(100%,440px,max(320px,calc((100dvh - 48px) * .52925)));aspect-ratio:941/1778;container-type:inline-size;isolation:isolate}
+.mix-title-composition img,.title-insert-bg{position:absolute;left:0;width:100%;display:block;pointer-events:none}
+.mix-title-composition img{height:auto}
+.mix-title-upper{top:0;clip-path:inset(0 0 29.0844% 0)}
+.mix-title-lower{top:6.018%;clip-path:inset(70.9156% 0 0 0)}
+.title-insert-bg{top:66.648%;height:6.018%}
+.title-actions{position:absolute;inset:0;pointer-events:none}
+.title-hotspot{position:absolute;z-index:5;border:0;background:transparent;color:transparent;padding:0;margin:0;cursor:pointer;touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:transparent;border-radius:999px}
+.title-hotspot:focus-visible{outline:3px solid #075088;outline-offset:-3px}
+.hs-start{left:12.54%;top:58.55%;width:74.92%;height:7.92%}
+.hs-howto,.hs-blocks,.hs-gallery,.hs-settings,#titlePractice{left:16.05%;width:67.9%;height:5.68%}
+.hs-howto{top:72.78%}
+.hs-blocks{top:78.8%}
+.hs-gallery{top:84.82%}
+.hs-settings{top:90.84%}
+#titlePractice{top:66.76%;display:grid;place-items:center;padding:0;background:linear-gradient(100deg,#f5fbfc,#eef8fc 52%,#f7fcff);border:max(2px,.55cqw) solid #069bea;box-shadow:inset 0 0 0 1px #fff,0 .48cqw .5cqw #005ca777,0 0 .48cqw #74e3ff;color:#073975;font:900 clamp(12px,3.7cqw,20px)/1 system-ui,sans-serif}
+#titlePractice:active{filter:brightness(.96)}
+#titlePractice svg{position:absolute;height:66%;width:auto;top:17%;pointer-events:none}
+#titlePractice .chain-icon{left:12%}
+#titlePractice .menu-chevron{right:4%;height:60%;top:20%}
+#practicePicker button:focus-visible{outline:3px solid #185b85;outline-offset:2px}
 
 /* v1.14 final mobile action row */
 .row2{
@@ -224,22 +227,6 @@ html,body{margin:0;padding:0;overflow-x:hidden}
 .app.training .side .card:has(#next){display:none!important}
 .app.training .row2 button{min-height:44px!important;font-size:13px!important}
 
-/* Keep the illustrated banner and put every item in the same menu. */
-.title-screen.title-art-screen{overflow:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 10%,#93dbf9,#42a9df 75%)}
-.title-art-screen .title-art-frame{width:min(calc(100% - 16px),440px,calc((100dvh - 185px)*1.1));height:auto;aspect-ratio:auto;margin:auto;border:1px solid #d8f5ff;border-radius:20px;box-shadow:0 10px 36px #175b8677;background:#96dcf5}
-.title-illustration{position:relative;aspect-ratio:1024 / 936;overflow:hidden;background:#91dcf6}
-.title-illustration .title-art-img{width:100%;height:auto;aspect-ratio:2/3;object-fit:fill}
-.title-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px 12px 12px;background:linear-gradient(#c4edfb,#81d5f2)}
-.title-actions button{min-height:44px;min-width:0;white-space:nowrap;padding:5px;border:2px solid #52a4d4;border-radius:15px;background:linear-gradient(#fff,#d8f2ff);color:#1b507f;font:900 14px system-ui;box-shadow:0 2px 0 #2f91c2;touch-action:manipulation;cursor:pointer}
-.title-actions #titleStart{grid-column:1/-1;background:linear-gradient(#fff7a2,#ffdb5f);border-color:#e0a938;color:#493303;font-size:19px;box-shadow:0 2px 0 #c99526}
-.title-actions #titlePractice{grid-column:1/-1;background:linear-gradient(#e2fff9,#9de3e9);border-color:#53aab8;color:#1a4c65}
-.title-actions button:focus-visible,#practicePicker button:focus-visible{outline:3px solid #185b85;outline-offset:2px}
-#titlePractice small{display:inline-block;margin-left:7px;font-size:10px;color:#23647c}
-@media(orientation:landscape) and (max-height:580px){
- .title-art-screen .title-art-frame{width:min(96vw,680px,calc(100dvh*2.03));display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
- .title-actions{align-content:center;padding:8px}
- .title-actions button{font-size:clamp(10px,2.1vw,14px)}
-}
 #practicePicker{box-sizing:border-box;width:min(470px,calc(100% - 20px));max-height:min(90dvh,730px);padding:0;overflow:hidden;border:2px solid #458ab6;border-radius:18px;background:#f2fbff;color:#18476b;box-shadow:0 14px 60px #11395a80}
 #practicePicker[open]{display:flex;flex-direction:column}
 #practicePicker::backdrop{background:#173758ac}
@@ -264,15 +251,40 @@ html,body{margin:0;padding:0;overflow-x:hidden}
 </style><script defer src="../assets/portal-return.js?v=4"></script>
 <script defer src="../assets/mix-fit.js"></script><script defer src="../assets/character-identity.js?v=2"></script></head><body>
 <div id="titleScreen" class="title-screen title-art-screen">
-  <div class="title-art-frame">
-    <div class="title-illustration"><img class="title-art-img" src="../assets/characters/mix-title-v1.png" alt="AOBEE MIX POWER"></div>
+  <div class="mix-title-composition">
+    <img class="mix-title-upper" src="../assets/characters/mix-title-v1.png" width="941" height="1671" alt="AOBEE MIX POWER タイトル">
+    <svg class="title-insert-bg" viewBox="0 0 941 107" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <image id="titleBackdrop" href="../assets/characters/mix-title-v1.png" width="941" height="1671"/>
+        <linearGradient id="titleSideFade"><stop offset=".10" stop-color="white"/><stop offset=".195" stop-color="black"/><stop offset=".805" stop-color="black"/><stop offset=".90" stop-color="white"/></linearGradient>
+        <linearGradient id="titleSeamFade" x2="0" y2="1"><stop stop-color="black"/><stop offset=".14" stop-color="white"/><stop offset=".86" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+        <mask id="titleSideMask"><rect width="941" height="107" fill="url(#titleSideFade)"/></mask>
+        <mask id="titleSeamMask"><rect width="941" height="107" fill="url(#titleSeamFade)"/></mask>
+      </defs>
+      <svg width="941" height="107" viewBox="0 1182 941 6" preserveAspectRatio="none"><use href="#titleBackdrop"/></svg>
+      <g mask="url(#titleSideMask)"><g mask="url(#titleSeamMask)">
+        <svg width="184" height="107" viewBox="0 1117 115 135" preserveAspectRatio="none"><use href="#titleBackdrop" transform="translate(0 2370) scale(1 -1)"/></svg>
+        <svg x="757" width="184" height="107" viewBox="827 1117 114 135" preserveAspectRatio="none"><use href="#titleBackdrop" transform="translate(0 2370) scale(1 -1)"/></svg>
+      </g></g>
+    </svg>
+    <img class="mix-title-lower" src="../assets/characters/mix-title-v1.png" width="941" height="1671" alt="">
     <nav class="title-actions" aria-label="ゲームメニュー">
-      <button id="titleStart" type="button">GAME START</button>
-      <button id="titlePractice" type="button" aria-haspopup="dialog">連鎖練習<small id="practiceCount">1手パズル</small></button>
-      <button type="button" data-title-panel="howto">遊び方</button>
-      <button type="button" data-title-panel="blocks">ブロック紹介</button>
-      <button type="button" data-title-panel="gallery">ギャラリー</button>
-      <button type="button" data-title-panel="settings">設定</button>
+      <button id="titleStart" class="title-hotspot hs-start" type="button" aria-label="GAME START"></button>
+      <button id="titlePractice" class="title-hotspot" type="button" aria-haspopup="dialog">
+        <svg class="chain-icon" viewBox="0 0 72 60" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M30 35l12-11M27 27H22a11 11 0 0 0 0 22h11a12 12 0 0 0 11-9M45 32h5a11 11 0 0 0 0-22H39a12 12 0 0 0-11 9" stroke="#0959a8" stroke-width="9"/>
+          <path d="M30 33l12-11M27 25H22a11 11 0 0 0 0 21h11a12 12 0 0 0 11-8M45 29h5a11 11 0 0 0 0-21H39a12 12 0 0 0-11 9" stroke="#2db8f6" stroke-width="5"/>
+        </svg>
+        連鎖練習
+        <svg class="menu-chevron" viewBox="0 0 96 56" aria-hidden="true">
+          <g fill="#d3effc" transform="rotate(-23 27 29)"><ellipse cx="26" cy="38" rx="16" ry="13"/><ellipse cx="10" cy="21" rx="6" ry="8"/><ellipse cx="23" cy="15" rx="6" ry="8"/><ellipse cx="36" cy="16" rx="6" ry="8"/><ellipse cx="46" cy="25" rx="6" ry="8"/></g>
+          <path d="m78 17 11 11-11 11" fill="none" stroke="#078bf1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="title-hotspot hs-howto" type="button" data-title-panel="howto" aria-label="遊び方"></button>
+      <button class="title-hotspot hs-blocks" type="button" data-title-panel="blocks" aria-label="ブロック紹介"></button>
+      <button class="title-hotspot hs-gallery" type="button" data-title-panel="gallery" aria-label="ギャラリー"></button>
+      <button class="title-hotspot hs-settings" type="button" data-title-panel="settings" aria-label="設定"></button>
     </nav>
   </div>
 </div>
@@ -326,7 +338,6 @@ try{
  const ids=JSON.parse(localStorage.getItem(practiceStoreKey)||'[]');
  if(Array.isArray(ids))trained=new Set(ids.filter(id=>PRACTICE.some(p=>p.id===id)));
 }catch{}
-document.getElementById('practiceCount').textContent=PRACTICE.length+'問';
 function tierProblems(tier){return PRACTICE.map((p,index)=>({p,index})).filter(({p})=>p.tier===tier);}
 function pickProblemTier(tier){
  practiceTier=tier;
@@ -715,7 +726,7 @@ titleBtn.addEventListener('click',()=>{boardEpoch++;leaveTraining();battleFx.cla
 const titleScreen=document.getElementById('titleScreen');
 const titleModal=document.getElementById('titleModal');
 const titleModalBody=document.getElementById('titleModalBody');
-function openTitle(){document.getElementById('titleBtn').click();titleScreen.style.display='flex';titleModal.classList.remove('show');}
+function openTitle(){document.getElementById('titleBtn').click();titleScreen.style.display='flex';titleScreen.scrollTop=0;titleModal.classList.remove('show');}
 function closeTitle(){titleScreen.style.display='none';}
 document.getElementById('titleStart').onclick=()=>{closeTitle();document.getElementById('start').click();document.getElementById('app').focus({preventScroll:true});};
 document.getElementById('titleModalClose').onclick=()=>titleModal.classList.remove('show');
