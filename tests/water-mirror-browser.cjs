@@ -9,12 +9,43 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
     const page=await ctx.newPage();
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base+'/games/water-mirror/');
-    const step=(dir,n=1)=>many(n,async()=>{await page.locator('[data-dir="'+dir+'"]').tap();await wait(110);});
+    const client=await ctx.newCDPSession(page);
+    const touch=(type,x,y)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[{x,y}]});
+    const dirs={up:[0,-29],down:[0,29],left:[-29,0],right:[29,0]};
+    const point=async()=>{const box=await page.locator('#moveZone').boundingBox();return [Math.round(box.x+box.width/2),Math.round(box.y+box.height/2)];};
+    const step=(dir,n=1)=>many(n,async()=>{
+      const [x,y]=await point(),[dx,dy]=dirs[dir];
+      await touch('touchStart',x,y);
+      await touch('touchMove',x+dx,y+dy);
+      await touch('touchEnd');await wait(112);
+    });
     async function many(n,fn){for(let i=0;i<n;i++) await fn();}
     const status=()=>page.locator('#status').textContent();
     const inspect=()=>page.locator('#inspect').tap();
     const wind=async()=>{await page.locator('#throw').tap();await wait(1200);};
-    await page.screenshot({path:'/tmp/water-mirror-test.png'});
+    assert.equal(await page.locator('[data-dir]').count(),0);
+    const [ox,oy]=await point();
+    await touch('touchStart',ox,oy);
+    const before=await page.evaluate(()=>[player().x,player().y]);
+    await touch('touchMove',ox+4,oy+4);
+    assert.deepEqual(await page.evaluate(()=>[player().x,player().y]),before);
+    // Rotating with an active touch must cancel held movement.
+    await touch('touchMove',ox,oy-30);
+    assert.equal(await page.locator('#moveZone').evaluate(z=>z.classList.contains('active')),true);
+    const toss=await page.locator('#throw').boundingBox();
+    await client.send('Input.dispatchTouchEvent',{
+      type:'touchStart',
+      touchPoints:[{x:ox,y:oy-30,id:0},{x:Math.round(toss.x+toss.width/2),y:Math.round(toss.y+toss.height/2),id:1}]
+    });
+    assert.equal(await page.evaluate(()=>!!flight&&!!stick),true);
+    await page.setViewportSize({width:740,height:360});
+    await page.waitForFunction(()=>!document.querySelector('#moveZone').classList.contains('active'));
+    const afterRotation=await page.evaluate(()=>[player().x,player().y]);
+    await wait(280);
+    assert.deepEqual(await page.evaluate(()=>[player().x,player().y]),afterRotation);
+    await touch('touchEnd');
+    await page.setViewportSize({width:390,height:800});
+    await page.reload();
     assert.match(await page.locator('#room').textContent(),/入口/);
     await step('up',8);assert.match(await status(),/鍵穴/);
     await step('down',4);await step('left',5);
@@ -44,6 +75,6 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
     }
     await page.keyboard.press('ArrowUp');await wait(140);await page.keyboard.press('b');
     assert.deepEqual(errors,[]);
-    console.log('Full touch clear with lock, bridge, shard, shortcut, two-pin vault and reset; compact portrait and landscape fit');
+    console.log('Joystick full clear, second-finger throw, dead zone and rotation cancel; compact portrait and landscape fit');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

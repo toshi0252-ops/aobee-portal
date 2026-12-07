@@ -27,7 +27,9 @@ const hints={
 for(const {grid} of Object.values(rooms)) if(grid.length!==10||grid.some(r=>r.length!==11)) throw Error('Invalid room');
 const hero = new Image();
 hero.src = 'hero.webp?v=1';
-let state, step, flight, fx, hintLevel, buttonDir, repeat, lastKeyAt;
+let state, step, flight, hintLevel, lastKeyAt;
+let stick=null;
+const moveZone=$('moveZone'), knob=$('moveKnob');
 const pulses = [];
 const now = () => performance.now();
 const cell = (x,y) => rooms[state.room].grid[y]?.[x] || '#';
@@ -39,7 +41,7 @@ function sync() {
 }
 function reset() {
   state={room:'hub',player:{x:5,y:8,dir:'up'},key:false,bridge:false,shortcut:false,west:false,east:false,shard:false,clear:false};
-  step=flight=fx=null; hintLevel=0; lastKeyAt=0; buttonDir=null; clearInterval(repeat); pulses.length=0;
+  step=flight=null; hintLevel=0; lastKeyAt=0; releaseStick(); pulses.length=0;
   $('result').hidden=true;sync();setStatus('水の音がする。まずは遺跡の中を見てみよう。');
 }
 const gateOpen = c => (c==='N'&&state.key)||(c==='R'&&state.shortcut)||c==='W'||c==='E'||c==='S';
@@ -88,7 +90,7 @@ function inspect() {
       else setStatus('南の脇の扉は開いている。');break;
     case 'M':
       if(!opened('G')){setStatus('台座には二つの風見の紋がある。');break;}
-      state.clear=true; flight=null;buttonDir=null;clearInterval(repeat);
+      state.clear=true; flight=null;releaseStick();
       $('resultNote').textContent=state.shard?'水のかけらも見つけたよ。':'水路には、寄り道で見つかるものもあるよ。';
       $('result').hidden=false;$('again').focus();setStatus('遺跡を踏破した！');break;
     case 'P':setStatus(state.bridge?'風車が回り、橋がかかっている。':'羽根に橋と同じ刻印がある。');break;
@@ -202,6 +204,7 @@ function tileDraw(c,x,y,t){
   }
 }
 function draw(t){
+  tickStick(t);
   updateFlight(t);
   rooms[state.room].grid.forEach((row,y)=>[...row].forEach((c,x)=>tileDraw(c,x,y,t)));
   for(let i=pulses.length-1;i>=0;i--){
@@ -230,18 +233,64 @@ document.addEventListener('keydown',e=>{
   if(k==='b'){e.preventDefault();if(!e.repeat)throwRing();}
   if((k===' '||k==='Enter')&&!e.target.closest('button,a')){e.preventDefault();if(!e.repeat)inspect();}
 });
-for(const button of document.querySelectorAll('[data-dir]')){
-  button.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0)return;
-    button.setPointerCapture(e.pointerId);clearInterval(repeat);
-    buttonDir=button.dataset.dir;move(buttonDir);
-    repeat=setInterval(()=>{if(buttonDir)move(buttonDir);},119);
-  });
-  for(const name of ['pointerup','pointercancel','lostpointercapture'])
-    button.addEventListener(name,()=>{if(buttonDir===button.dataset.dir){buttonDir=null;clearInterval(repeat);}});
-  button.addEventListener('click',e=>{if(e.detail===0)move(button.dataset.dir);});
+// Floating touch joystick. Keep four directions so a throw lines up with its tile.
+const stickClamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+function releaseStick(pointerId){
+  if(!stick||(pointerId!=null&&stick.id!==pointerId))return;
+  const id=stick.id;
+  stick=null;
+  moveZone.classList.remove('active');
+  knob.style.removeProperty('transform');
+  if(moveZone.hasPointerCapture(id))moveZone.releasePointerCapture(id);
 }
-window.addEventListener('blur',()=>{buttonDir=null;clearInterval(repeat);});
-$('inspect').onclick=inspect;$('throw').onclick=throwRing;$('again').onclick=reset;
+function tickStick(t){
+  if(!stick?.dir||t<stick.next)return;
+  move(stick.dir);
+  stick.next=t+Math.round(220-108*stick.strength);
+}
+moveZone.addEventListener('pointerdown',e=>{
+  if(stick||state.clear||e.button!==0)return;
+  e.preventDefault();
+  const rect=moveZone.getBoundingClientRect();
+  stick={id:e.pointerId,x:e.clientX,y:e.clientY,dir:null,next:0,strength:0};
+  moveZone.setPointerCapture(e.pointerId);
+  moveZone.style.setProperty('--origin-x',stickClamp(e.clientX-rect.left,32,rect.width-32)+'px');
+  moveZone.style.setProperty('--origin-y',stickClamp(e.clientY-rect.top,32,rect.height-32)+'px');
+  moveZone.classList.add('active');
+});
+moveZone.addEventListener('pointermove',e=>{
+  if(!stick||stick.id!==e.pointerId)return;
+  e.preventDefault();
+  const dx=e.clientX-stick.x,dy=e.clientY-stick.y, dist=Math.hypot(dx,dy), factor=Math.min(dist,24)/(dist||1);
+  knob.style.transform='translate('+dx*factor+'px,'+dy*factor+'px)';
+  if(dist<9){stick.dir=null;return;}
+  let dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+  // Slightly favor the current axis near diagonals to avoid flicker.
+  if(stick.dir&&(Math.abs(Math.abs(dx)-Math.abs(dy))<7)){
+    if((stick.dir==='left'&&dx<0)||(stick.dir==='right'&&dx>0)||
+      (stick.dir==='up'&&dy<0)||(stick.dir==='down'&&dy>0))dir=stick.dir;
+  }
+  stick.strength=stickClamp((dist-9)/32,0,1);
+  if(stick.dir!==dir){stick.dir=dir;stick.next=0;tickStick(now());}
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])
+  moveZone.addEventListener(event,e=>releaseStick(e.pointerId));
+for(const event of ['blur','resize','orientationchange'])
+  window.addEventListener(event,()=>releaseStick());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseStick();});
+// Keep the action thumb usable while the other finger owns the joystick.
+for(const [id,action] of [['inspect',inspect],['throw',throwRing]]){
+  const button=$(id);
+  let lastTouch=-Infinity;
+  button.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch')return;
+    e.preventDefault();lastTouch=now();action();
+  });
+  button.addEventListener('click',e=>{
+    if(e.pointerType==='touch'||(e.detail!==0&&now()-lastTouch<700))return;
+    action();
+  });
+}
+$('again').onclick=reset;
 $('hint').onclick=()=>{if(!state.clear)setStatus(hints[state.room][Math.min(1,hintLevel++)]);};
 reset(); requestAnimationFrame(draw);

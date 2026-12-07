@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>あおびーと水鏡の遺跡｜試遊版</title><link rel="stylesheet" href="game.css?v=1"><script defer src="game.js?v=1"></script></head>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>あおびーと水鏡の遺跡｜試遊版</title><link rel="stylesheet" href="game.css?v=stick1"><script defer src="game.js?v=stick1"></script></head>
 <body><main>
 <header><div class="kicker">AOBEE GAMES / 新作試遊</div><h1>あおびーと水鏡の遺跡</h1></header>
 <section class="game" aria-label="水鏡の遺跡">
@@ -8,10 +8,10 @@
 </div>
 <p id="status" role="status">水の音がする。まずは遺跡の中を見てみよう。</p>
 <div class="controls">
-<div class="dpad" role="group" aria-label="移動">
-<button data-dir="up" aria-label="上">▲</button><button data-dir="left" aria-label="左">◀︎</button><button data-dir="down" aria-label="下">▼</button><button data-dir="right" aria-label="右">▶︎</button>
+<div class="move-zone" id="moveZone" role="group" aria-label="移動、左下で指を滑らせる">
+  <span class="stick-base" aria-hidden="true"><i id="moveKnob"></i><b>移動</b></span>
 </div>
 <div class="actions"><button id="inspect">調べる <small>Space</small></button><button id="throw">投げ輪 <small>B</small></button></div>
 </div>
-<div class="help"><button id="hint">ヒント</button><span>矢印／WASDでも移動</span><a href="https://aobeegames.com/">ポータルへ</a></div>
+<div class="help"><button id="hint">ヒント</button><span>左下をスライド／PCは矢印・WASD</span><a href="https://aobeegames.com/">ポータルへ</a></div>
 </section></main></body></html>
