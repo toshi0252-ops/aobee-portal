@@ -118,6 +118,15 @@
     #cityInfoPanel .city-info-head button, #cityInfoToggle { min-height:38px; }
     #cityInfoToggle[aria-expanded="true"] { border-color:#f5d58c; }
     #cityLightToggle { margin:8px 0 4px; }
+    #cityViewDialog { width:min(350px,calc(100% - 28px));background:#18364b;color:#fff;border:1px solid #759da8;border-radius:14px;padding:16px; }
+    #cityViewDialog::backdrop { background:#102333b0; }
+    #cityViewDialog h2 { margin:0 0 5px; font-size:19px; }
+    #cityViewDialog p { margin:5px 0 12px; font-size:13px; }
+    #cityViewChoices { display:grid; gap:6px; }
+    #cityViewChoices button { text-align:left; padding:6px 12px; min-height:48px; }
+    #cityViewChoices span { display:block; font-size:11px; opacity:.86; }
+    #cityViewChoices button[aria-pressed="true"] { background:#d9bc6f; color:#12222d; border-color:#ffe49b; }
+    #cityViewClose { display:block; margin:10px 0 0 auto; min-height:40px; }
     @media (max-width:760px), (max-height:500px) {
       #cityInfoPanel {
         position:absolute; z-index:10; inset:0 0 0 auto; width:min(235px,76%);
@@ -741,8 +750,18 @@
     ><button onclick="zoom(.8)">縮小－</button
     ><button onclick="resetCamera()">原点</button
     ><button id="cityInfoToggle" type="button" aria-controls="cityInfoPanel" aria-expanded="false" onclick="setCityInfoPanel($('cityInfoPanel').hidden)">まちの情報</button
-    ><button id="cityViewToggle" type="button" aria-pressed="false" hidden onclick="switchCityView()">表示：クラシック</button><span id="info"></span>
+    ><button id="cityViewToggle" type="button" aria-haspopup="dialog" aria-controls="cityViewDialog" hidden onclick="openCityViews()">表示：クラシック</button><span id="info"></span>
   </footer>
+  <dialog id="cityViewDialog" aria-labelledby="cityViewHeading">
+    <h2 id="cityViewHeading">街の見た目</h2>
+    <p>同じ街を、好きな見た目で。セーブや人口は変わらないよ。</p>
+    <div id="cityViewChoices" role="group" aria-label="見た目を3段階から選ぶ">
+      <button type="button" data-city-view="classic" aria-pressed="true" onclick="switchCityView('classic')">1　クラシック<span>上から見渡す、昔ながらの表示</span></button>
+      <button type="button" data-city-view="dimetric" aria-pressed="false" onclick="switchCityView('dimetric')">2　立体<span>今までの立体表示。昼と夜の切り替えも</span></button>
+      <button type="button" data-city-view="detail" aria-pressed="false" onclick="switchCityView('detail')">3　立体＋<span>街並みを一新。ガラス張りのビルと広い歩道</span></button>
+    </div>
+    <form method="dialog"><button id="cityViewClose">閉じる</button></form>
+  </dialog>
   <dialog
     id="audioDialog"
     style="background: #18364b; color: white; border-radius: 12px"
@@ -1024,16 +1043,16 @@
       ><button onclick="openScenarios()">シナリオモード</button
       ><button onclick="startCity('sandbox')">資金無制限モード</button
       ><button data-bgm onclick="toggleMusic(this)">♪ BGM：OFF</button>
-      <small> CITY BUILDING SIMULATION · v2.19.2</small>
+      <small> CITY BUILDING SIMULATION · v2.20.1</small>
     </div>
   </section>
   <script src="./city/road-access.js?v=walk3"></script>
   <script src="./city/tile-inspector.js?v=inspect1"></script>
-  <script src="./city/isometric-terrain.js?v=iso1"></script>
-  <script src="./city/isometric-sprites.js?v=city219"></script>
+  <script src="./city/isometric-terrain.js?v=levels2"></script>
+  <script src="./city/isometric-sprites.js?v=levels2"></script>
   <script src="./city/city-life.js?v=city219"></script>
   <script src="./city/city-landmarks.js?v=city219"></script>
-  <script src="./city/isometric-view.js?v=city219"></script>
+  <script src="./city/isometric-view.js?v=levels1"></script>
   <script>
     const N = 64,
       $ = (id) => document.getElementById(id),
@@ -1062,11 +1081,15 @@
       cityScaleCost = 0;
     const cityViewKey = "aobeeCityViewStyle", isoView = window.AobeeCityView,
       isoAvailable = !!(isoView && window.AobeeCityIsoTerrain && window.AobeeCityIsoSprites);
-    let useIso = false, viewLastFrame = 0, cityNight = false;
+    const cityViewLabels = Object.freeze({classic:"クラシック",dimetric:"立体",detail:"立体＋"});
+    const validCityView = v => Object.hasOwn(cityViewLabels, v);
+    let cityViewStyle = "classic", useIso = false, viewLastFrame = 0, cityNight = false;
     try {
       const choice = new URLSearchParams(location.search).get("view");
       cityNight = localStorage.getItem("aobeeCityNight") === "true";
-      useIso = isoAvailable && (choice ? choice === "dimetric" : localStorage.getItem(cityViewKey) === "dimetric");
+      const saved = localStorage.getItem(cityViewKey);
+      cityViewStyle = isoAvailable ? (validCityView(choice) ? choice : validCityView(saved) ? saved : "classic") : "classic";
+      useIso = cityViewStyle !== "classic";
     } catch {}
     function screenSize() { return [C.clientWidth || C.width,C.clientHeight || C.height]; }
     function worldFromScreen(px,py) {
@@ -1080,8 +1103,10 @@
     function setViewLabel() {
       const b=$("cityViewToggle");
       b.hidden=!isoAvailable;
-      b.textContent=useIso ? "表示：立体" : "表示：クラシック";
-      b.setAttribute("aria-pressed",String(useIso));
+      b.textContent="表示："+cityViewLabels[cityViewStyle];
+      document.querySelectorAll("[data-city-view]").forEach(button=>{
+        button.setAttribute("aria-pressed",String(button.dataset.cityView===cityViewStyle));
+      });
       b.title="街とセーブはそのまま、見た目を切り替える";
       const light=$("cityLightToggle");
       light.hidden=!useIso;
@@ -1094,14 +1119,27 @@
       try { localStorage.setItem("aobeeCityNight",String(cityNight)); } catch {}
       setViewLabel();
     }
-    function switchCityView() {
+    function openCityViews() {
       if(!isoAvailable||down)return;
-      const [w,h]=screenSize(), p=worldFromScreen(w/2,h/2);
-      useIso=!useIso;
-      focusWorld(...p.map(x=>Math.max(.5,Math.min(N-.5,x))));
-      hoverCell=null;
-      try { localStorage.setItem(cityViewKey,useIso?"dimetric":"classic"); } catch {}
+      const dialog=$("cityViewDialog");
+      if(!dialog.open){
+        dialog.showModal();
+        dialog.querySelector('[aria-pressed="true"]').focus();
+      }
+    }
+    function switchCityView(style) {
+      if(!isoAvailable||!validCityView(style))return;
+      if(cityViewStyle!==style){
+        const [w,h]=screenSize(), p=worldFromScreen(w/2,h/2), nextIso=style!=="classic";
+        const changedProjection=useIso!==nextIso;
+        cityViewStyle=style;useIso=nextIso;viewLastFrame=0;
+        if(changedProjection)focusWorld(...p.map(x=>Math.max(.5,Math.min(N-.5,x))));
+        hoverCell=null;
+      }
+      try { localStorage.setItem(cityViewKey,style); } catch {}
       setViewLabel();
+      if($("cityViewDialog").open)$("cityViewDialog").close();
+      $("cityViewToggle").focus();
     }
     const narrowInfo = (window.matchMedia || (()=>({matches:false})))("(max-width:760px), (max-height:500px)");
     const infoPanelKey = () => "aobeeCityInfoOpen:" + (narrowInfo.matches ? "compact" : "wide");
@@ -1501,7 +1539,7 @@
         if(now-viewLastFrame>=40){
           const plan=showBuildPreview(),preview=plan?.cells||[];
           const price=plan?.price||0;
-          isoView.draw(g,{w:C.width,h:C.height,grid,N,ox,oy,scale:s,dusk:cityNight?1:0,time:now/1000,local,hazards,
+          isoView.draw(g,{w:C.width,h:C.height,grid,N,ox,oy,scale:s,dusk:cityNight?1:0,detail:cityViewStyle==="detail",time:now/1000,local,hazards,
             overlay:$("overlay").value,target,inspect:inspectedTile,preview,valid:plan?.ok,hover:-1,
             hoverValid:false,
             dragLabel:dragStart&&dragEnd&&tool!=="move"?preview.length+"区画 / $"+(mode==="sandbox"?0:price):""});
