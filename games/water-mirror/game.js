@@ -325,6 +325,14 @@ for(const [id,action] of [['inspect',inspect],['throw',throwRing]]){
   });
 }
 $('again').onclick=reset;
-$('hint').onclick=()=>{if(!state.clear)setStatus(hints[state.room][Math.min(1,hintLevel++)]);};
+$('hint').onclick=()=>{
+  if(state.clear)return;
+  if(state.room==='village'){
+    if(state.bell){setStatus('開いた門は地図の右上。水路の右側から回り込めるよ。');return;}
+    if(!state.ring){setStatus(state.talked?'「話のつづき」を押して、ミナの話を最後まで聞いてみよう。':hints.village[0]);return;}
+    setStatus(hints.village[1]);return;
+  }
+  setStatus(hints[state.room][Math.min(1,hintLevel++)]);
+};
 reset(); requestAnimationFrame(draw);
 
