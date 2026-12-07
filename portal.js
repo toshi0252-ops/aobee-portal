@@ -4,7 +4,7 @@
    作品追加時は GAMES に1件足すだけ。マップ掲載は AREAS の ids へ id を追加。 */
 const GAMES=[
 {id:"city", name:"AOBEE CITY", alias:"シティ シティー あおびーシティ", cat:"街づくり", feat:"8シナリオ · 災害・交通・観光", desc:"8つのシナリオから街を選び、道路・住宅・産業・公共施設を整備。火災や地震、沿岸都市では津波への備えも街の未来を左右する。", controls:"スマホ・PC：タップ／クリックで建設・整備", url:"games/aobee_city.html", img:"games/aobee_city_title.webp?v=211", flag:"NEW"},
-{id:"adventure", name:"あおびーの冒険", cat:"アクション", feat:"迷宮探索", desc:"敵も一緒に動くターン制の迷宮探索。食料・装備を使いながら、階段を探して次のフロアへ。", controls:"スマホ：方向ボタン / PC：画面の案内", url:"games/aobee_adventure_v641_portal.html?v=ui49", img:"assets/title-covers/adventure.jpg?v=official20261030"},
+{id:"adventure", name:"あおびーの冒険", cat:"アクション", feat:"迷宮探索", desc:"敵も一緒に動くターン制の迷宮探索。食料・装備を使いながら、階段を探して次のフロアへ。", controls:"スマホ：方向ボタン / PC：画面の案内", url:"games/aobee_adventure_v641_portal.html?v=recap1", img:"assets/title-covers/adventure.jpg?v=official20261030"},
 {id:"farm", name:"あおびー牧場", cat:"くらし", feat:"のんびり育成", desc:"畑を耕し、種をまき、水をやって収穫。住人との交流や動物のお世話も楽しめる牧場。", controls:"スマホ：マップをタップ / PC：矢印・WASD", url:"games/aobee_farm_v48_soil_water.html?v=ui49", img:"assets/title-covers/farm.jpg?v=official20261030"},
 {id:"derby", name:"あおびーダービー 〜星の血統〜", cat:"育成シミュレーション", feat:"配合×育成×9頭立てレース · エンドレス世代継承", desc:"星の馬「ホシウマ」を配合して育て、作戦と特性を読み合う9頭立てのレースへ。引退後は仔に血統を継いで、何世代でも続けられるエンドレス育成。6種のマルチエンディング収集も。磨き中の試作版。", controls:"スマホ・PC：タップ／クリックで配合・調教・出走", url:"games/aobee_derby.html", img:"assets/title-covers/derby.jpg?v=derby1", flag:"試作"},
 {id:"rpg", name:"あおびー RPG", alias:"アールピージー ロールプレイング", cat:"RPG", feat:"物語と冒険", desc:"星と記憶をめぐる物語を、仲間と旅するRPG。探索・会話・戦闘を進めよう。", controls:"スマホ：タップ・スティック / PC：矢印・WASD", url:"games/rpg/index.html?v=areamap1", img:"assets/title-covers/rpg.jpg?v=official20261030"},
