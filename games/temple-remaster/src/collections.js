@@ -27,7 +27,7 @@ var TempleCollections=(()=>{
  let found=new Set(),effect=null;
  const count=()=>found.size;
  const visible=p=>!found.has(p.id)&&(!p.gate||TempleFields.hasTool(p.gate));
- const usable=()=>s101CanInteract()&&!playMenuOpen&&!landscapeBlocked&&!chapterClearOpen&&!document.hidden&&innerWidth>=innerHeight;
+ const usable=()=>s101CanInteract()&&!playMenuOpen&&!chapterClearOpen&&!document.hidden;
  function collect(){
   if(!usable())return false;
   const pos=typeof TempleFreeMove==='object'?TempleFreeMove.position():player;

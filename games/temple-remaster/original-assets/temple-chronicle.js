@@ -19,7 +19,7 @@ var TempleChronicle=(()=>{
  const known=new Set(Object.keys(templePlaces));
  const allEdges=[...regions.flatMap(r=>r.edges),['forest','ch2_gate'],['village','ch3_port'],['ch3_port','ch4_landing'],['ch4_chart','ch5_court'],['forest','side_workshop']];
  let state={visited:[],camps:[],pin:null},opened=false,mode='',selected=area,tab=0,wasClear=false,returnFocus=null,restPoint=null;
- const canAct=()=>s101CanInteract()&&!playMenuOpen&&!landscapeBlocked&&!document.hidden;
+ const canAct=()=>s101CanInteract()&&!playMenuOpen&&!document.hidden;
  const seen=id=>state.visited.includes(id);
  const add=id=>{if(known.has(id)&&!seen(id)){state.visited.push(id);return true}return false};
  function regionOf(id){return Math.max(0,regions.findIndex(r=>r.nodes.some(n=>n[0]===id)))}

@@ -31,7 +31,7 @@ var TempleInteraction=(()=>{
  };
  let selected=null;
  const match=(x,y)=>selected!==null&&selected.x===x&&selected.y===y;
- const usable=()=>s101CanInteract()&&!playMenuOpen&&!landscapeBlocked&&!document.hidden&&innerWidth>=innerHeight;
+ const usable=()=>s101CanInteract()&&!playMenuOpen&&!document.hidden;
  function targets(){
   const out=(tables[area]||[]).map(([x,y,name,verb,kind])=>({x,y,name,verb,kind,priority:0}));
   const add=(x,y,name,verb='調べる',kind='normal',priority=0,r=1.55)=>out.push({x,y,name,verb,kind,priority,r});

@@ -6,7 +6,7 @@ var TempleCombat=(()=>{
  let armor='travel',shards=0,levels={},bossLife={},mobs={},clock=0,energy=100,guardUntil=0,guardAt=-Infinity,dodgeUntil=0,lastDodge=-Infinity,lastAttack=-Infinity,lastHurt=-Infinity,combo=0,shield=0,rechargeAt=0;
  let previousArea='';let armorPools={};let lastWeapon='';let hitStop=0;let effects=[],projectiles=[],actorStates=new WeakMap(),audio=null,sound=true;
  const beforeAction=action;
- const active=()=>s101CanInteract()&&!playMenuOpen&&!landscapeBlocked&&!chapterClearOpen&&!document.hidden&&innerWidth>=innerHeight;
+ const active=()=>s101CanInteract()&&!playMenuOpen&&!chapterClearOpen&&!document.hidden;
  const direction=()=>({up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]})[player.dir];
  let swordSwing=null,swordVisual=null,attackPointer=null,bufferUntil=-Infinity,bufferArea='';
  const heroPosition=()=>typeof TempleFreeMove==='object'?TempleFreeMove.position():player;

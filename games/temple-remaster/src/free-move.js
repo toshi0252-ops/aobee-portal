@@ -8,7 +8,7 @@ var TempleFreeMove=(()=>{
  function keyDown(k,d){if(!keys.has(k)&&allowed()){tapTicks=tap&&tap[0]===d[0]&&tap[1]===d[1]?Math.min(11,tapTicks+7):7;tap=d;}keys.set(k,d);updateKeys();}
  function keyUp(k){if(keys.delete(k))updateKeys();}
  function clearKeys(){keys.clear();tap=null;tapTicks=0;}
- function allowed(){const modal=['journeyMap','chroniclePanel','recoveryPanel'].some(id=>{const el=document.getElementById?.(id);return el&&!el.hidden;});return !modal&&s101CanInteract()&&!playMenuOpen&&!landscapeBlocked&&!chapterClearOpen&&!document.hidden&&innerWidth>=innerHeight;}
+ function allowed(){const modal=['journeyMap','chroniclePanel','recoveryPanel'].some(id=>{const el=document.getElementById?.(id);return el&&!el.hidden;});return !modal&&s101CanInteract()&&!playMenuOpen&&!chapterClearOpen&&!document.hidden;}
  const basePose=templePose;
  templePose=function(now=performance.now()){const pose=basePose(now);return synced()?{...pose,x:px,y:py,stride:walking?Math.abs(Math.sin(phase)):0}:pose;};
  function advance(axis,delta){
