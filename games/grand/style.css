@@ -97,6 +97,12 @@ canvas#game { width: 100%; height: 100%; display: block; }
 .enemy img, .enemy canvas { width: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
 .eplate { background: rgba(12,24,38,.9); border: 1.5px solid #7fb2dd; border-radius: 8px; padding: 3px 10px 6px; z-index: 2; flex: none; }
 .enemy .ename { font-size: 13px; font-weight: 700; color: #eaf4ff; white-space: nowrap; }
+.boss-phase-forecast { margin-top: 4px; font-size: 12px; font-weight: 700; line-height: 1.35; color: #bce6ff; }
+.boss-phase-forecast.urgent { color: #ffe38a; }
+@media (max-width: 560px) and (orientation: portrait) {
+  #stage:has(#battle-ui.has-phase-forecast:not(.hidden)) { min-height: 325px; }
+  #stage:has(#battle-ui.has-phase-forecast:not(.hidden)) canvas#game { object-fit: cover; }
+}
 .enemy .ehp { width: 110px; height: 9px; background: #333; border: 1px solid #999; border-radius: 5px; margin: 3px auto 0; overflow: hidden; }
 .enemy .ehp > div { height: 100%; background: #7ee787; transition: width .3s; }
 .enemy.hit { animation: hit .35s; }

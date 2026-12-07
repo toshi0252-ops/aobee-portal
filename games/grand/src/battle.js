@@ -20,6 +20,44 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
 let B = null; // battle state
+const BOSS_SWITCH_PERIOD = 3;
+const PHASE_SWITCH_PERIOD = 2;
+const isSwitchingMachine = e => e.kind === 'machine' || e.kind === 'machine2' || e.kind === 'puppet2';
+const weaknessLabel = mode => mode === 'gear' ? '歯車アタック' : '通常こうげき';
+
+function phaseForecast(e) {
+if (e.hp <= 0) return null;
+let period = PHASE_SWITCH_PERIOD, count = B.phaseRound, next;
+if (e.kind === 'boss') {
+period = BOSS_SWITCH_PERIOD;
+count = B.round;
+next = weaknessLabel(e.weakMode === 'gear' ? 'normal' : 'gear');
+} else if (e.kind === 'hoshigami') {
+next = e.phase === 'light' ? '暗：通常こうげき' : '明：歯車アタック';
+} else if (e.kind === 'tako' && !e.exposed) {
+next = e.phase === 'gear' ? '墨で背びれが隠れる' : '背びれが開く';
+} else if (isSwitchingMachine(e)) {
+next = weaknessLabel(e.weakMode === 'gear' ? 'normal' : 'gear');
+} else {
+return null;
+}
+return { left: period - count % period, next };
+}
+
+function renderPhaseForecasts(on) {
+let visible = false;
+B.enemies.forEach(e => {
+const row = e._el?._forecast;
+if (!row) return;
+const f = phaseForecast(e);
+row.hidden = !f;
+if (f) visible = true;
+row.classList.toggle('urgent', f?.left === 1);
+row.style.visibility = on ? '' : 'hidden';
+row.textContent = f ? `あと${f.left}手で切替 → ${f.next}` : '';
+});
+ui.classList.toggle('has-phase-forecast', visible);
+}
 
 function log(text) { logEl.textContent = text;}
 async function logSeq(lines, per = 950) {
@@ -103,7 +141,7 @@ if (e.exposed) return e.name + '（本体むき出し！）';
 return e.name + (e.phase === 'ink'? '（墨まみれ：背びれが見えない）': `（背びれの歯車 あと${e.finLeft}）`);
 }
 if (e.kind === 'hoshigami') return e.name + `（${e.phase === 'dark'? '暗': '明'}：弱点 ${e.weakMode === 'gear'? '歯車スキル': '通常こうげき'}）`;
-if (e.kind === 'boss') return e.name + `（弱点：${e.weakMode === 'gear'? '歯車スキル': '通常こうげき'}）`;
+if (e.kind === 'boss' || isSwitchingMachine(e)) return e.name + `（弱点：${weaknessLabel(e.weakMode)}）`;
 return e.name;
 }
 function renderEnemy() {
@@ -118,6 +156,12 @@ nm.textContent = plateText(e);
 const hp = document.createElement('div'); hp.className = 'ehp';
 const fill = document.createElement('div'); fill.style.width = (e.gears? (e.gearLeft / e.gears * 100): (Math.max(0, e.hp) / e.maxHp * 100)) + '%';
 hp.appendChild(fill); plate.appendChild(nm); plate.appendChild(hp);
+const forecast = document.createElement('div');
+forecast.className = 'boss-phase-forecast';
+forecast.setAttribute('aria-live', 'polite');
+forecast.hidden = true;
+plate.appendChild(forecast);
+d._forecast = forecast;
 d.appendChild(plate);
 d.appendChild(enemyVisual(e));
 d._fill = fill; d._nm = nm;
@@ -141,6 +185,7 @@ cmdButtons().forEach((b, i) => b.classList.toggle('sel', i === cmdSel && !cmdsEl
 }
 function setCmds(on) {
 cmdsEl.classList.toggle('hidden',!on);
+renderPhaseForecasts(on);
 logEl.style.right = on ? '49%' : '2.5%';
 cmdButtons().forEach(b => {
 b.disabled =!on || (b.dataset.cmd === 'herb' && B.state.herbs <= 0);
@@ -299,7 +344,7 @@ if (!B) return false;
 const boss = B.enemies.find(e => e.kind === 'boss');
 if (boss && boss.hp > 0) {
 B.round++;
-if (B.round % 3 === 0) {
+if (B.round % BOSS_SWITCH_PERIOD === 0) {
 boss.weakMode = boss.weakMode === 'gear'? 'normal': 'gear';
 Engine.Snd.gear();
 log(`わるびーが歯車を付け替えた！　弱点が「${boss.weakMode === 'gear'? '歯車スキル': '通常こうげき'}」に変わった！`);
@@ -318,7 +363,7 @@ renderStatus();
 const ph = B.enemies.find(e => e.kind === 'hoshigami');
 if (ph && ph.hp > 0 && B) {
 B.phaseRound++;
-if (B.phaseRound % 2 === 0) {
+if (B.phaseRound % PHASE_SWITCH_PERIOD === 0) {
 ph.phase = ph.phase === 'light' ? 'dark' : 'light';
 ph.weakMode = ph.phase === 'light' ? 'gear' : 'normal';
 if (ph._el) ph._el.classList.toggle('darkphase', ph.phase === 'dark');
@@ -332,7 +377,7 @@ await wait(1150);
 const tk = B.enemies.find(e => e.kind === 'tako');
 if (tk && tk.hp > 0 && !tk.exposed && B) {
 B.phaseRound++;
-if (B.phaseRound % 2 === 0) {
+if (B.phaseRound % PHASE_SWITCH_PERIOD === 0) {
 tk.phase = tk.phase === 'gear' ? 'ink' : 'gear';
 tk.weakMode = tk.phase === 'gear' ? 'gear' : 'ink';
 if (tk._el) tk._el.classList.toggle('darkphase', tk.phase === 'ink');
@@ -343,10 +388,10 @@ await wait(1150);
 }
 }
 // わるびーマシン／からくり人形・改: 2ターンごとに弱点（歯車⇔通常）が入れ替わる
-const mc = B.enemies.find(e => e.kind === 'machine' || e.kind === 'machine2' || e.kind === 'puppet2');
+const mc = B.enemies.find(isSwitchingMachine);
 if (mc && mc.hp > 0 && B) {
 B.phaseRound++;
-if (B.phaseRound % 2 === 0) {
+if (B.phaseRound % PHASE_SWITCH_PERIOD === 0) {
 mc.weakMode = mc.weakMode === 'gear' ? 'normal' : 'gear';
 Engine.Snd.gear();
 log(`${mc.name} の歯車が組み替わった！　弱点は「${mc.weakMode === 'gear' ? '歯車アタック' : '通常こうげき'}」だ！` + (B.state.flags && B.state.flags.supWeak ? '（ボルトとガルドの見立て通り！）' : ''));
