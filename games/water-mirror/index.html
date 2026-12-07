@@ -1,10 +1,10 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>あおびーと水鏡の遺跡｜試遊版</title><link rel="stylesheet" href="game.css?v=chapter1"><script defer src="chapter-art.js?v=1"></script><script defer src="game.js?v=chapter1a"></script></head>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>あおびーと水鏡の遺跡｜試遊版</title><link rel="stylesheet" href="game.css?v=story1"><script defer src="chapter-art.js?v=paint2"></script><script defer src="campaign.js?v=story1"></script><script defer src="campaign-art.js?v=story1"></script><script defer src="game.js?v=story1"></script></head>
 <body><main>
-<header><div class="kicker">AOBEE GAMES / 新作試遊</div><h1>あおびーと水鏡の遺跡</h1></header>
+<header><div class="kicker">AOBEE GAMES / 全5章 試遊</div><h1>あおびーと水鏡の遺跡</h1></header>
 <section class="game" aria-label="水鏡の遺跡">
 <div class="scene"><strong id="room">第1章　水の消えた村</strong><span id="items">ミナモ村</span></div>
 <div class="board"><canvas width="440" height="400" id="map" aria-label="村と遺跡の探索マップ"></canvas>
-<div id="result" hidden><article><p>水鏡の遺跡</p><h2>水鏡の紋章を見つけた！</h2><p>鏡の奥に、水が流れるミナモ村が映った。<br>あの水は、どこで止められたんだろう？</p><p id="resultNote"></p><button id="again">もういちど</button></article></div>
+<div id="result" hidden><article><p>水鏡の遺跡</p><h2>舟が浮く日</h2><p>ミナ「ほら。いつもの高さ」<br>あおびー「うん。あの絵と、同じだ」</p><p id="resultNote"></p><button id="again">もういちど</button></article></div>
 </div>
 <div class="narrative"><p id="objective"></p><p id="status" role="status">ミナモ村、朝。</p></div>
 <div class="controls">
@@ -13,5 +13,5 @@
 </div>
 <div class="actions"><button id="inspect"><span id="inspectLabel">調べる</span> <small>Space</small></button><button id="throw" disabled>投げ輪 <small>B</small></button></div>
 </div>
-<div class="help"><button id="hint">ヒント</button><span>左下をスライド／PCは矢印・WASD</span><a href="https://aobeegames.com/">ポータルへ</a></div>
-</section></main></body></html>
+<div class="help"><button id="hint">ヒント</button><span id="chapterBadge">第1章 / 全5章</span><button id="chapterButton" type="button">章選択</button><a href="https://aobeegames.com/">ポータルへ</a></div>
+</section><dialog id="chapterMenu" aria-labelledby="chapterTitle"><h2 id="chapterTitle">章を選ぶ</h2><p>たどり着いた章から、もう一度遊べるよ。</p><div id="chapterList"></div><form method="dialog"><button>閉じる</button></form></dialog></main></body></html>

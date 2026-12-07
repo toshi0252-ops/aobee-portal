@@ -21,6 +21,9 @@ const rooms = {
     '#.........#','#...#...#.#','#.........#','#.........#','#####S#####'
   ],portals:{S:['hub',5,1,'down']}}
 };
+campaign.home.grid=rooms.village.grid;
+Object.assign(rooms,campaign);
+const isVillage=()=>state.room==='village'||state.room==='home';
 const vectors={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
 const hints={
@@ -41,28 +44,31 @@ const cell = (x,y) => rooms[state.room].grid[y]?.[x] || '#';
 const player = () => state.player;
 const setStatus = text => {$('status').textContent=text;};
 function sync() {
+  $('chapterBadge').textContent='第'+(campaign[state.room]?.chapter||1)+'章 / 全5章';
   $('room').textContent=rooms[state.room].name;
   $('throw').disabled=!state.ring;
   $('items').textContent=[state.ring?'風の投げ輪':'',state.key?'青銅の鍵':'',state.shard?'水のかけら':''].filter(Boolean).join(' · ')||'ミナモ村';
   updateAction();
-  $('objective').textContent=state.room==='village'?(state.bell?'北東の門から遺跡へ':state.ring?'投げ輪で水路の鐘を鳴らそう':state.talked?'ミナの話を聞こう':'村の様子を見てみよう'):state.room==='wind'?(state.bridge?'石橋を渡って奥へ':'水面の映り込みを見てみよう'):state.room==='hub'?(state.key?'北の扉へ':'西の水路で鍵を探そう'):'ふたつの風見を回そう';
+  $('objective').textContent=storyStatus[state.room]?storyStatus[state.room]():state.room==='village'?(state.bell?'北東の門から遺跡へ':state.ring?'投げ輪で水路の鐘を鳴らそう':state.talked?'ミナの話を聞こう':'村の様子を見てみよう'):state.room==='wind'?(state.bridge?'石橋を渡って奥へ':'水面の映り込みを見てみよう'):state.room==='hub'?(state.key?'北の扉へ':'西の水路で鍵を探そう'):'ふたつの風見を回そう';
 }
 function reset() {
-  state={room:'village',player:{x:5,y:8,dir:'up'},talked:false,ring:false,bell:false,key:false,bridge:false,shortcut:false,west:false,east:false,shard:false,clear:false};
+  state={room:'village',player:{x:5,y:8,dir:'up'},talked:false,ring:false,bell:false,key:false,bridge:false,shortcut:false,west:false,east:false,shard:false,clear:false,flow:0,gaugeRead:false,tow:1,dockTruth:false,mark:false,drainOpen:false,drained:false,eastFlow:0,diverted:false,finalDrain:false,finalSplit:false,restoreVillage:false,homeWell:false,homeBoat:false};
   step=flight=null; hintLevel=0; lastKeyAt=0; releaseStick(); pulses.length=0;
   $('result').hidden=true;sync();setStatus('ミナモ村、朝。昨日まで舟が浮いていた場所に、今は土が見えている。');
 }
-const gateOpen = c => (c==='K'&&state.bell)|| (c==='N'&&state.key)||(c==='R'&&state.shortcut)||c==='W'||c==='E'||c==='S';
+const gateOpen = c => campaign[state.room]?campaignGate(c): (c==='K'&&state.bell)|| (c==='N'&&state.key)||(c==='R'&&state.shortcut)||c==='W'||c==='E'||c==='S';
 const opened = c => (c==='='&&state.bridge)||(c==='G'&&state.west&&state.east);
 function placePulse(x,y,color='#f9db89') {pulses.push({x,y,start:now(),color});}
 function enter([room,x,y,dir]) {
+  const oldChapter=campaign[state.room]?.chapter||1;
   state.room=room;state.player={x,y,dir};step=flight=null;hintLevel=0;pulses.length=0;
   const description={
     hub:'遺跡の奥で水音がする。村と違って、ここにはまだ水が残っている。',
     wind:'岸には橋脚がふたつだけ。でも、水に映っている形は……？',
     vault:'左右の壁に、風が通り抜ける細い格子がある。'
   };
-  setStatus(description[room]);sync();
+  setStatus(campaign[room]?.description||description[room]);sync();
+  if(campaign[room])saveCampaign(campaign[room].chapter!==oldChapter);
 }
 function move(dir) {
   if(state.clear||!vectors[dir]) return;
@@ -72,19 +78,22 @@ function move(dir) {
   const portal=rooms[state.room].portals[c];
   if(portal){
     if(gateOpen(c))enter(portal);
+    else if(campaign[state.room])campaignNoGate();
     else setStatus(c==='K'?'門は閉まっている。水路の手前にいる子に聞いてみよう。':c==='N'?'青銅色の鍵穴。鍵があれば開きそうだ。':'内側からしか開かない脇の扉だ。');
     return;
   }
-  if(c==='~'||c==='s'||c==='='&&!state.bridge){setStatus('水が深くて渡れない。');updateAction();return;}
+  if(campaign[state.room]&&campaignBlocked(dir,c,x,y))return;
+  const walkable=campaign[state.room]?campaignFloor(c,x,y)||(state.room==='final'&&(c===':'||c==='*')&&state.restoreVillage):opened(c);
+  if(c==='~'||c==='s'||c==='='&&!walkable||c==='o'){setStatus('水が深くて渡れない。');updateAction();return;}
   if(c==='G'&&!opened(c)){setStatus('扉の左右にある風見の紋が、まだ暗い。');return;}
-  if(c==='.'||opened(c)){
+  if(c==='.'||walkable){
     step={x:p.x,y:p.y,start:now()};p.x=x;p.y=y;
     if(state.room==='village'&&!state.talked&&x===5&&y===6)setStatus('水路の手前に村の子がいる。近くで「話す」を押してみよう。');
     updateAction();
   } else updateAction();
 }
 function findInteract() {
-  const p=player(),[dx,dy]=vectors[p.dir],targets=['C','L','M','P','*',':','N','R','G','=','J','U','F','B','K'];
+  const p=player(),[dx,dy]=vectors[p.dir],targets=['C','L','M','P','*',':','N','R','G','=','J','U','F','B','K','A','O','H','1','2','3','V','D'];
   const around=[[p.x+dx,p.y+dy],...[...Object.values(vectors)].map(([x,y])=>[p.x+x,p.y+y])];
   return around.find(([x,y])=>targets.includes(cell(x,y)));
 }
@@ -97,6 +106,7 @@ function inspect() {
   const target=findInteract();
   if(!target){setStatus('近くに調べられる仕掛けはなさそうだ。');return;}
   const [x,y]=target,c=cell(x,y);
+  if(campaign[state.room]&&campaignInspect(c,x,y))return;
   switch(c){
     case 'J':setStatus('底に泥がついた舟。舟をつないだ縄は、まだ濡れている。');break;
     case 'U':setStatus('井戸の釣瓶が底に着く音がした。ここも水がない。');break;
@@ -119,9 +129,11 @@ function inspect() {
       else setStatus('南の脇の扉は開いている。');break;
     case 'M':
       if(!opened('G')){setStatus('台座には二つの風見の紋がある。');break;}
-      state.clear=true; flight=null;releaseStick();
-      $('resultNote').textContent=state.shard?'水のかけらも見つけたよ。':'水路には、寄り道で見つかるものもあるよ。';
-      $('result').hidden=false;$('again').focus();setStatus('遺跡を踏破した！');break;
+      placePulse(x,y);
+      state.mirror=true;
+      enter(['gauge',5,8,'up']);
+      setStatus('水鏡の紋章に、舟が浮いている村が映った。今の景色じゃない。丘の量水所で、水の行き先を調べよう。');
+      break;
     case 'P':setStatus(state.bridge?'風車が回り、橋がかかっている。':'羽根に橋と同じ刻印がある。');break;
     case '*':case ':':setStatus('格子の細い隙間の奥で、風見がかすかに揺れている。');break;
     case 'N':setStatus(state.key?'鍵が合った。扉の先へ進める。':'扉には青銅色の鍵穴がある。');break;
@@ -131,6 +143,7 @@ function inspect() {
   }
 }
 function impact(x,y,c) {
+  if(campaign[state.room]&&campaignImpact(c,x,y))return;
   if(c==='B'&&!state.bell){state.bell=true;placePulse(x,y);placePulse(8,0);sync();setStatus('鐘が鳴り、北東の門が開いた。遺跡へ行ってみよう。');}
   if(c==='P'&&!state.bridge){state.bridge=true;placePulse(x,y);placePulse(5,5);setStatus('水面の金の光が弾けた！ 映っていた石橋が、水からせり上がる。');}
   if(c==='*'){
@@ -143,7 +156,7 @@ function impact(x,y,c) {
   if(c==='s'&&!state.shard&&!flight.cargo){flight.cargo=true;placePulse(x,y,'#a5f8ff');}
 }
 function throwRing(){
-  if(state.clear||flight||!state.ring) return;
+  if(state.clear||flight||!state.ring||$('chapterMenu').open) return;
   const p=player(),[dx,dy]=vectors[p.dir];
   flight={x:p.x,y:p.y,fromX:p.x,fromY:p.y,dx,dy,n:0,returning:false,cargo:false,start:now(),due:now()+65};
 }
@@ -172,7 +185,8 @@ function star(x,y,r,color){
   ctx.closePath();ctx.fill();
 }
 function tileDraw(c,x,y,t){
-  if(state.room==='village'&&c!== '~'&&c!=='K'){villageTile(c,x,y,t);return;}
+  if(campaign[state.room]&&state.room!=='home'){campaignTile(c,x,y,t);return;}
+  if(isVillage()&&c!== '~'&&c!=='K'){villageTile(c,x,y,t);return;}
   const a=x*tile,b=y*tile,shade=(x*7+y*19)%7;
   rect(a,b,tile,tile,[(state.room==='wind'?'#24434a':'#29464b'),'#2c4b50','#2f4b51','#315057','#2a484d','#28484c','#304b4a'][shade]);
   if(c==='.'&&((state.room==='hub'&&(x===5||y===5))||(state.room==='vault'&&x===5&&y>4))){
@@ -239,7 +253,12 @@ function draw(t){
   tickStick(t);
   updateFlight(t);
   rooms[state.room].grid.forEach((row,y)=>[...row].forEach((c,x)=>tileDraw(c,x,y,t)));
+  if(campaign[state.room]&&!isVillage()){drawRuinsAtmosphere(t);drawCampaignDetails(t);}
+  if(isVillage()&&typeof drawVillageAtmosphere==='function')drawVillageAtmosphere(t);
+  if((state.room==='hub'||state.room==='vault')&&typeof drawRuinsAtmosphere==='function')drawRuinsAtmosphere(t);
+  if(state.room==='wind'&&typeof drawWindAtmosphere==='function')drawWindAtmosphere(t);
   if(state.room==='wind'&&!state.bridge)drawReflection(t);
+  if(state.endingDue&&t>=state.endingDue)finishStory();
   for(let i=pulses.length-1;i>=0;i--){
     const q=pulses[i],p=(t-q.start)/540;if(p>=1){pulses.splice(i,1);continue;}
     ctx.globalAlpha=1-Math.max(p,0);ctx.strokeStyle=q.color;ctx.lineWidth=3;
@@ -261,7 +280,7 @@ function draw(t){
 }
 const keyOf=e=>e.key.length===1?e.key.toLowerCase():e.key;
 document.addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||state.clear)return;
+  if(e.metaKey||e.ctrlKey||e.altKey||state.clear||$('chapterMenu').open)return;
   const k=keyOf(e),dir=keys[k];if(dir){e.preventDefault();if(now()-lastKeyAt>=90||!e.repeat){lastKeyAt=now();move(dir);}return;}
   if(k==='b'){e.preventDefault();if(!e.repeat)throwRing();}
   if((k===' '||k==='Enter')&&!e.target.closest('button,a')){e.preventDefault();if(!e.repeat)inspect();}
@@ -282,7 +301,7 @@ function tickStick(t){
   stick.next=t+Math.round(220-108*stick.strength);
 }
 moveZone.addEventListener('pointerdown',e=>{
-  if(stick||state.clear||e.button!==0)return;
+  if(stick||state.clear||$('chapterMenu').open||e.button!==0)return;
   e.preventDefault();
   const rect=moveZone.getBoundingClientRect();
   stick={id:e.pointerId,x:e.clientX,y:e.clientY,dir:null,next:0,strength:0};
@@ -324,7 +343,7 @@ for(const [id,action] of [['inspect',inspect],['throw',throwRing]]){
     action();
   });
 }
-$('again').onclick=reset;
+$('again').onclick=()=>replayOpening();
 $('hint').onclick=()=>{
   if(state.clear)return;
   if(state.room==='village'){
@@ -332,7 +351,70 @@ $('hint').onclick=()=>{
     if(!state.ring){setStatus(state.talked?'「話のつづき」を押して、ミナの話を最後まで聞いてみよう。':hints.village[0]);return;}
     setStatus(hints.village[1]);return;
   }
-  setStatus(hints[state.room][Math.min(1,hintLevel++)]);
+  const text=(campaignHints[state.room]||hints[state.room])[Math.min(1,hintLevel++)];
+  setStatus(text);
 };
-reset(); requestAnimationFrame(draw);
+
+const saveKey='aobee-water-mirror-v1';
+let progress={last:null,points:{}};
+try{
+ const old=JSON.parse(localStorage.getItem(saveKey)||'null');
+ if(old&&typeof old.points==='object'&&old.points&&!Array.isArray(old.points))progress=old;
+}catch{}
+function validSave(s,chapter){
+ if(!s||!s.player||!vectors[s.player.dir])return false;
+ if(s.room==='village'&&s.ring===false)return !chapter||chapter===1;
+ if(!Object.hasOwn(campaign,s.room)||s.ring!==true)return false;
+ const r=campaign[s.room];
+ return (!chapter||r.chapter===chapter)&&Number.isInteger(s.player.x)&&Number.isInteger(s.player.y)&&
+  !!r.grid[s.player.y]?.[s.player.x]&&Number.isInteger(s.tow)&&s.tow>=1&&s.tow<=3&&
+  [s.flow,s.eastFlow].every(v=>Number.isInteger(v)&&v>=0&&v<3);
+}
+function writeProgress(){try{localStorage.setItem(saveKey,JSON.stringify(progress));}catch{}}
+function replayOpening(){
+ reset();progress.last={room:'village',ring:false,player:{x:5,y:8,dir:'up'}};writeProgress();
+}
+function saveCampaign(newChapter=false){
+ if(!campaign[state.room])return;
+ const snapshot=Object.assign({},state,{player:{...state.player},endingDue:null});
+ if(state.room==='home'&&!snapshot.clear)snapshot.homeBoat=false;
+ const i=campaign[state.room].chapter;
+ if(newChapter&&!progress.points[i])progress.points[i]=snapshot;
+ progress.last=snapshot;writeProgress();
+}
+function restore(s){
+ if(s.room==='village'&&s.ring===false){reset();return;}
+ state={...s,player:{...s.player},endingDue:null};
+ step=flight=null;hintLevel=0;lastKeyAt=0;releaseStick();pulses.length=0;
+ $('result').hidden=!state.clear;
+ sync();
+ if(state.clear){
+  $('resultNote').textContent=state.shard?'水のかけらも、旅の思い出に。':'井戸の水音が、また村の朝に帰ってきた。';
+  setStatus('全5章クリア。章選択から、もう一度旅に出られる。');
+ }else setStatus(campaign[state.room].description);
+}
+function finishStory(){
+ state.endingDue=null;
+ if(state.clear)return;
+ state.clear=true;flight=null;releaseStick();
+ $('resultNote').textContent=state.shard?'水のかけらも、旅の思い出に。':'井戸の水音が、また村の朝に帰ってきた。';
+ $('result').hidden=false;$('again').focus();
+ setStatus('あおびー「うん。あの絵と、同じだ」');
+ saveCampaign();
+}
+$('chapterButton').onclick=()=>{
+ releaseStick();
+ const list=$('chapterList');list.replaceChildren();
+ for(let i=1;i<=5;i++){
+  const b=document.createElement('button');
+  b.type='button';b.textContent='第'+i+'章　'+chapterNames[i-1];
+  b.disabled=i!==1&&!validSave(progress.points[i],i);
+  b.onclick=()=>{$('chapterMenu').close();if(i===1){replayOpening();}else{restore(progress.points[i]);saveCampaign();}};
+  list.append(b);
+ }
+ $('chapterMenu').showModal();
+};
+reset();
+if(validSave(progress.last))restore(progress.last);
+requestAnimationFrame(draw);
 

@@ -37,3 +37,10 @@ button{min-height:44px;border:1px solid #789da0;border-radius:11px;background:#2
 @media(orientation:landscape) and (max-height:580px){
  .narrative{grid-column:2;grid-row:2;border:0}
 }
+#chapterMenu{width:min(320px,calc(100% - 24px));max-height:92dvh;overflow:auto;border:1px solid #80a6a0;border-radius:16px;background:#153641;color:#eef6eb;box-shadow:0 13px 45px #081b27}
+#chapterMenu::backdrop{background:#091a23b8}
+#chapterMenu h2{font-size:19px;margin:0;color:#ffe0a0}
+#chapterMenu p{font-size:12px}
+#chapterList{display:grid;gap:5px;margin:10px 0}#chapterList button{text-align:left;padding:7px 10px}#chapterList button:disabled{opacity:.45}
+#chapterMenu form{text-align:right}
+#result article{max-width:100%;max-height:100%;overflow:auto}
