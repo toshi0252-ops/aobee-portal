@@ -28,7 +28,7 @@ var TempleAdventure=(()=>{
  ];
  const allowedPieces=new Set(pieces.map(p=>p.id)),allowedFlags=new Set(['forestWind','waterBridge','harborCrane','archivePair']);
  let state={hearts:[],boomerang:false,level:0,flags:[]},flight=null,clock=0,pickupPending=new Set();
- const usable=()=>s101CanInteract()&&!playMenuOpen&&!landscapeBlocked&&!chapterClearOpen&&!document.hidden&&innerWidth>=innerHeight;
+ const usable=()=>s101CanInteract()&&!playMenuOpen&&!chapterClearOpen&&!document.hidden;
  const hasFlag=id=>state.flags.includes(id);
  const ready=p=>(!p.requires||hasFlag(p.requires))&&(!p.ready||p.ready());
  const nearby=(x,y)=>typeof TempleInteraction==='object'&&TempleInteraction.current()?TempleInteraction.match(x,y):s103Facing(x,y)||Math.hypot(player.x-x,player.y-y)<=1.45;

@@ -5,7 +5,7 @@ var TempleExpansion=(()=>{
  const fresh=()=>({visited:false,cores:[],windSequence:0,prism:[8,10],prismSolved:false,valves:[0,0,0],waterIntro:false,rescued:false,guardianCleared:false,guardianPhase:1,guardian:[12,5],reported:false});
  let state=fresh(),clock=0,due=0,cycle='waiting',aim=[0,1],hazards=[],lastArea='';
  const here=()=>areas.includes(area),has=id=>state.cores.includes(id),near=(x,y)=>typeof TempleInteraction==='object'&&TempleInteraction.current()?TempleInteraction.match(x,y):s103Facing(x,y)||(player.x===x&&player.y===y);
- const usable=()=>s101CanInteract()&&!playMenuOpen&&!landscapeBlocked&&!document.hidden&&innerWidth>=innerHeight;
+ const usable=()=>s101CanInteract()&&!playMenuOpen&&!document.hidden;
  const waterOpen=()=>state.valves[0]===2&&state.valves[1]===1&&state.valves[2]===2;
  function goal(){
   if(state.reported)return '工房の寄り道クリア。コハクや整備機に会えます。帰還印から再訪もできます';
