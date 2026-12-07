@@ -2,6 +2,9 @@
 (function () {
   'use strict';
   const ground = ['#758548','#7c8b4c','#84904f','#788b4e','#899551','#7c8d52'];
+  const detailedGround = ['#7f9c58','#80995a','#849c58','#829c59','#829a58','#819a5c'];
+  const detailedWoods = ['#688451','#65834f','#6c8951','#678650'];
+  const detailedSea = ['#2e788d','#2e7b90','#2f7a90','#307b8d','#2f7a8f'];
   const woods = ['#658048','#587441','#6a8349','#627f48'];
   const groundSpeck = ['#657541','#9aa15d','#a0a067','#6e8048'];
   const shore = ['#a2a774','#b5aa77','#c6b980'];
@@ -60,7 +63,7 @@
       ctx.fillStyle=palette[(a>>>20)%palette.length];ctx.fillRect(x+fx*w,y+fy*h,size,size);
     }
   }
-  function road(ctx,x,y,w,h,adj){
+  function road(ctx,x,y,w,h,adj,detail){
     let links=0;
     for(let d=0;d<4;d++)if(adj[d]==='road')links|=1<<d;
     if(!links)links=1|4;
@@ -69,7 +72,21 @@
     diamond(ctx,x,y,w*.429,h*.429,'#aba895');
     for(let d=0;d<4;d++)if(links&(1<<d))piece(ctx,x,y,w,h,d,.163,-.08,.507,'#515962');
     diamond(ctx,x,y,w*.329,h*.329,'#515962');
-    if(w>=10){
+    if(detail&&w>=13){
+      // Parallel curb seams and broad pedestrian stripes model only the connected arms.
+      const junction=(links&(links-1))!==0 && links!==5 && links!==10;
+      for(let d=0;d<4;d++)if(links&(1<<d)){
+        for(const side of [-1,1]){
+          band(ctx,x,y,w,h,d,.24,.50,side*.189,'#d6c9ad',Math.max(.65,w*.032));
+          band(ctx,x,y,w,h,d,.20,.50,side*.141,'#809098',Math.max(.55,w*.022));
+        }
+        if(junction){
+          for(let j=-1;j<=1;j++)band(ctx,x,y,w,h,d,.28,.37,j*.085,'#e1ddc6',Math.max(1,w*.046));
+        }else if(w>=19){
+          band(ctx,x,y,w,h,(d+1)&3,-.035,.035,-.452,'#303c46',Math.max(1,w*.045));
+        }
+      }
+    }else if(w>=10){
       for(let d=0;d<4;d++)if(links&(1<<d))
         band(ctx,x,y,w,h,d,.28,.42,0,'#d6ba74',Math.max(1,w*.04));
       if(links===15){
@@ -109,13 +126,18 @@
     const w=view.halfW,h=view.halfH,t=tile.t,adj=view.adjacent||[];
     const i=view.index|0,seed=(((view.seed|0)+1)*7919+i*2137)>>>0;
     if(t==='sea'){
-      diamond(ctx,x,y,w+.24,h+.24,sea[seed%sea.length]);
+      diamond(ctx,x,y,w+.24,h+.24,(view.detail?detailedSea:sea)[seed%sea.length]);
       const wave=(seed+(view.time||0)*2)*.12;
       if(w>=9){
         const fx=(seed%19)/30-.31,fy=Math.sin(wave)*.17;
         facet(ctx,x,y,w,h,(seed&1)?'#6095a0':'#538a9b',
           fx-.20,fy+.018,fx+.14,fy-.09,fx+.27,fy-.055,fx-.03,fy+.065);
         if(w>=19)facet(ctx,x,y,w,h,'#7ba4a8',-.26,.35,-.05,.26,.14,.21,.03,.32);
+        if(view.detail&&w>=15){
+          // Static fine ripples stay on the cached terrain layer, even while streets animate.
+          band(ctx,x,y,w,h,1,-.10,.12,-.12,'#8ab7b8',Math.max(.55,w*.022));
+          band(ctx,x,y,w,h,3,-.08,.10,.31,'#5695aa',Math.max(.55,w*.022));
+        }
       }
       for(let d=0;d<4;d++)if(adj[d]&&adj[d]!=='sea'&&adj[d]!=='seawall'){
         edge(ctx,x,y,w,h,d,shore[(seed+d)%3],Math.max(1,w*.105),.986);
@@ -124,9 +146,12 @@
       return;
     }
     diamond(ctx,x,y,w+.24,h+.24,t==='hill'?hill[seed%hill.length]:
-      t==='tree'?woods[seed%woods.length]:ground[seed%ground.length]);
+      t==='tree'?(view.detail?detailedWoods:woods)[seed%woods.length]:(view.detail?detailedGround:ground)[seed%ground.length]);
     if(t==='grass'||t==='tree'){
-      tessera(ctx,x,y,w,h,seed,groundSpeck,t==='tree'?4:5);
+      if(view.detail) {
+        if(w>=19&&((seed>>>11)%11)<3)
+          tessera(ctx,x,y,w,h,seed,['#90a86b','#648655','#a8ad72'],4);
+      }else tessera(ctx,x,y,w,h,seed,groundSpeck,t==='tree'?4:5);
     }else if(t==='hill'){
       // Shaded ridge compressed into the tile keeps the selection diamond truthful.
       facet(ctx,x,y,w,h,'#5b6349',-.98,0,0,.98,.45,.54,.17,-.41);
@@ -134,7 +159,7 @@
       facet(ctx,x,y,w,h,'#8a8d64',-.13,-.82,0,-.98,.91,-.08,.17,-.41);
       if(w>=15)facet(ctx,x,y,w,h,'#aead89',-.27,-.49,-.13,-.82,.19,-.48,-.02,-.45);
     }else if(t==='road'){
-      road(ctx,x,y,w,h,adj);
+      road(ctx,x,y,w,h,adj,view.detail);
     }else if(t==='rail'){
       rail(ctx,x,y,w,h,adj);
     }else if(t==='seawall'){

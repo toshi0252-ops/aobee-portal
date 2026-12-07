@@ -73,14 +73,14 @@
       for(let j=0;j<s.length;j++)hash=Math.imul(hash^s.charCodeAt(j),16777619);
       hash=Math.imul(hash^47,16777619);
     }
-    const now=q.time, phase=q.dusk, key=boxKey+"|"+hash+"|"+phase;
+    const now=q.time, phase=q.dusk, detail=!!q.detail, key=boxKey+"|"+hash+"|"+phase+"|"+detail;
     if(!terrainBuffer&&g.document) terrainBuffer=g.document.createElement("canvas");
     function drawTerrain(where){
       where.fillStyle="#21394b";where.fillRect(0,0,q.w,q.h);
       for(const f of t){
         terrain.drawTile(where,q.grid[f.i],f.x,f.y,{
           index:f.i,seed:(f.i*7919)%991,halfW:f.halfW,halfH:f.halfH,
-          dusk:phase,time:now,adjacent:neighbors(q.grid,q.N,f)
+          dusk:phase,detail,time:now,adjacent:neighbors(q.grid,q.N,f)
         });
       }
       if(phase){
@@ -116,7 +116,7 @@
       if(i===q.hover)diamond(c,x,y,halfW,halfH,q.hoverValid?"#ffe48a66":"#f46d7780",q.hoverValid?"#fff4c3":"#ffb9b0");
       if(q.grid[i].t==="road")g.AobeeCityLife?.drawRoad(c,q,f);
       if(!g.AobeeCityLandmarks?.drawIso(c,q.grid[i],x,y,{index:i,N:q.N,halfW,halfH,dusk:phase}))
-      sprites.drawTile(c,q.grid[i],x,y,{index:i,seed:(i*7919)%991,halfW,halfH,dusk:phase,time:now,adjacent:neighbors(q.grid,q.N,f)});
+      sprites.drawTile(c,q.grid[i],x,y,{index:i,seed:(i*7919)%991,halfW,halfH,dusk:phase,detail,time:now,adjacent:neighbors(q.grid,q.N,f)});
       g.AobeeCityLife?.drawSmoke(c,q,f);
       if(hazards.has(i))paintHazard(c,f,hazards.get(i),now);
     }
