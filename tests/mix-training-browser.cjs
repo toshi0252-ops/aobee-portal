@@ -26,7 +26,22 @@ async function main(){
     const ctl=k=>p.locator('[data-act="'+k+'"]').tap();
     const tokens=()=>p.locator('#board .cell').allTextContents();
     const end=()=>p.locator('#trainingEnd.show').waitFor({state:'visible'});
+    await p.locator('.mix-title-upper').evaluate(el=>el.decode());
+    assert.equal(await p.locator('.mix-title-upper').evaluate(el=>el.naturalWidth),941);
+    const menu=p.locator('.title-actions button');
+    assert.equal(await menu.count(),6);
+    const boxes=await Promise.all((await menu.all()).map(b=>b.boundingBox()));
+    for(let i=1;i<boxes.length;i++)assert.ok(boxes[i-1].y+boxes[i-1].height<=boxes[i].y,'menu rows must not overlap');
+    if(process.env.MIX_SCREENSHOTS)await p.screenshot({path:process.env.MIX_SCREENSHOTS+'/title.png'});
+    for(const name of ['遊び方','ブロック紹介','ギャラリー','設定']){
+      await p.getByRole('button',{name,exact:true}).tap();
+      assert.ok(await p.locator('#titleModal').isVisible());
+      await tap('titleModalClose');
+    }
     await tap('titlePractice');
+    assert.equal(await p.locator('#practicePicker').isVisible(),true);
+    assert.match(await p.locator('#practiceProgress').textContent(),/0 \/ 43/);
+    await p.locator('[data-practice-id=classic-1]').tap();
     assert.match(await p.locator('#trainingGoal').textContent(),/1 \/ 3.*2 FLOW/);
     assert.equal(await p.locator('#warubeeBattle').isVisible(),false);
     assert.equal(await p.locator('#fallState').textContent(),'手動のみ');
@@ -53,8 +68,22 @@ async function main(){
     assert.match(await p.locator('#trainingFeedback').textContent(),/STAR SPLASH 発動/);
     assert.equal(await p.locator('#mixText0').textContent(),'0%');
     assert.equal(await p.locator('#mixText2').textContent(),'0%');
-    assert.equal(await p.locator('#trainingEndTitle').textContent(),'3問クリア！');
-    await tap('trainingTitle');await tap('titleStart');
+    assert.equal(await p.locator('#trainingEndTitle').textContent(),'クリア！');
+    await tap('trainingList');
+    assert.match(await p.locator('#practiceProgress').textContent(),/3 \/ 43/);
+    for(const [label,n] of [['やさしい',10],['ふつう',10],['むずかしい',10],['超むず',10]]){
+      await p.getByRole('button',{name:label,exact:true}).tap();
+      assert.equal(await p.locator('#practiceList button').count(),n);
+    }
+    await p.locator('[data-practice-id=expert-10]').tap();
+    assert.match(await p.locator('#trainingGoal').textContent(),/10 \/ 10.*5 FLOW/);
+    await tap('trainingPick');await p.locator('#practiceTiers button').first().tap();
+    assert.equal(await p.locator('#practiceList .done').count(),3);
+    await tap('practiceClose');
+    await p.reload();
+    await tap('titlePractice');assert.match(await p.locator('#practiceProgress').textContent(),/3 \/ 43/);
+    await tap('practiceClose');
+    await tap('titleStart');
     assert.equal(await p.locator('#warubeeBattle').isVisible(),true);
     assert.equal(await p.locator('#trainingBar').isVisible(),false);
     assert.equal(await p.locator('#score').textContent(),'0');
@@ -62,6 +91,16 @@ async function main(){
     const firstNormal=await tokens();await p.waitForTimeout(1100);
     assert.notDeepEqual(await tokens(),firstNormal,'normal drop timer still running');
     assert.deepEqual(errors,[]);
+    for(const v of [{width:320,height:568},{width:680,height:360}]){
+      await p.setViewportSize(v);await p.reload();
+      const settings=p.getByRole('button',{name:'設定',exact:true});
+      await settings.tap();assert.ok(await p.locator('#titleModal').isVisible());await tap('titleModalClose');
+      await tap('titlePractice');const pick=await p.locator('#practicePicker').boundingBox();
+      assert.ok(pick.y>=0&&pick.y+pick.height<=v.height);
+      await p.getByRole('button',{name:'超むず',exact:true}).tap();
+      await p.locator('[data-practice-id=expert-10]').tap();
+      assert.match(await p.locator('#trainingGoal').textContent(),/5 FLOW/);
+    }
     console.log('390px touch: no auto-drop or Warubee in practice; exact retries; 2 FLOW, 3 FLOW, real STAR SPLASH; normal game restored.');
   } finally { await browser.close(); }
 }
