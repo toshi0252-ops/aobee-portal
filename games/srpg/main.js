@@ -4,9 +4,189 @@ const E = window.SRPGEngine;
 let DATA = null, run = null, st = null, stageIdx = 0;
 let sel = null; // {unit, mode, preMove, weaponIdx, hoshiCmd}
 let busy = false;
-const settings = { anim: localStorage.getItem("aobee-taisen-anim") !== "off", sound: localStorage.getItem("aobee-taisen-sound") !== "off" };
+const settings = { anim: localStorage.getItem("aobee-taisen-anim") !== "off", sound: localStorage.getItem("aobee-taisen-sound") !== "off", bgm: localStorage.getItem("aobee-taisen-bgm") !== "off" };
 window.SRPG_SFX_ON = settings.sound; // battle.js の効果音（爆発音）の ON/OFF
 const $ = id => document.getElementById(id);
+/* ============ BGM（WebAudio合成・外部音源なし／全曲オリジナル） ============
+   試作版（1マップ）の AudioSys からBGM部（4曲＋クリアファンファーレ）を移植。
+   効果音は従来どおり common/v1/battle.js 側が担う。ON/OFF は settings.bgm と連動 */
+const BgmSys=(function(){
+  var ctx=null, master=null, bgmBus=null, noiseBuf=null;
+  var muted=!settings.bgm, currentTrack=null, desiredTrack=null, switchingTo=null;
+  var step=0, nextStepTime=0, switchToken=0, fanfareActive=false;
+
+  function freq(m){ return 440*Math.pow(2,(m-69)/12); }
+  function tone(dest,f,t,dur,type,vol,attack,slideTo){
+    var o=ctx.createOscillator(), g=ctx.createGain();
+    o.type=type; o.frequency.setValueAtTime(f,t);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo), t+dur);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol, t+(attack||0.01));
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t+dur+0.05);
+  }
+  function noiseHit(dest,t,dur,vol,fFrom,fTo,type){
+    var src=ctx.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+    src.playbackRate.value=0.7+Math.random()*0.6;
+    var fl=ctx.createBiquadFilter(); fl.type=type||"lowpass";
+    fl.frequency.setValueAtTime(fFrom,t);
+    if(fTo) fl.frequency.exponentialRampToValueAtTime(Math.max(30,fTo), t+dur);
+    var g=ctx.createGain();
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    src.connect(fl); fl.connect(g); g.connect(dest);
+    src.start(t); src.stop(t+dur+0.05);
+  }
+
+  var TRACKS={
+    /* タイトル：星のテーマ（穏やかなCメジャー） */
+    title:{ bpm:96, len:64, gain:0.95, melType:"triangle", melVol:0.20, bassVol:0.15, padVol:0.045,
+      mel:[[0,72,4],[4,76,4],[8,79,6],[14,76,2],[16,81,6],[22,79,2],[24,76,4],[28,74,4],[32,72,8],[40,69,4],[44,71,4],[48,72,6],[54,74,2],[56,76,8]],
+      bass:[[0,48,14],[16,53,14],[32,45,14],[48,43,14]],
+      pads:[[0,[60,64,67],16],[16,[57,60,65],16],[32,[57,60,64],16],[48,[55,59,62],16]] },
+    /* 会話：静かで物語調（オルゴール風サイン波＋薄いパッド） */
+    story:{ bpm:74, len:64, gain:0.8, melType:"sine", melVol:0.20, bassVol:0.13, padVol:0.04,
+      mel:[[0,76,10],[16,74,10],[32,72,14],[48,69,8],[56,71,6]],
+      bass:[[0,45,16],[16,41,16],[32,48,16],[48,43,16]],
+      pads:[[0,[57,60,64],16],[16,[53,57,60],16],[32,[55,60,64],16],[48,[55,59,62],16]] },
+    /* 自軍フェイズ：勇ましい行進曲（スクエア波メロディ＋バスドラム／スネア） */
+    march:{ bpm:132, len:64, gain:1.0, melType:"square", melVol:0.075, bassType:"triangle", bassVol:0.22,
+      mel:[[0,72,2],[2,72,2],[4,76,2],[6,79,2],[8,79,4],[12,76,2],[14,74,2],[16,72,2],[18,74,2],[20,76,2],[22,79,2],[24,81,4],[28,79,2],[30,76,2],[32,74,2],[34,74,2],[36,77,2],[38,81,2],[40,79,4],[44,76,2],[46,74,2],[48,72,2],[50,76,2],[52,79,2],[54,84,2],[56,81,6],[62,79,2]],
+      bass:[[0,48,2],[2,55,2],[4,48,2],[6,55,2],[8,48,2],[10,55,2],[12,48,2],[14,55,2],[16,43,2],[18,50,2],[20,43,2],[22,50,2],[24,43,2],[26,50,2],[28,43,2],[30,50,2],[32,41,2],[34,48,2],[36,41,2],[38,48,2],[40,41,2],[42,48,2],[44,41,2],[46,48,2],[48,43,2],[50,50,2],[52,43,2],[54,50,2],[56,43,2],[58,50,2],[60,43,2],[62,50,2]],
+      drums:function(s,t){
+        if(s%8===0) tone(bgmBus,130,t,0.12,"sine",0.30,0.002,45);
+        if(s%16===4||s%16===12) noiseHit(bgmBus,t,0.12,0.15,1800,600,"bandpass");
+        if(s%2===1) noiseHit(bgmBus,t,0.03,0.04,6500,null,"highpass");
+      } },
+    /* 敵フェイズ：少し不穏（Dマイナー、低音パルス＋半音の緊張） */
+    enemy:{ bpm:96, len:64, gain:0.9, melType:"sine", melVol:0.16, melAttack:0.08, bassType:"triangle", bassVol:0.20, padVol:0.05,
+      mel:[[0,62,8],[10,63,6],[20,62,4],[28,58,8],[40,61,10],[56,57,6]],
+      bass:[[0,38,3],[4,38,3],[8,38,3],[12,38,3],[16,38,3],[20,38,3],[24,39,3],[28,38,3],[32,38,3],[36,38,3],[40,38,3],[44,38,3],[48,36,3],[52,38,3],[56,39,3],[60,41,3]],
+      pads:[[0,[50,53,57],32],[32,[51,55,58],32]],
+      drums:function(s,t){
+        if(s===0||s===32) tone(bgmBus,98,t,0.35,"sine",0.22,0.005,49);
+      } }
+  };
+
+  function scheduleStep(tr,s,t,sd){
+    var i,ev,j;
+    for(i=0;i<tr.mel.length;i++){ ev=tr.mel[i]; if(ev[0]===s) tone(bgmBus,freq(ev[1]),t,ev[2]*sd*0.92,tr.melType||"triangle",tr.melVol||0.18,tr.melAttack||0.01); }
+    if(tr.bass) for(i=0;i<tr.bass.length;i++){ ev=tr.bass[i]; if(ev[0]===s) tone(bgmBus,freq(ev[1]),t,ev[2]*sd*0.95,tr.bassType||"sine",tr.bassVol||0.16); }
+    if(tr.pads) for(i=0;i<tr.pads.length;i++){ ev=tr.pads[i]; if(ev[0]===s){ for(j=0;j<ev[1].length;j++) tone(bgmBus,freq(ev[1][j]),t,ev[2]*sd,"sine",tr.padVol||0.04,0.4); } }
+    if(tr.drums) tr.drums(s,t);
+  }
+  function tick(){
+    if(!ctx||!currentTrack||fanfareActive) return;
+    var tr=TRACKS[currentTrack]; if(!tr) return;
+    var sd=60/tr.bpm/4;
+    if(nextStepTime<ctx.currentTime-0.2) nextStepTime=ctx.currentTime+0.05;
+    while(nextStepTime<ctx.currentTime+0.15){
+      scheduleStep(tr,step,nextStepTime,sd);
+      step=(step+1)%tr.len;
+      nextStepTime+=sd;
+    }
+  }
+  function startTrack(name){
+    currentTrack=name; switchingTo=null; step=0;
+    nextStepTime=ctx.currentTime+0.06;
+    var g=0.5*(TRACKS[name].gain||1), now=ctx.currentTime;
+    bgmBus.gain.cancelScheduledValues(now);
+    bgmBus.gain.setValueAtTime(Math.max(0.0001,bgmBus.gain.value),now);
+    bgmBus.gain.linearRampToValueAtTime(g,now+0.6);
+  }
+  function fadeTo(name){
+    if(!ctx||fanfareActive||name===currentTrack||name===switchingTo) return;
+    switchingTo=name;
+    var tok=++switchToken, now=ctx.currentTime;
+    bgmBus.gain.cancelScheduledValues(now);
+    bgmBus.gain.setValueAtTime(Math.max(0.0001,bgmBus.gain.value),now);
+    bgmBus.gain.linearRampToValueAtTime(0.0001,now+0.4);
+    currentTrack=null;
+    setTimeout(function(){ if(tok===switchToken&&ctx) startTrack(name); },430);
+  }
+  function ensure(){
+    if(ctx){ if(ctx.state==="suspended") ctx.resume(); return true; }
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return false;
+      ctx=new AC();
+      master=ctx.createGain(); master.gain.value=muted?0:0.9; master.connect(ctx.destination);
+      bgmBus=ctx.createGain(); bgmBus.gain.value=0.0001; bgmBus.connect(master);
+      noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+      var d=noiseBuf.getChannelData(0);
+      for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+      setInterval(tick,40);
+      if(desiredTrack) startTrack(desiredTrack);
+      return true;
+    }catch(e){ return false; }
+  }
+  function setDesired(name){
+    if(name===desiredTrack) return;
+    desiredTrack=name;
+    if(ctx&&!fanfareActive) fadeTo(name);
+  }
+  /* クリア時：短い勝利ファンファーレ（ワンショット）→ 終了後にタイトル曲へ */
+  function fanfare(){
+    if(!ensure()) return;
+    fanfareActive=true; currentTrack=null; switchingTo=null; switchToken++;
+    var now=ctx.currentTime, t0=now+0.06;
+    bgmBus.gain.cancelScheduledValues(now);
+    bgmBus.gain.setValueAtTime(Math.max(0.0001,bgmBus.gain.value),now);
+    bgmBus.gain.linearRampToValueAtTime(0.5,now+0.12);
+    var seq=[[0,72,0.15],[0.16,76,0.15],[0.32,79,0.15],[0.48,84,0.55],[1.05,79,0.15],[1.21,84,1.0]];
+    seq.forEach(function(n){
+      tone(bgmBus,freq(n[1]),t0+n[0],n[2],"sawtooth",0.10,0.01);
+      tone(bgmBus,freq(n[1]),t0+n[0],n[2],"square",0.05,0.01);
+    });
+    [72,76,79].forEach(function(m){ tone(bgmBus,freq(m),t0+1.21,1.0,"triangle",0.08,0.01); });
+    tone(bgmBus,freq(48),t0,0.5,"triangle",0.18);
+    tone(bgmBus,freq(48),t0+1.21,1.0,"triangle",0.18);
+    setTimeout(function(){
+      fanfareActive=false;
+      if(desiredTrack) fadeTo(desiredTrack);
+    },2500);
+  }
+  function setEnabled(on){
+    muted=!on;
+    if(ctx&&master){
+      var now=ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(master.gain.value,now);
+      master.gain.linearRampToValueAtTime(muted?0:0.9,now+0.15);
+    }
+  }
+  return {
+    ensure:ensure, setDesired:setDesired, fanfare:fanfare, setEnabled:setEnabled,
+    debug:function(){ return { hasCtx:!!ctx, state:ctx?ctx.state:"none", track:currentTrack, desired:desiredTrack, muted:muted, fanfare:fanfareActive }; }
+  };
+})();
+
+/* ============ BGMの場面判定と配線 ============
+   会話・一枚絵・各種オーバーレイ表示中は物語調、結果画面はタイトル曲、敵フェイズは敵曲、それ以外は自軍行進曲 */
+let bgmDialogDepth = 0;
+const _showDialogForBgm = window.showDialog;
+window.showDialog = function (lines) {
+  bgmDialogDepth++;
+  return _showDialogForBgm(lines).finally(() => { bgmDialogDepth--; });
+};
+let bgmArtOpen = false;
+function bgmDesiredTrack() {
+  if (!$("title-screen").classList.contains("hidden")) return "title";
+  if (bgmDialogDepth > 0 || bgmArtOpen) return "story";
+  if (!$("deploy").classList.contains("hidden")) return "story";
+  if (!$("intermission").classList.contains("hidden")) return "story";
+  if (!$("route-overlay").classList.contains("hidden")) return "story";
+  if (document.querySelector(".core-ov")) return "story";
+  if (st && st.result) return "title";
+  if (st && st.phase === "enemy") return "enemy";
+  if (st) return "march";
+  return "title";
+}
+/* 再生開始は最初のユーザー操作を起点にする（自動再生制限対策） */
+window.addEventListener("pointerdown", () => { BgmSys.ensure(); }, { passive: true });
+setInterval(() => { BgmSys.setDesired(bgmDesiredTrack()); }, 400);
+
 /* 中断セーブ（面の途中の戦況）の保存キー。run のセーブ（E.saveRun）とは別に持つ */
 const BKEY = "aobee-srpg-battle-v1";
 function saveAll() {
@@ -88,6 +268,7 @@ function refreshTitle() {
   } else rb.classList.add("hidden");
   $("btn-anim").textContent = "戦闘アニメ（横画面）: " + (settings.anim ? "ON" : "OFF");
   $("btn-sound").textContent = "効果音: " + (settings.sound ? "ON" : "OFF");
+  $("btn-bgm").textContent = "BGM: " + (settings.bgm ? "ON" : "OFF");
   // 本編クリア済み表示（EX面の解放通知）
   let banner = $("clear-banner");
   if (!banner) {
@@ -192,6 +373,12 @@ $("btn-sound").addEventListener("click", () => {
   window.SRPG_SFX_ON = settings.sound;
   refreshTitle();
 });
+$("btn-bgm").addEventListener("click", () => {
+  settings.bgm = !settings.bgm;
+  localStorage.setItem("aobee-taisen-bgm", settings.bgm ? "on" : "off");
+  BgmSys.setEnabled(settings.bgm);
+  refreshTitle();
+});
 $("btn-panel").addEventListener("click", () => document.body.classList.toggle("panel-hidden"));
 $("btn-title").addEventListener("click", () => {
   if (run) E.saveRun(localStorage, run);
@@ -226,10 +413,11 @@ async function showStageArt(art, stage) {
 }
 function showEventArt(path, caption) {
   return new Promise(res => {
+    bgmArtOpen = true;
     const ov = document.createElement("div");
     ov.style.cssText = "position:fixed;inset:0;background:#020617;z-index:70;display:flex;align-items:center;justify-content:center;cursor:pointer";
     ov.innerHTML = "<img src='" + assetUrl(path) + "' alt='' style='max-width:100%;max-height:100%;object-fit:contain'><div style='position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(transparent,rgba(2,6,23,.88));color:#e2e8f0'><div style='font-weight:700'>" + caption + "</div><div style='text-align:right;color:#94a3b8;font-size:11px'>タップで進む ▼</div></div>";
-    ov.addEventListener("click", () => { document.body.removeChild(ov); res(); });
+    ov.addEventListener("click", () => { bgmArtOpen = false; document.body.removeChild(ov); res(); });
     document.body.appendChild(ov);
   });
 }
@@ -651,7 +839,7 @@ function renderResultPanel() {
     items.push({ label: "タイトルへ", onClick: () => $("btn-title").click() });
     panel.buttons(items);
     let clearP = null;
-    if (!st._clearShown) { st._clearShown = true; if (st.stage.clear) clearP = showDialog(st.stage.clear); }
+    if (!st._clearShown) { st._clearShown = true; BgmSys.fanfare(); if (st.stage.clear) clearP = showDialog(st.stage.clear); }
     // 最終面・EX面は「次の面へ」が無いので、エンディング／後日談の会話をここで見せる（決着台詞の後）
     if (!st._afterShown && E.nextStageIndex(DATA, run, stageIdx) < 0 && !st.stage.nextByRoute && st.stage.after) {
       st._afterShown = true;
