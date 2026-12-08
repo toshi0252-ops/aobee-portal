@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>AOBEE CITY v2.19.2</title>
+  /><title>AOBEE CITY v2.20.0</title>
   <style>
     * {
       box-sizing: border-box;
@@ -673,7 +673,7 @@
   #inspectSummary,#inspectFoot{color:#d6e8f3;font-size:12px}
 </style>
   <header>
-    <b>★ AOBEE CITY v2.19.2</b>
+    <b>★ AOBEE CITY v2.20.0</b>
     <span id="stats"></span><button onclick="newCity()">新規都市</button
     ><button onclick="audioSettings()">音設定</button
     ><button onclick="exportCity()">書出</button
@@ -1043,7 +1043,7 @@
       ><button onclick="openScenarios()">シナリオモード</button
       ><button onclick="startCity('sandbox')">資金無制限モード</button
       ><button data-bgm onclick="toggleMusic(this)">♪ BGM：OFF</button>
-      <small> CITY BUILDING SIMULATION · v2.20.1</small>
+      <small> CITY BUILDING SIMULATION · v2.20.0</small>
     </div>
   </section>
   <script src="./city/road-access.js?v=walk3"></script>
@@ -1109,12 +1109,11 @@
       });
       b.title="街とセーブはそのまま、見た目を切り替える";
       const light=$("cityLightToggle");
-      light.hidden=!useIso;
+      light.hidden=false;
       light.textContent=cityNight?"街の景色：夜":"街の景色：昼";
       light.setAttribute("aria-pressed",String(cityNight));
     }
     function toggleCityLighting() {
-      if(!useIso)return;
       cityNight=!cityNight; viewLastFrame=0;
       try { localStorage.setItem("aobeeCityNight",String(cityNight)); } catch {}
       setViewLabel();
@@ -1532,8 +1531,9 @@
       }
       g.imageSmoothingEnabled = false;
       const now = Date.now(),
-        pulse = (Math.sin(now / 420) + 1) / 2,
-        dusk = month % 12 >= 9 ? 0.14 : 0;
+        pulse = (Math.sin(now / 420) + 1) / 2;
+      let dusk = month % 12 >= 9 ? 0.14 : 0;
+      if (!useIso && cityNight) dusk = 0.55;
       hazards = hazards.filter((hazard) => hazard.until > now);
       if(useIso) {
         if(now-viewLastFrame>=40){
@@ -1662,6 +1662,28 @@
             );
             g.fill();
           }
+          function gearTop(cx, cy, r) {
+            // Yellow gear silhouette (rooftop tank): teeth placed by trig, no transform state.
+            const gx = X + s * cx, gy = Y + s * cy, gr = s * r;
+            g.fillStyle = "#f2c531";
+            for (let k = 0; k < 8; k++) {
+              const a = (k * Math.PI) / 4, tx = gx + Math.cos(a) * gr * 1.08, ty = gy + Math.sin(a) * gr * 1.08;
+              g.fillRect(tx - gr * 0.26, ty - gr * 0.26, gr * 0.52, gr * 0.52);
+            }
+            g.beginPath(); g.arc(gx, gy, gr, 0, Math.PI * 2); g.fill();
+            g.fillStyle = "#8a6d1f";
+            g.beginPath(); g.arc(gx, gy, gr * 0.42, 0, Math.PI * 2); g.fill();
+          }
+          function starMark(cx, cy, r, color) {
+            g.fillStyle = color || "#fff3a6";
+            g.beginPath();
+            for (let k = 0; k < 10; k++) {
+              const ang = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? r * 0.45 : r;
+              const px = X + s * cx + Math.cos(ang) * s * rr, py = Y + s * cy + Math.sin(ang) * s * rr;
+              k ? g.lineTo(px, py) : g.moveTo(px, py);
+            }
+            g.closePath(); g.fill();
+          }
           if (a.t === "sea") {
             rect(["#4d9fbd", "#57a9c5", "#4794b4"][seed % 3], 0, 0, 1, 1);
             for (let k = 0; k < 4; k++)
@@ -1697,7 +1719,7 @@
           }
           rect(["#88ad62", "#8eb568", "#85a95f"][seed % 3], 0, 0, 1, 1);
           if (s >= 18) {
-            for (let k = 0; k < 5; k++) {
+            for (let k = 0; k < 8; k++) {
               let px = ((seed * 13 + k * 29) % 91) / 100,
                 py = ((seed * 7 + k * 37) % 91) / 100;
               rect(k % 2 ? "#a7c77a" : "#729951", px, py, 0.045, 0.025);
@@ -1838,10 +1860,21 @@
             if (!a.l) {
               for (let k = 0; k < 3; k++)
                 rect("#ffffff33", 0.12, 0.2 + k * 0.24, 0.76, 0.035);
-              if (s >= 20) {
+              if (s >= 14) {
+                // construction fence
+                rect("#d8d2bd", 0.05, 0.86, 0.9, 0.05);
+                for (let k = 0; k < 5; k++) rect("#9a917c", 0.07 + k * 0.21, 0.8, 0.035, 0.11);
+                // scaffolding
                 rect("#6f8065", 0.16, 0.12, 0.035, 0.7);
                 rect("#6f8065", 0.81, 0.12, 0.035, 0.7);
                 rect("#eadb9a", 0.12, 0.18 + variant * 0.2, 0.76, 0.06);
+                rect("#c9b978", 0.12, 0.52, 0.76, 0.045);
+                // crane: mast + jib swaying slightly with time
+                const sway = Math.sin(now / 2600 + seed) * 0.09;
+                rect("#e0a83c", 0.47, 0.06, 0.05, 0.62);
+                rect("#e0a83c", 0.47 + sway - 0.3, 0.06, 0.66, 0.045);
+                rect("#5c5340", 0.47 + sway + 0.24, 0.1, 0.018, 0.2);
+                rect("#8a7a52", 0.42 + sway + 0.19, 0.3, 0.14, 0.09);
               }
             } else if (a.t === "r") {
               if (a.l === 1) {
@@ -1905,6 +1938,8 @@
                   0.42,
                   0.11,
                 );
+                gearTop(0.36, 0.1, 0.075);
+                starMark(0.62, 0.1, 0.055);
                 if (variant === 2) {
                   rect("#506b78", 0.43, 0, 0.05, 0.18);
                   rect("#f2d878", 0.39, 0, 0.13, 0.045);
@@ -1930,6 +1965,8 @@
                 0.08,
               );
               if (a.l === 3) {
+                gearTop(0.82, 0.1, 0.07);
+                starMark(0.16, 0.1, 0.05);
                 rect("#b9dce1", 0.26, 0.06, 0.48, 0.08);
                 rect(
                   "#e5e9d9",
@@ -1955,6 +1992,7 @@
               }
             } else {
               building(0.08, 0.39, 0.77, 0.46, industrial[0], industrial[1], 1);
+              if (a.l === 3) { gearTop(0.5, 0.3, 0.085); starMark(0.86, 0.3, 0.05); }
               for (let k = 0; k < a.l; k++) {
                 rect(
                   ["#9b6655", "#687b78", "#a17358"][variant],
@@ -2085,7 +2123,7 @@
             }
           }
           cityLandmarks?.drawClassic(g,a,X,Y,s,i,N,dusk);
-          if (dusk && a.l && ["r", "c"].includes(a.t)) {
+          if (dusk && !cityNight && a.l && ["r", "c"].includes(a.t)) {
             g.fillStyle = `rgba(255,221,128,${dusk + pulse * 0.08})`;
             for (let k = 0; k < Math.min(4, a.l + 1); k++)
               g.fillRect(
@@ -2184,6 +2222,48 @@
             g.strokeRect(X + 2, Y + 2, s - 4, s - 4);
           }
         }
+      // --- graphics-up trial: night overlay, lit windows, citizens (classic view only) ---
+      if (cityNight) {
+        g.fillStyle = "rgba(9,17,46,0.38)";
+        g.fillRect(0, 0, w, h);
+        const shortage = !(cap > 0 && need < cap);
+        for (let yy = Math.max(0, Math.floor(-oy / s)); yy < Math.min(N, (h - oy) / s); yy++)
+          for (let xx = Math.max(0, Math.floor(-ox / s)); xx < Math.min(N, (w - ox) / s); xx++) {
+            const ii = yy * N + xx, aa = grid[ii];
+            if (!aa.l || !["r", "c", "i"].includes(aa.t)) continue;
+            const poweredTile = !shortage && (typeof zoneRoadDistance === "undefined" || zoneRoadDistance[ii] >= 0 || aa.t === "i");
+            if (!poweredTile) continue;
+            const sd = (ii * 7919) % 97, bx = Math.floor(ox + xx * s), by = Math.floor(oy + yy * s);
+            const lit = Math.min(6, 1 + aa.l + (pop > 2000 ? 1 : 0));
+            for (let k = 0; k < lit; k++) {
+              if (((sd + k * 17) % 10) < 3) continue; // some windows stay dark, stable by seed
+              g.fillStyle = k % 3 ? "rgba(255,214,120,0.95)" : "rgba(190,230,255,0.9)";
+              g.fillRect(bx + Math.floor(s * (0.2 + ((sd + k * 23) % 55) / 100)), by + Math.floor(s * (0.28 + ((k * 29) % 40) / 100)), Math.max(2, s * 0.09), Math.max(2, s * 0.07));
+            }
+          }
+      }
+      // citizens: capped, seeded, time-stepped (no per-frame randomness)
+      if (s >= 14 && pop > 0) {
+        const want = Math.min(40, Math.max(2, Math.floor(pop / 60)));
+        const step = Math.floor(now / 900);
+        const palette = ["#63b3d9", "#f2c531", "#e88bb0", "#8fd0a0", "#f3e7ce", "#a3b8e8"];
+        let drawnC = 0;
+        for (let ii = 0; ii < grid.length && drawnC < want; ii++) {
+          const aa = grid[ii];
+          if (aa.t !== "road" && aa.t !== "park") continue;
+          const sd = (ii * 7919) % 97;
+          if (sd % 3) continue;
+          const xx = ii % N, yy = (ii / N) | 0, bx = ox + xx * s, by = oy + yy * s;
+          if (bx < -s || by < -s || bx > w || by > h) continue;
+          const ph = ((sd * 7 + step * (1 + (sd % 3))) % 70) / 100;
+          const px = bx + s * (0.15 + ph * 0.6), py = by + s * (0.3 + ((sd * 11) % 40) / 100);
+          const bob = (step + sd) % 2 ? s * 0.02 : 0;
+          g.fillStyle = "rgba(20,30,35,0.35)"; g.fillRect(px - s * 0.05, by + s * 0.82, s * 0.12, Math.max(1, s * 0.03));
+          g.fillStyle = palette[sd % palette.length]; g.fillRect(px - s * 0.055, py + bob, s * 0.11, s * 0.16);
+          g.fillStyle = "#f0c8a0"; g.fillRect(px - s * 0.04, py - s * 0.09 + bob, s * 0.08, s * 0.08);
+          drawnC++;
+        }
+      }
       const plan=showBuildPreview();
       if(plan){
         g.fillStyle=plan.ok?"#ffe57a70":"#e54b4b77";
