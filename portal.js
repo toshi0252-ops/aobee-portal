@@ -9,6 +9,7 @@ const GAMES=[
 {id:"derby", name:"あおびーダービー 〜星の血統〜", cat:"育成シミュレーション", feat:"配合×育成×9頭立てレース · エンドレス世代継承", desc:"星の馬「ホシウマ」を配合して育て、作戦と特性を読み合う9頭立てのレースへ。引退後は仔に血統を継いで、何世代でも続けられるエンドレス育成。6種のマルチエンディング収集も。磨き中の試作版。", controls:"スマホ・PC：タップ／クリックで配合・調教・出走", url:"games/aobee_derby.html", img:"assets/title-covers/derby.jpg?v=derby1", flag:"試作"},
 {id:"rpg", name:"あおびー RPG", alias:"アールピージー ロールプレイング", cat:"RPG", feat:"物語と冒険", desc:"星と記憶をめぐる物語を、仲間と旅するRPG。探索・会話・戦闘を進めよう。", controls:"スマホ：タップ・スティック / PC：矢印・WASD", url:"games/rpg/index.html?v=areamap1", img:"assets/title-covers/rpg.jpg?v=official20261030"},
 {id:"grand", name:"あおびーと失われた歯車", cat:"RPG", feat:"全14章 · 長編RPG", desc:"止まってしまった村の大歯車と、消えた7つの星歯を取りもどす長編RPG。釣り・レース・星集めのミニゲームや、てき＆なかま図鑑のコレクションも。", controls:"スマホ：スティック＋ボタン / PC：矢印・WASD", url:"games/grand/index.html?v=boss-forecast1", img:"assets/title-covers/grand.jpg?v=official20261030"},
+{id:"gear", name:"あおびーと消えた星の歯車", alias:"アドベンチャー 消えた星の歯車", cat:"アドベンチャー", feat:"全5章 · コマンド選択式ADV", desc:"灯りの消えた港町から、歯車工房、星読みの丘、海辺の洞窟、そして星の神殿へ。消えた星の歯車を追う、ファミコン時代風のコマンド選択式アドベンチャー。エンディングは3種類。", controls:"スマホ・PC：タップ／クリックでコマンド選択", url:"games/aobee_gear_adventure.html", img:"assets/title-covers/gear.jpg?v=gear1", flag:"NEW"},
 {id:"srpg", name:"あおびー大戦 〜星の歯車〜", alias:"エスアールピージー 戦略シミュレーション スパロボ", cat:"シミュレーション", feat:"全36面（1周27面）＋EX · 育成SLG", desc:"止まった世界をめぐる戦記。12機の仲間を育て、改造して出撃させるスパロボ風SLG。分岐ルートと合体攻撃、クリア後の後日談EXも収録。", controls:"スマホ・PC：タップ／クリックで移動と攻撃", url:"games/srpg/index.html?v=enemy-range1", img:"assets/title-covers/srpg.jpg?v=official20261030"},
 {id:"race", name:"あおびー GRAND PRIX", alias:"グランプリ レーシング", cat:"レース", feat:"草原1周の練習・オンラインVS", desc:"アイテムとドリフトで競うレース。草原1周の練習や、2台でのオンライン対戦も。", controls:"スマホ：左右＋アクセル / PC：矢印", url:"games/aobee_grand_prix_v41_portal.html?v=race47e", img:"assets/title-covers/race-v2.jpg?v=official20261030"},
 {id:"mix", name:"AOBEE MIX POWER", alias:"ミックスパワー ミックス パワー", cat:"バラエティ", feat:"連鎖問題43問・落ちものパズル", desc:"同じブロックを4つつなげて消す、落ちものパズル。わるびー戦のほか、1手で解く連鎖問題43問も。", controls:"スマホ：移動・回転ボタン / PC：遊び方参照", url:"games/AOBEE_MIX_POWER_v2.32_4GAUGE.html?v=chainfall1", img:"assets/title-covers/mix.jpg?v=official20261030"},
@@ -35,7 +36,7 @@ const FEATURED=[
 ];
 const AREAS=[
 {name:"はぐるまタウン",sub:"街づくりと、のんびり暮らしの中心地",ac:"#3a967b",ids:["city","farm","derby"]},
-{name:"森と星の神殿",sub:"探索と冒険の森、その奥の神殿",ac:"#3b7d78",ids:["temple","adventure"]},
+{name:"森と星の神殿",sub:"探索と冒険の森、その奥の神殿",ac:"#3b7d78",ids:["temple","adventure","gear"]},
 {name:"うみかぜ港",sub:"釣りとレースの港町",ac:"#168db5",ids:["fishing","race"]},
 {name:"歯車工房と戦場",sub:"作って、育てて、戦う場所",ac:"#b3541e",ids:["srpg","yabou","mix","shooter"]},
 {name:"星空の高原",sub:"星をめぐる物語の丘",ac:"#5058a4",ids:["rpg","grand","guard","hoshi"]},
