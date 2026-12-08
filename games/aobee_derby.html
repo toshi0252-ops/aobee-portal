@@ -1446,6 +1446,227 @@
     function hasSave() { return !!load(); }
     function wipeSave() { try { localStorage.removeItem(MODE === 'story' ? STORY_KEY : SAVE_KEY); } catch (e) {} }
 
+    /* ---------------- サウンド（WebAudio合成・外部ファイル不使用） ----------------
+       BGMは画面ごとに切り替わるオリジナルのループ曲をステップシーケンサーで合成し、
+       効果音もすべてその場で合成する。ミュート設定は既存セーブと混ざらないよう
+       専用キー（aobee-derby-audio-v1）に保存し、既存のセーブ形式には一切触れない。
+       再生開始は最初のタップ／クリック（pointerdown）を起点にする。 */
+    var AUDIO_KEY = 'aobee-derby-audio-v1';
+    function trackForView(v) {
+      if (v === 'title') return 'title';
+      if (v === 'race') return 'race';
+      if (v === 'raceResult' || v === 'retire' || v === 'seasonEnd' || v === 'ending' ||
+          v === 'storyChapter' || v === 'storyProfile' || v === 'storyFinale') return 'calm';
+      return 'farm'; // breed / birth / train / event / pedigree
+    }
+    var AU = (function () {
+      var ctx = null, master = null, bgmBus = null, sfxBus = null;
+      var muted = false;
+      try { muted = localStorage.getItem(AUDIO_KEY) === '0'; } catch (e) {}
+      var started = false, switching = false;
+      var cur = null;        // 再生中の曲
+      var want = 'title';    // 次に鳴らしたい曲
+      var step = 0, nextT = 0, timer = null, hoofAlt = false;
+
+      function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+      /* 曲データ：1小節＝16ステップ（16分音符）。root はベース音（MIDI）、
+         chord はパッド用の構成音（半音間隔）、mel は [ステップ, MIDI, 長さ(ステップ)] */
+      var TRACKS = {
+        // タイトル：星空を思わせる、ゆったりしたワルツ寄りのループ
+        title: { bpm: 84, lead: 'triangle', leadVol: 0.11, bass: 'half', bassVol: 0.13, pad: true, bars: [
+          { root: 48, chord: [0, 4, 7], mel: [[0, 76, 4], [4, 79, 4], [8, 81, 4], [12, 79, 4]] },
+          { root: 45, chord: [0, 3, 7], mel: [[0, 76, 6], [8, 72, 4], [12, 74, 4]] },
+          { root: 41, chord: [0, 4, 7], mel: [[0, 77, 4], [4, 81, 4], [8, 84, 6]] },
+          { root: 43, chord: [0, 4, 7], mel: [[0, 71, 4], [4, 74, 4], [8, 79, 8]] }
+        ] },
+        // 配合・育成：牧場の昼下がり。軽いウォーキングベースの穏やかな曲
+        farm: { bpm: 102, lead: 'triangle', leadVol: 0.12, bass: 'walk', bassVol: 0.14, pad: false, bars: [
+          { root: 43, chord: [0, 4, 7], mel: [[0, 74, 2], [2, 79, 2], [4, 83, 2], [6, 81, 2], [8, 79, 4], [12, 76, 2], [14, 74, 2]] },
+          { root: 48, chord: [0, 4, 7], mel: [[0, 76, 2], [2, 79, 2], [4, 84, 4], [8, 83, 2], [10, 81, 2], [12, 79, 4]] },
+          { root: 43, chord: [0, 4, 7], mel: [[0, 71, 2], [2, 74, 2], [4, 79, 4], [8, 81, 2], [10, 83, 2], [12, 81, 2], [14, 79, 2]] },
+          { root: 50, chord: [0, 4, 7], mel: [[0, 81, 2], [2, 78, 2], [4, 74, 4], [8, 78, 2], [10, 81, 2], [12, 86, 4]] }
+        ] },
+        // レース：8分音符で駆けるベース＋キック／ハットで疾走感を出す速めの曲
+        race: { bpm: 140, lead: 'square', leadVol: 0.05, bass: 'drive', bassVol: 0.15, bassWave: 'sawtooth', pad: false, perc: true, bars: [
+          { root: 45, chord: [0, 3, 7], mel: [[0, 69, 2], [2, 72, 2], [4, 76, 2], [6, 81, 2], [8, 76, 2], [10, 72, 2], [12, 74, 2], [14, 76, 2]] },
+          { root: 41, chord: [0, 4, 7], mel: [[0, 77, 2], [2, 81, 2], [4, 77, 2], [6, 72, 2], [8, 77, 2], [10, 81, 2], [12, 84, 4]] },
+          { root: 48, chord: [0, 4, 7], mel: [[0, 76, 2], [2, 79, 2], [4, 84, 4], [8, 83, 2], [10, 81, 2], [12, 79, 4]] },
+          { root: 43, chord: [0, 4, 7], mel: [[0, 71, 2], [2, 74, 2], [4, 79, 2], [6, 83, 2], [8, 81, 2], [10, 79, 2], [12, 78, 2], [14, 79, 2]] }
+        ] },
+        // 結果・ストーリー：パッドの上に旋律がぽつぽつと落ちる、しっとりした曲
+        calm: { bpm: 72, lead: 'sine', leadVol: 0.12, bass: 'soft', bassVol: 0.12, pad: true, bars: [
+          { root: 50, chord: [0, 4, 7], mel: [[0, 78, 6], [8, 81, 6]] },
+          { root: 47, chord: [0, 3, 7], mel: [[0, 74, 6], [8, 78, 4], [12, 76, 4]] },
+          { root: 43, chord: [0, 4, 7], mel: [[0, 71, 6], [8, 74, 6]] },
+          { root: 45, chord: [0, 4, 7], mel: [[0, 73, 4], [4, 76, 4], [8, 81, 8]] }
+        ] }
+      };
+
+      function ensure() {
+        if (ctx) return true;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          ctx = new AC();
+          master = ctx.createGain();
+          master.gain.value = muted ? 0 : 0.9;
+          master.connect(ctx.destination);
+          bgmBus = ctx.createGain(); bgmBus.gain.value = 0.42; bgmBus.connect(master);
+          sfxBus = ctx.createGain(); sfxBus.gain.value = 0.8; sfxBus.connect(master);
+          return true;
+        } catch (e) { return false; }
+      }
+      function tone(o) {
+        if (!ctx) return;
+        var t = (o.t != null ? o.t : ctx.currentTime);
+        var osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = o.type || 'sine';
+        osc.frequency.setValueAtTime(Math.max(20, o.f), t);
+        if (o.f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f2), t + (o.dur || 0.2));
+        var a = o.a || 0.01, d = o.dur || 0.2;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(o.v || 0.2, t + a);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        osc.connect(g); g.connect(o.bus || bgmBus);
+        osc.start(t); osc.stop(t + d + 0.05);
+      }
+      function noiseBurst(o) {
+        if (!ctx) return;
+        var t = (o.t != null ? o.t : ctx.currentTime);
+        var dur = o.dur || 0.1;
+        var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var ch = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+        var src = ctx.createBufferSource(); src.buffer = buf;
+        var f = ctx.createBiquadFilter();
+        f.type = o.ft || 'bandpass'; f.frequency.value = o.ff || 1000; f.Q.value = o.q || 1;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(o.v || 0.1, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(f); f.connect(g); g.connect(o.bus || sfxBus);
+        src.start(t); src.stop(t + dur + 0.02);
+      }
+      function scheduleStep(s, t) {
+        var tr = TRACKS[cur]; if (!tr) return;
+        var bar = tr.bars[Math.floor(s / 16) % tr.bars.length];
+        var st = s % 16;
+        var stepDur = 60 / tr.bpm / 4;
+        if (st === 0 && tr.pad) {
+          bar.chord.forEach(function (iv) {
+            tone({ f: mtof(bar.root + 12 + iv), t: t, dur: stepDur * 16, type: 'triangle', v: 0.045, a: 0.35 });
+          });
+        }
+        var bn = [];
+        if (tr.bass === 'half') { if (st === 0) bn.push([bar.root, 8]); if (st === 8) bn.push([bar.root + 7, 8]); }
+        else if (tr.bass === 'walk') { if (st % 4 === 0) bn.push([bar.root + [0, 7, 12, 7][st / 4], 3]); }
+        else if (tr.bass === 'drive') { if (st % 2 === 0) bn.push([bar.root + (st % 4 === 2 ? 12 : 0), 2]); }
+        else if (tr.bass === 'soft') { if (st === 0) bn.push([bar.root, 14]); }
+        bn.forEach(function (n) {
+          tone({ f: mtof(n[0]), t: t, dur: stepDur * n[1] * 0.95, type: tr.bassWave || 'triangle', v: tr.bassVol || 0.15, a: 0.008 });
+        });
+        if (tr.perc) {
+          if (st % 4 === 0) tone({ f: 130, f2: 45, t: t, dur: 0.12, type: 'sine', v: 0.2 });
+          if (st % 4 === 2) noiseBurst({ t: t, dur: 0.04, ff: 7000, ft: 'highpass', v: 0.03, bus: bgmBus });
+        }
+        bar.mel.forEach(function (mn) {
+          if (mn[0] === st) tone({ f: mtof(mn[1]), t: t, dur: stepDur * mn[2] * 0.92, type: tr.lead || 'triangle', v: tr.leadVol || 0.12, a: 0.01 });
+        });
+      }
+      function tick() {
+        if (!ctx || !cur || switching) return;
+        var tr = TRACKS[cur];
+        var stepDur = 60 / tr.bpm / 4;
+        while (nextT < ctx.currentTime + 0.14) {
+          scheduleStep(step, nextT);
+          nextT += stepDur;
+          step++;
+        }
+      }
+      function start() {
+        if (!ensure()) return;
+        if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+        if (started) return;
+        started = true;
+        cur = want; step = 0; nextT = ctx.currentTime + 0.06;
+        if (!timer) timer = setInterval(tick, 30);
+      }
+      function setTrack(name) {
+        want = name;
+        if (!started || !ctx || name === cur || switching) return;
+        switching = true;
+        var t = ctx.currentTime;
+        bgmBus.gain.cancelScheduledValues(t);
+        bgmBus.gain.setValueAtTime(bgmBus.gain.value, t);
+        bgmBus.gain.linearRampToValueAtTime(0.0001, t + 0.45);
+        setTimeout(function () {
+          cur = want; step = 0; nextT = ctx.currentTime + 0.05;
+          var t2 = ctx.currentTime;
+          bgmBus.gain.cancelScheduledValues(t2);
+          bgmBus.gain.setValueAtTime(0.0001, t2);
+          bgmBus.gain.linearRampToValueAtTime(0.42, t2 + 0.6);
+          switching = false;
+        }, 480);
+      }
+      function setMuted(m) {
+        muted = m;
+        try { localStorage.setItem(AUDIO_KEY, m ? '0' : '1'); } catch (e) {}
+        if (ctx && master) {
+          var t = ctx.currentTime;
+          master.gain.cancelScheduledValues(t);
+          master.gain.setValueAtTime(master.gain.value, t);
+          master.gain.linearRampToValueAtTime(m ? 0 : 0.9, t + 0.15);
+        }
+      }
+      /* 効果音：どれも短く、音量は控えめに抑える */
+      function sfx(name) {
+        if (!ctx || muted) return;
+        var t = ctx.currentTime + 0.01;
+        if (name === 'click') {
+          tone({ f: 740, f2: 520, t: t, dur: 0.07, type: 'triangle', v: 0.09, bus: sfxBus });
+        } else if (name === 'breed') {
+          [523.25, 659.25, 783.99].forEach(function (f, i) {
+            tone({ f: f, t: t + i * 0.09, dur: 0.3, type: 'triangle', v: 0.11, bus: sfxBus });
+          });
+        } else if (name === 'train') {
+          noiseBurst({ t: t, dur: 0.16, ff: 480, ft: 'lowpass', v: 0.13, bus: sfxBus });
+          tone({ f: 160, f2: 70, t: t, dur: 0.18, type: 'sine', v: 0.13, bus: sfxBus });
+        } else if (name === 'start') {
+          tone({ f: 1568, t: t, dur: 0.35, type: 'square', v: 0.045, bus: sfxBus });
+          tone({ f: 2093, t: t, dur: 0.3, type: 'square', v: 0.035, bus: sfxBus });
+          noiseBurst({ t: t, dur: 0.08, ff: 2500, v: 0.07, bus: sfxBus });
+        } else if (name === 'hoof') {
+          noiseBurst({ t: t, dur: 0.05, ff: hoofAlt ? 720 : 520, q: 1.2, v: 0.05, bus: sfxBus });
+          tone({ f: hoofAlt ? 120 : 100, f2: 55, t: t, dur: 0.06, type: 'sine', v: 0.045, bus: sfxBus });
+          hoofAlt = !hoofAlt;
+        } else if (name === 'goal') {
+          [880, 1108.7].forEach(function (f, i) {
+            tone({ f: f, t: t + i * 0.1, dur: 0.22, type: 'triangle', v: 0.1, bus: sfxBus });
+          });
+        } else if (name === 'fanfare') {
+          var seq = [523.25, 523.25, 523.25, 659.25, 783.99, 659.25, 783.99, 1046.5];
+          var dt = [0, 0.13, 0.26, 0.39, 0.65, 0.91, 1.04, 1.3];
+          seq.forEach(function (f, i) {
+            var last = i === seq.length - 1;
+            tone({ f: f, t: t + dt[i], dur: last ? 0.7 : 0.24, type: 'square', v: 0.05, bus: sfxBus });
+            tone({ f: f / 2, t: t + dt[i], dur: last ? 0.6 : 0.24, type: 'triangle', v: 0.06, bus: sfxBus });
+          });
+        } else if (name === 'lose') {
+          [392, 329.63, 261.63].forEach(function (f, i) {
+            tone({ f: f, t: t + i * 0.16, dur: 0.27, type: 'triangle', v: 0.09, bus: sfxBus });
+          });
+        }
+      }
+      return {
+        start: start,
+        setTrack: setTrack,
+        sfx: sfx,
+        isMuted: function () { return muted; },
+        toggleMute: function () { setMuted(!muted); return muted; }
+      };
+    })();
+
     /* ---------------- 小物 ---------------- */
     function $(id) { return document.getElementById(id); }
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
@@ -1713,6 +1934,7 @@
       else if (v === 'storyProfile') renderStoryProfile(scr);
       else if (v === 'storyFinale') renderStoryFinale(scr);
       updateHUD();
+      AU.setTrack(trackForView(v));
       window.scrollTo(0, 0);
     }
 
@@ -1743,6 +1965,7 @@
           (cont ? '<button class="btn gold" id="btn-continue" type="button">つづきから（第' + saved.generation + '世代・資金' + saved.funds + '）</button>' : '') +
           '<button class="btn" id="btn-new" type="button">はじめから</button>' +
           (S && S.pedigree && S.pedigree.length ? '<button class="btn ghost" id="btn-ped" type="button">血統図を見る</button>' : '') +
+          '<button class="btn ghost" id="btn-sound" type="button">' + (AU.isMuted() ? '🔇 サウンド：OFF' : '🔊 サウンド：ON') + '</button>' +
           '</div>' +
           '<p class="proto-note">本編はエンドレス版です。配合・育成・レースを繰り返し、血統を次の世代へ繋いでいきます。遊び方の詳細は「説明・ギャラリー」タブにあります。</p>';
       } else if (uiTitleTab === 'story') {
@@ -1777,6 +2000,11 @@
         else if (S.phase === 'seasonEnd' && S.horse) show('seasonEnd');
         else if (S.phase === 'retire' && S.horse) show('retire');
         else show('breed');
+      });
+      var bso = $('btn-sound');
+      if (bso) bso.addEventListener('click', function () {
+        var m = AU.toggleMute();
+        bso.textContent = m ? '🔇 サウンド：OFF' : '🔊 サウンド：ON';
       });
       var bp = $('btn-ped');
       if (bp) bp.addEventListener('click', function () { if (!S) S = load(); show('pedigree'); });
@@ -1952,6 +2180,7 @@
       pendingFoal.bonusNote = bonusParts.length ? '先代からの贈り物で能力が下支えされた！（' + bonusParts.join('／') + '）' : '';
       S.nextGenBonus = {};
       save();
+      AU.sfx('breed');
       show('birth');
     }
 
@@ -2139,6 +2368,7 @@ return risk;
 function doTraining(tid) {
 var h = S.horse;
 var t = TRAININGS.filter(function (x) { return x.id === tid;})[0];
+AU.sfx('train');
 var lines = [];
 var bonus = 1 + (h.flags.nextTrainingBonus || 0);
 var poolMul = (tid === 'pool' && h.flags.poolBonus)? 1.6: 1;
@@ -2414,6 +2644,7 @@ show('seasonEnd');
       }
       settleRanks(rc);
       rc.settled = true;
+      AU.sfx('start');
       runRacePhase(0);
     }
     function distFit(h, dist) {
@@ -2648,6 +2879,8 @@ show('seasonEnd');
           var el = $('racer-' + i);
           if (el) el.style.left = (2 + r.prog * 0.9) + '%';
         });
+        // Gallopの跳ねに合わせた蹄音（直線以降は少し速く、音量は控えめ）
+        if (ts - (raceCtx.hoofAt || 0) > (idx >= 2 ? 150 : 190)) { raceCtx.hoofAt = ts; AU.sfx('hoof'); }
         var gp = $('race-prog');
         if (gp) gp.style.width = (raceCtx.lanes.reduce(function (a, r) { return Math.max(a, r.prog); }, 0)) + '%';
         var lp = $('live-pos');
@@ -2702,6 +2935,9 @@ show('seasonEnd');
         if (rc.race.id === 'race_story_final') S.story.finalRank = my.rank;
       }
       save();
+      AU.sfx('goal');
+      if (my.rank === 1) setTimeout(function () { AU.sfx('fanfare'); }, 320);
+      else if (my.rank >= 4) setTimeout(function () { AU.sfx('lose'); }, 320);
       if (!queueEndings(function () { show('raceResult'); })) show('raceResult');
     }
     function raceReview(rc, h) {
@@ -2825,6 +3061,7 @@ show('seasonEnd');
         '<div class="log-box">血統図の「エンディングコレクション」に記録しました（第' + (rec ? rec.gen : S.generation) + '世代で達成）。牧場の物語は終わりません。このまま次の世代へ続きます。</div></div>' +
         '<div class="fit-foot"><button class="btn gold" id="btn-ending-next" type="button">' + (endingQueue.length > 1 ? '次のエンディングへ' : '牧場へ戻る') + '</button></div>';
       scr.innerHTML = html;
+      AU.sfx('fanfare');
       $('btn-ending-next').addEventListener('click', function () {
         endingQueue.shift();
         if (endingQueue.length) renderEnding(scr);
@@ -3358,6 +3595,15 @@ show('seasonEnd');
     }
 
     /* ---------------- 初期化 ---------------- */
+    // BGMの再生開始は最初のタップ／クリックを起点にする（自動再生制限対策）
+    document.addEventListener('pointerdown', function () { AU.start(); }, { passive: true });
+    document.addEventListener('click', function (e) {
+      AU.start();
+      // ボタン押下の効果音は委譲で一括して鳴らす（無効ボタンは除く）
+      var t = e.target;
+      var b = (t && t.closest) ? t.closest('button') : null;
+      if (b && !b.disabled) AU.sfx('click');
+    });
     $('hud-title').addEventListener('click', function () { if (MODE === 'story') exitStory(); else show('title'); });
     $('hud-pedigree').addEventListener('click', function () { if (!S) return; if (MODE === 'story') show('storyProfile'); else show('pedigree'); });
     (function init() {
