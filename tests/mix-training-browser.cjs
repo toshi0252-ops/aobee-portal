@@ -44,21 +44,34 @@ async function main(){
     await p.locator('[data-practice-id=classic-1]').tap();
     assert.match(await p.locator('#trainingGoal').textContent(),/1 \/ 3.*2 FLOW/);
     assert.equal(await p.locator('#warubeeBattle').isVisible(),false);
-    assert.equal(await p.locator('#fallState').textContent(),'手動のみ');
+    assert.equal(await p.locator('#fallState').textContent(),'操作待ち');
     await p.waitForFunction(()=>document.querySelector('[data-act=drop]').getBoundingClientRect().bottom<=innerHeight);
     const original=await tokens();
     await p.waitForTimeout(1100);assert.deepEqual(await tokens(),original);
     if(process.env.MIX_SCREENSHOTS)await p.screenshot({path:process.env.MIX_SCREENSHOTS+'/practice.png'});
-    await ctl('left');await ctl('drop');await end();
+    await ctl('left');
+    assert.equal(await p.locator('#fallState').textContent(),'動作中');
+    const afterFirstInput=await tokens();
+    assert.notDeepEqual(afterFirstInput,original);
+    await p.waitForTimeout(1100);assert.notDeepEqual(await tokens(),afterFirstInput,'first move starts gravity');
+    await tap('trainingPick');
+    const whilePicking=await tokens();await p.waitForTimeout(1100);assert.deepEqual(await tokens(),whilePicking,'picker pauses gravity');
+    await tap('practiceClose');
+    await ctl('drop');await end();
     assert.equal(await p.locator('#trainingEndTitle').textContent(),'もう一回！');
     assert.equal(await p.locator('#trainingNext').isVisible(),false);
     await tap('trainingRetry');assert.deepEqual(await tokens(),original);
+    assert.equal(await p.locator('#fallState').textContent(),'操作待ち');
+    await p.waitForTimeout(1100);assert.deepEqual(await tokens(),original,'retry waits again');
     await ctl('drop');await end();
     assert.equal(await p.locator('#trainingEndTitle').textContent(),'クリア！');
     assert.match(await p.locator('#trainingFeedback').textContent(),/2 FLOW/);
     await tap('trainingNext');
     assert.match(await p.locator('#trainingGoal').textContent(),/2 \/ 3.*3 FLOW/);
-    await ctl('right');await ctl('cw');await ctl('drop');await end();
+    assert.equal(await p.locator('#fallState').textContent(),'操作待ち','next question waits again');
+    await p.keyboard.press('x');
+    assert.equal(await p.locator('#fallState').textContent(),'動作中','rotation alone can start gravity');
+    await ctl('right');await ctl('drop');await end();
     assert.match(await p.locator('#trainingFeedback').textContent(),/3 FLOW/);
     await tap('trainingNext');
     assert.match(await p.locator('#trainingGoal').textContent(),/3 \/ 3.*STAR SPLASH/);
@@ -101,7 +114,19 @@ async function main(){
       await p.locator('[data-practice-id=expert-10]').tap();
       assert.match(await p.locator('#trainingGoal').textContent(),/5 FLOW/);
     }
-    console.log('390px touch: no auto-drop or Warubee in practice; exact retries; 2 FLOW, 3 FLOW, real STAR SPLASH; normal game restored.');
+    await p.setViewportSize({width:390,height:844});await p.reload();
+    await tap('titlePractice');await p.locator('[data-practice-id=classic-1]').tap();
+    await p.clock.install();
+    const idle=await tokens();
+    await p.clock.runFor(1400);assert.deepEqual(await tokens(),idle);
+    // Rotate right and back to start the clock without changing the solution.
+    await p.keyboard.press('x');await p.keyboard.press('z');
+    await p.clock.runFor(15000);await end();
+    assert.match(await p.locator('#trainingFeedback').textContent(),/2 FLOW/);
+    assert.equal(await p.locator('#fallState').textContent(),'停止');
+    assert.equal(await p.locator('#pieces').textContent(),'1');
+    assert.deepEqual(errors,[]);
+    console.log('Touch and keyboard start gravity only after input; picker pauses, retry resets, gravity can clear a single pair; normal battle unchanged.');
   } finally { await browser.close(); }
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());
