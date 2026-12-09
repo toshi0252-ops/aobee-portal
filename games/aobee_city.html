@@ -1419,7 +1419,13 @@
       }
       if (mode !== "sandbox") cash += net;
       month++;
+      const endedFestivals = effects.filter((e) => e.months === 1 && festivalTermByName(e.name));
       effects = effects.filter((e) => --e.months > 0);
+      for (const e of endedFestivals) {
+        const term = festivalTermByName(e.name);
+        logEvent(e.name + "終了。商業収入 合計 $" + (e.income * term.months) +
+          (term.traffic ? "／商店街周辺の臨時の混雑が解消" : ""));
+      }
       events();
       recalc();
       analyze();
@@ -3463,7 +3469,8 @@
       const jobRoad=accessMap(everyRoad).closest;
       const connects=facilityRoadTest();
       const largeJobs=[];
-      zoneRoadDistance=accessMap(poweredRoads()).distance;
+      const poweredAccess = accessMap(poweredRoads());
+      zoneRoadDistance = poweredAccess.distance;
       grid.forEach((a, i) => {
         if (service[a.t]) {
           cost += service[a.t][1];
@@ -3525,6 +3532,10 @@
         let i = q[k];
         if (parent[i] >= 0) flow[parent[i]] += flow[i];
       }
+      // Keep festival traffic on actual shop approaches, not all city tiles.
+      const festivalRush = effects.find((e) => e.name === festivalTerms.large.name)?.traffic || 0;
+      if (festivalRush) addFestivalRush(grid, poweredAccess.closest, zoneRoadDistance, flow, festivalRush);
+      const cityTrafficPolicy = effectSum("traffic");
       local = Array.from({ length: n }, () => ({
         access: -1,
         water: 0,
@@ -3606,7 +3617,7 @@
             100,
             Math.round(
               Math.max(flow[i],flow[commuteRoad[i]]||0,...neighbors(i).map((j)=>flow[j]))/4,
-            ) + effectSum("traffic"),
+            ) + cityTrafficPolicy,
           ),
         );
         m.happy = Math.max(
@@ -3652,8 +3663,46 @@
       effects = effects.filter((e) => e.name !== name);
       effects.push({ name, months, income, mood, traffic });
     }
+    const festivalTerms = Object.freeze({
+      large: { name: "星祭り・大通り", months: 4, cost: 400, base: 65, perLevel: 11, cap: 280, traffic: 8 },
+      small: { name: "星祭り・地域", months: 3, cost: 80, base: 25, perLevel: 4, cap: 100, traffic: 0 },
+    });
+    function festivalTermByName(name) {
+      return Object.values(festivalTerms).find((term) => term.name === name);
+    }
     function effectSum(k) {
-      return effects.reduce((s, e) => s + e[k], 0);
+      return effects.reduce((s, e) => s +
+        (k === "traffic" && e.name === festivalTerms.large.name ? 0 : e[k]), 0);
+    }
+    function festivalShopLevels(tiles, roadAccess) {
+      return tiles.reduce((n, tile, i) =>
+        n + (tile.t === "c" && tile.l > 0 && roadAccess[i] >= 0 ? tile.l : 0), 0);
+    }
+    function addFestivalRush(tiles, shopRoad, roadAccess, flow, perLevel) {
+      tiles.forEach((tile, i) => {
+        if (tile.t === "c" && tile.l > 0 && roadAccess[i] >= 0 && shopRoad[i] >= 0) {
+          // analyze() divides road flow by 4 when rendering traffic pressure.
+          flow[shopRoad[i]] += tile.l * perLevel * 4;
+        }
+      });
+    }
+    function festivalChoices() {
+      const levels = festivalShopLevels(grid, zoneRoadDistance);
+      return Object.entries(festivalTerms).map(([size, term]) => {
+        const big = size === "large";
+        const income = levels ? Math.min(term.cap, term.base + term.perLevel * levels) : 0;
+        const trafficText = big ? "商店街周辺は混雑増" : "祭りによる混雑なし";
+        const choice = big ? "大通りで盛大に開催" : "地域で小規模開催";
+        const gain = income * term.months - term.cost;
+        const description = "商業収入 +$" + income + "/月 × " + term.months +
+          "か月｜" + trafficText + (mode === "sandbox" ? "" :
+            "｜費用差引 " + (gain < 0 ? "−$" : "+$") + Math.abs(gain));
+        return [choice, term.cost, () => {
+          effect(term.name, term.months, income, 0, term.traffic);
+          logEvent(term.name + "を開催。商業収入 +$" + income + "/月 × " + term.months +
+            "か月／" + trafficText);
+        }, description];
+      });
     }
     const policies = [
       {
@@ -3713,25 +3762,8 @@
         min: 100,
         name: "星祭りの開催",
         story: "商店街から祭りの規模拡大を求める声が届きました。",
-        advice: "財政に余裕があれば観光振興になります。",
-        choices: [
-          [
-            "盛大に開催",
-            400,
-            () => {
-              cash += Math.round(pop * 0.7);
-              eventLog = "星祭りが大成功！";
-            },
-          ],
-          [
-            "小規模開催",
-            80,
-            () => {
-              cash += Math.round(pop * 0.2);
-              eventLog = "地域の星祭りを開催";
-            },
-          ],
-        ],
+        advice: "収入は開催時に営業中の道路沿い店舗で決まります。大通り開催は交通マップで混雑を確認できます。",
+        choices: festivalChoices,
       },
       {
         key: "industry",
@@ -3834,8 +3866,8 @@
       $("policyAdvice").textContent = "秘書：" + p.advice;
       let box = $("policyChoices");
       box.replaceChildren();
-      for (let [label, price, act] of [
-        ...p.choices,
+      for (let [label, price, act, description] of [
+        ...(typeof p.choices === "function" ? p.choices() : p.choices),
         [
           "今回は見送る",
           0,
@@ -3846,12 +3878,19 @@
               if (a) a.l--;
               cash -= 100;
             }
-            eventLog = "政策提案を見送りました";
+            if (p.key === "festival") logEvent("星祭りの開催を見送りました");
+            else eventLog = "政策提案を見送りました";
           },
         ],
       ]) {
         let b = document.createElement("button");
-        b.textContent = label + (price ? " ／ $" + price : "");
+        b.textContent = label + (price && (mode !== "sandbox" || !description) ? " ／ $" + price : "");
+        if (description) {
+          let details = document.createElement("small");
+          details.textContent = description;
+          details.style.cssText = "display:block;margin-top:4px;line-height:1.45;font-size:.9em";
+          b.append(details);
+        }
         b.disabled = mode !== "sandbox" && cash < price;
         b.onclick = () => {
           if (!pendingPolicy) return;
