@@ -56,12 +56,33 @@ const stopped=R.create(1);
 R.start(stopped);R.step(stopped,.7);stopped.mode="paused";
 const before=JSON.stringify(stopped);R.step(stopped,10);assert(before===JSON.stringify(stopped),"paused step changed state");
 for(const q of [.006,.016,.06,.22])expect(run(1,s=>R.toggle(s,"right"),null,25,q),"won",2);
+
+assert(R.LEVELS.length===21,"three chapters of seven stages");
+const timetableSolutions=[[0,0,6.7,6.7],[0,1.1,6.8],[5.6,0,11.2],[6.7,0,0.8,6.7],[0,0.9,2.5,9],[0,6.4,0.2,6.4,13],[0,0,0.9,6.3,6.3,12.7],[5.2,0,5.2,11.9],[0,0.85,2.4,8.4,8.4],[0,0,6.6,6.6],[0,0,6.45,6.45,12.9,12.9],[6,0,0,6,11.8],[0,0,5.8,6.7,11.9,11.9],[0,6.2,0,6.2,12.4,12.4]];
+for(const [k,departure] of timetableSolutions.entries()){
+ const i=k+7,level=R.LEVELS[i],station={west:"left",east:"right"};
+ assert(level.brief.length<=24,"brief must fit the small-screen layout: "+level.title);
+ assert(level.trains.length<=6,"all dispatch controls must remain on one screen");
+ const prepare=s=>s.trains.forEach((t,k)=>{
+  if(departure[k]===0)same(s,station[t.from],t.needs);
+  else assert(R.hold(s,t.id),"set initial signal");
+ });
+ const dispatch=s=>s.trains.forEach((t,k)=>{
+  if(t.status==="waiting"&&t.held&&s.time>=departure[k]){
+   same(s,station[t.from],t.needs);
+   release(s,t.id);
+  }
+ });
+ const flawed=run(i,undefined,undefined,35,.016);
+ assert(flawed.mode==="lost","new stages must not win with no input: "+level.title);
+ for(const q of [.006,.016,.06,.22])expect(run(i,prepare,dispatch,35,q),"won",level.trains.length);
+}
 const variants=R.LEVELS.slice(1).map(l=>R.tracksFor(l).side);
-assert(new Set(variants.map(t=>JSON.stringify(t.path))).size===6,"each siding after the tutorial has unique geometry");
+assert(new Set(variants.map(t=>JSON.stringify(t.path))).size===20,"each siding after the tutorial has unique geometry");
 assert(variants[1].path.some(p=>p[1]<175)&&variants[4].path.some(p=>p[1]<140),"upper sidings must be genuine");
 assert(variants[5].length-variants[2].length>70,"the final and priority sidings must take materially different times");
 const late=R.create(6);
 assert(late.trains[0].tracks.side===variants[5],"final trains must navigate the new rails, not just display them");
-return "Passed: six distinct layouts, seven stage solutions at 4 integration cadences, beginner tracks, signals, priority deadlines, collision, switching, and pause.";
+return "Passed: twenty distinct siding layouts, twenty-one stage solutions at 4 integration cadences, beginner tracks, signals, priority deadlines, collision, switching, and pause.";
 };
 console.log(run(R));
