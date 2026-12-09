@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121a36">
+<title>あおびー星空鉄道 | AOBEE GAMES</title>
+<style>
+:root{color-scheme:dark;--ink:#edf5ff;--soft:#b3c9ed;--night:#10182f;--panel:#192849;--line:#3d557d;--blue:#68e1f9;--gold:#ffdb80;--pass:#d2a7ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#273a6c 0,#111a33 55%,#0c1328 100%);color:var(--ink);min-height:100vh}button,a{touch-action:manipulation}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}.shell{width:min(100%,560px);margin:auto;padding:12px clamp(12px,4vw,24px) max(24px,env(safe-area-inset-bottom))}.return{display:inline-flex;align-items:center;min-height:44px;color:#ccdbf4;font-size:13px;font-weight:740;padding:0 4px}.hero{display:flex;align-items:center;gap:12px;padding:5px 0 14px}.emblem{flex:none;width:52px;height:52px;filter:drop-shadow(0 4px 15px #3c88c26c)}.eyebrow{margin:0;color:var(--blue);letter-spacing:.18em;font-size:10px;font-weight:800}.hero h1{margin:2px 0 0;font-size:clamp(25px,6.3vw,37px);line-height:1.1;letter-spacing:.025em}.hero h1 small{font-size:.53em;margin-right:.26em;color:#c3d5ff}.tour{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 10px}.tour button{min-height:44px;border:1px solid #3a527c;border-radius:12px;background:#182746;font-weight:750;font-size:12px;padding:3px}.tour button[aria-current=true]{color:#0d2946;background:var(--blue);border-color:#bdf3ff}.tour .stamp{color:#8cf9c7}.tour button[aria-current=true] .stamp{color:#0f4d35}.board{border:1px solid #415682;border-radius:20px;overflow:hidden;background:#14223e;box-shadow:0 10px 28px #070c2580}.brief{padding:11px 12px 8px}.brief h2{margin:0;font-size:17px}.brief p{font-size:12px;line-height:1.55;margin:5px 0 0;color:#cfddf2;min-height:36px}.map{position:relative}.map svg{display:block;width:100%;height:auto}.map-button{position:absolute;transform:translate(-50%,-50%);width:48px;height:46px;border:1px solid #98e2f3;border-radius:12px;background:#17294bf5;color:#b8f5ff;font-weight:900;box-shadow:0 0 0 3px #0b1428,0 4px 12px #07111b90}.map-button[hidden]{display:none}.map-button[data-route=main]{border-color:#9aebff}.map-button[data-route=side],.map-button[data-route=spur]{border-color:#d2a7ff;color:#e6c8ff}.map-button:hover{background:#334778}.map-button small{font-size:8px;display:block}.map-button b{display:block;font-size:16px;line-height:16px}.map-button:before{content:"";position:absolute;width:2px;height:12px;background:#92d9e7;left:calc(50% - 1px);top:100%;opacity:.9}.panel{padding:8px 12px 12px}.meter{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:780;color:#ccdcf6;border-bottom:1px solid #374d73;padding-bottom:7px}.meter strong{font-size:13px;color:var(--gold)}.queue{list-style:none;padding:0;margin:7px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.queue li{display:flex;align-items:center;gap:5px;justify-content:space-between;padding:4px 6px;border-radius:8px;background:#243956;font-size:10px;white-space:nowrap;min-height:28px}.queue li b{flex:none;min-width:19px;text-align:center;border-radius:6px;color:#122741;background:var(--blue)}.queue li.w b{background:var(--gold)}.queue li.done{color:#9ff9cb;background:#193c45}.queue li span:last-child{color:#c6d8f5}.callout{margin:7px 0;color:#d7e5ff;font-size:12px;line-height:1.45;min-height:19px}.callout.good{color:#b4ffda}.callout.bad{color:#ffb8ae}.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:7px}.actions button{min-height:44px;border:1px solid #536e96;border-radius:11px;font-size:13px;font-weight:800;background:#23375c}.actions .go{background:var(--gold);color:#272244;border-color:#ffeab9}.actions button:disabled{opacity:.45;cursor:default}.actions button:hover:not(:disabled){filter:brightness(1.12)}.legend{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:10px 3px 0;color:#aebfe1;font-size:11px}.legend b{color:#ebf3ff}.hint{color:#bcaee3}.map-label{fill:#e9f3ff;font-weight:800;font-size:13px;text-anchor:middle}.map-bottom-label{fill:#bfcee8;font-size:11px;text-anchor:middle}.train-no{font-size:8px;fill:#072143;font-weight:900;text-anchor:middle}
+@media(max-width:360px){.hero{padding:3px 0 12px}.emblem{width:43px;height:43px}.panel{padding:7px 9px 9px}.tour button{font-size:11px}.brief{padding:9px 9px 6px}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<a class="return" href="../../index.html#games">‹　ゲーム一覧</a>
+<header class="hero">
+<svg class="emblem" aria-hidden="true" viewBox="0 0 60 60"><defs><linearGradient id="crest" x2="1" y2="1"><stop stop-color="#214685"/><stop offset="1" stop-color="#142b52"/></linearGradient></defs><rect x="1.5" y="1.5" width="57" height="57" rx="17" fill="url(#crest)" stroke="#83dcff" stroke-width="1.5"/><path d="M9 43h42M12 47h36M17 41l6 6m13-6 6 6" fill="none" stroke="#a9ddff" stroke-width="2.5" stroke-linecap="round"/><path d="M17 34V22q0-7 7-7h11q8 0 8 7v12q0 7-13 7t-13-7Z" fill="#68e1f9" stroke="#daf7ff" stroke-width="1.5"/><rect x="21" y="20" width="18" height="9" rx="3" fill="#122c53"/><path d="m30 6 1.8 4.3 4.6.4-3.5 3 .9 4.6-3.8-2.4-3.9 2.4.9-4.6-3.5-3 4.7-.4Z" fill="#ffdb80" stroke="#34486b" stroke-width=".8"/><circle cx="23" cy="34" r="2" fill="#ffebaf"/><circle cx="37" cy="34" r="2" fill="#ffebaf"/></svg>
+<div><p class="eyebrow">AOBEE NIGHT LINE</p><h1><small>あおびー</small>星空鉄道</h1></div>
+</header>
+<nav class="tour" aria-label="路線の選択" id="tour"></nav>
+<section class="board">
+<header class="brief"><h2 id="levelName"></h2><p id="brief"></p></header>
+<div class="map">
+<svg id="railMap" viewBox="0 0 420 345" role="img" aria-label="左右の駅をつなぐ鉄道。分岐ボタンで進路を変更できます">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#10172e"/><stop offset="1" stop-color="#264468"/></linearGradient>
+ <linearGradient id="land" x2="0" y2="1"><stop stop-color="#304762"/><stop offset="1" stop-color="#1a2e46"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#fff5d3"/><stop offset="1" stop-color="#f0cc7c"/></radialGradient>
+ <pattern id="sleepers" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M1 0v12M7 0v12" stroke="#26334b" stroke-width="2" opacity=".45"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h420v345H0z"/>
+<g fill="#c3dbfc" opacity=".85"><circle cx="138" cy="32" r="1"/><circle cx="185" cy="48" r="1.6"/><circle cx="52" cy="43" r="1"/><circle cx="234" cy="16" r="1"/><circle cx="159" cy="70" r="1"/><circle cx="266" cy="57" r="1.4"/><circle cx="104" cy="62" r="1.1"/><circle cx="338" cy="83" r="1"/><circle cx="406" cy="43" r="1.6"/><circle cx="381" cy="17" r="1"/><circle cx="289" cy="31" r="1"/></g>
+<path d="M133 30h13m-6.5-6v12m85 17h10m-5-5v10M89 21h8m-4-4v8m274 58h7m-3.5-3.5v7" stroke="#accfff" opacity=".75" stroke-linecap="round"/>
+<circle cx="339" cy="35" r="29" fill="#edc57a" opacity=".12"/><circle cx="339" cy="35" r="21" fill="url(#moon)"/><circle cx="349" cy="28" r="5" fill="#e4c485" opacity=".42"/><circle cx="331" cy="44" r="6" fill="#e4c485" opacity=".38"/>
+<path d="M0 145 41 106 73 127 124 79 162 114 208 92 244 119 305 79 352 115 386 88 420 118v227H0Z" fill="#223753"/>
+<path d="M0 159 56 129 92 150 145 118 186 145 225 122 264 149 303 119 355 139 382 112 420 143v202H0Z" fill="url(#land)"/>
+<g fill="#15293e" opacity=".9"><path d="m18 169 16-34 15 34H18Zm61 131 13-30 14 30H79Zm-17-9 11-25 10 25H62Zm301-131 10-24 11 24Zm15 7 15-34 16 34Zm-55 133 12-30 12 30Zm25 22 15-35 15 35Z"/><path d="M18 249q36 16 76 13t69 19q-41-5-68 20-25 23-95 6v-57Z" fill="#28465d"/></g>
+<text x="209" y="92" text-anchor="middle" fill="#acbee0" font-size="12" font-weight="750" letter-spacing="4">ほ し あ か り 峠</text>
+<g id="trackLines"></g><g id="switchGlows"></g><g id="stationBays"></g><g id="trainSprites"></g>
+<text class="map-bottom-label" x="209" y="329" id="mapNote"></text>
+</svg>
+<button class="map-button" id="switchL" type="button" aria-label="左の分岐"></button>
+<button class="map-button" id="switchR" type="button" aria-label="右の分岐"></button>
+</div>
+<div class="panel">
+<div class="meter"><span id="dispatch">運行前</span><strong id="count">到着 0 / 1</strong></div>
+<ul class="queue" id="queue" aria-label="運行表"></ul>
+<p class="callout" id="callout" aria-live="polite"></p>
+<div class="actions"><button id="go" class="go" type="button">出発する</button><button id="reset" type="button">最初から</button></div>
+</div>
+</section>
+<footer class="legend"><span><b>操作：</b>分岐ボタンをタップ</span><span>PC：<kbd>1</kbd> 左 ／ <kbd>2</kbd> 右</span></footer>
+</main>
+<noscript><p>遊ぶにはブラウザーのJavaScriptを有効にしてください。</p></noscript>
+<script src="./engine.js?v=rail1"></script>
+<script>
+(() => {
+"use strict";
+const R=globalThis.StarRail, $=x=>document.getElementById(x);
+const sw={left:$("switchL"),right:$("switchR")};
+const stageNames=["01　はじめて","02　すれ違い","03　交代ダイヤ"];
+const choose=[...stageNames];
+let cleared=new Set();
+try{const t=JSON.parse(localStorage.getItem("aobee-star-rail-clears-v1"));if(Array.isArray(t))cleared=new Set(t.filter(x=>Number.isInteger(x)&&x>=0&&x<3));}catch{}
+let game, previous=0, lastMode, lastQueue, lastDispatch, lastCount;
+const railPath=p=>"M"+p.map(x=>x.join(" ")).join("L");
+const drawLine=(p,c,w,more="")=>'<path d="'+railPath(p)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+more+'/>';
+function drawRails(){
+ $("trackLines").innerHTML=game.level.edges.map(id=>{
+   const e=R.edges[id];return drawLine(e.path,"#142332",17)+drawLine(e.path,"#8b7b73",12)+drawLine(e.path,"#162336",8)+drawLine(e.path,"#716e75",7,'stroke-dasharray="1 5"');
+ }).join("");
+ const bay=(x,y,name,special=false)=>'<g transform="translate('+x+' '+y+')"><rect x="-32" y="-13" width="64" height="24" rx="7" fill="#152745" stroke="'+(special?"#9d86bc":"#6589bb")+'"/><text class="map-label" x="0" y="4">'+name+'</text></g>';
+ $("stationBays").innerHTML=bay(37,175,"西口駅")+bay(382,175,"星見駅")+(game.index===0?bay(342,289,"工房車庫",true):'');
+ $("mapNote").textContent=game.index===0?"水色は本線・紫は車庫への進路":"上が本線・下が待避線";
+}
+function drawSwitches(){
+ let markup="";
+ for(const n of ["left","right"]){
+   const b=sw[n], lane=game.switches[n], [x,y]=R.points[n];
+   b.hidden=!lane;
+   if(!lane)continue;
+   const color=lane==="main"?"#76e5ff":"#d5a8ff";
+   const incoming=n==="left"?[[x-19,y]]:[[x+19,y]];
+   const out=n==="left"?(lane==="main"?[[x+41,y]]:[[x+21,y+22],[x+29,y+30]]):(lane==="main"?[[x-41,y]]:[[x-17,y+23],[x-28,y+38]]);
+   markup+=drawLine([...incoming,[x,y],...out],color,4);
+   markup+='<circle cx="'+x+'" cy="'+y+'" r="6" stroke="'+color+'" stroke-width="2" fill="#192945"/>';
+   b.style.left=(x/420*100)+"%";b.style.top=((y-34)/345*100)+"%";
+   b.dataset.route=lane;
+   b.setAttribute("aria-label",(n==="left"?"左":"右")+"の分岐：現在 "+R.lanes[lane]+"。タップで切替");
+   b.innerHTML='<b aria-hidden="true">'+(lane==="main"?(n==="left"?"→":"←"):"⤵")+'</b><small aria-hidden="true">'+R.lanes[lane]+'</small>';
+ }
+ $("switchGlows").innerHTML=markup;
+}
+const sprite=t=>{
+ const {x,y,angle}=R.pose(t);const c=t.from==="west"?"#68e1f9":"#ffdb80";
+ return '<g transform="translate('+x+' '+y+')"><g transform="rotate('+angle+')"><path d="M-13-7h17q7 0 9 7-2 7-9 7h-17q-3-1-3-7t3-7Z" fill="'+c+'" stroke="#10203a" stroke-width="2"/><path d="M4-4q5 1 6 4-1 3-6 4" fill="#fafff2"/><path d="M-10-4h7v8h-7z" fill="#46627d" opacity=".7"/></g><rect x="-10" y="-21" width="20" height="12" rx="5" fill="'+c+'" stroke="#192a45"/><text class="train-no" x="0" y="-12">'+t.id+'</text></g>';
+};
+function drawTour(){
+ $("tour").innerHTML=choose.map((name,i)=>'<button type="button" data-stage="'+i+'" aria-current="'+(i===game.index)+'">'+name+(cleared.has(i)?' <span class="stamp" aria-label="クリア済み">✓</span>':'')+'</button>').join("");
+}
+function hint(s){
+ switch(s.mode){
+ case "ready":return s.index===0?"分岐を切り替えたら「出発する」を押そう。":"出発前でも、列車が走っている間でも切り替えられるよ。";
+ case "running":return s.index===2?"出発した便の番号と進路を運行表で確認しよう。":"列車は自動で走るよ。手を動かすのは分岐だけ。";
+ case "paused":return "一時停止中。分岐を調整してから再開できるよ。";
+ case "won":return s.index===2?"全列車が到着。今夜の運行は大成功！":"すべての乗客を送り届けたよ！";
+ default:return s.reason+" "+s.level.fail;
+ }
+}
+function hud(){
+ const s=game;
+ let pending=s.trains.find(t=>t.status==="waiting");
+ let clock=s.mode==="ready"?"運行前":s.mode==="paused"?"一時停止":s.mode==="lost"?"運行停止":s.mode==="won"?"運行完了":pending&&pending.start>s.time?"次の出発まで "+Math.ceil(pending.start-s.time)+"秒":"走行中";
+ if(lastDispatch!==clock){$("dispatch").textContent=clock;lastDispatch=clock}
+ if(lastCount!==s.deliveries){$("count").textContent="到着 "+s.deliveries+" / "+s.trains.length;lastCount=s.deliveries}
+ let queue=s.trains.map(t=>[t.id,t.status]);
+ const q=JSON.stringify(queue);
+ if(lastQueue!==q){
+  $("queue").innerHTML=s.trains.map(t=>'<li class="'+(t.from==="east"?"w ":"")+(t.status==="arrived"?"done":"")+'"><b>'+t.id+'</b><span>'+R.stations[t.to]+'</span><span>'+(t.status==="arrived"?"✓ 到着":t.needs?R.lanes[t.needs]:t.status==="moving"?"走行中":"待機")+'</span></li>').join("");
+  lastQueue=q;
+ }
+ if(lastMode!==s.mode){
+   if(s.mode==="won"&&!cleared.has(s.index)){cleared.add(s.index);try{localStorage.setItem("aobee-star-rail-clears-v1",JSON.stringify([...cleared]));}catch{}drawTour();}
+   $("callout").textContent=hint(s);
+   $("callout").className="callout "+(s.mode==="won"?"good":s.mode==="lost"?"bad":"");
+   $("go").textContent=({ready:"出発する",running:"一時停止",paused:"運行を再開",lost:"もう一度",won:s.index<2?"次の路線へ":"もう一度"})[s.mode];
+   for(const b of Object.values(sw))b.disabled=s.mode==="won"||s.mode==="lost";
+   lastMode=s.mode;
+ }
+}
+function load(i,breakFocus=false){
+ game=R.create(i);lastMode=lastQueue=lastDispatch=lastCount=undefined;
+ $("levelName").textContent=game.level.title;$("brief").textContent=game.level.desc;
+ drawTour();drawRails();drawSwitches();hud();drawTrains();
+ if(breakFocus)$("go").focus({preventScroll:true});
+}
+function drawTrains(){
+ const visible=game.trains.filter(t=>t.status==="moving"||(t.status==="waiting"&&t.start===0));
+ $("trainSprites").innerHTML=visible.map(sprite).join("");
+}
+function toggle(n){R.toggle(game,n);drawSwitches();}
+for(const [n,b] of Object.entries(sw))b.addEventListener("click",()=>toggle(n));
+$("tour").addEventListener("click",e=>{const b=e.target.closest("[data-stage]");if(b)load(+b.dataset.stage,true)});
+$("reset").addEventListener("click",()=>load(game.index,true));
+$("go").addEventListener("click",()=>{
+ switch(game.mode){
+ case "ready":R.start(game);break;
+ case "running":game.mode="paused";break;
+ case "paused":game.mode="running";break;
+ case "lost":load(game.index);break;
+ case "won":load(game.index===2?game.index:game.index+1);break;
+ }
+ hud();
+});
+document.addEventListener("keydown",e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==="1"||e.key==="2"){e.preventDefault();toggle(e.key==="1"?"left":"right");}
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&game.mode==="running"){game.mode="paused";hud();}});
+function frame(now){
+ const delta=Math.min(.06,Math.max(0,(now-previous)/1000));previous=now;
+ if(game.mode==="running"){R.step(game,delta);drawTrains();hud();}
+ requestAnimationFrame(frame);
+}
+load(0);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
