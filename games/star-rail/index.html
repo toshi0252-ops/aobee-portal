@@ -125,7 +125,7 @@ body{background:
  <g transform="translate(41 229)"><path d="m-21 0 11-8 12 8v13h-23zM5 3l11-7 9 7v10H5z" fill="#35283b"/><path d="M-18 4h4v5h-4m7-5h4v5h-4m22-2h3v4h-3m6-4h3v4h-3" fill="#ffd37e"/></g>
  <g transform="translate(366 242)"><path d="m-13 0 11-11 10 11v14h-21zm23 7 11-8 12 8v10H10z" fill="#30263b"/><path d="M-10 5h4v5h-4m6-5h4v5h-4m18 1h3v4h-3m8-4h3v4h-3" fill="#ffd18a"/></g>
 </g>
-<g id="trackLines"></g><g id="switchGlows"></g><g id="stationBays"></g><g id="trainSprites"></g>
+<g id="trackLines"></g><g id="journeyGuide" aria-hidden="true"></g><g id="switchGlows"></g><g id="stationBays"></g><g id="trainSprites"></g>
 <text class="map-bottom-label" x="209" y="328" id="mapNote"></text>
 </svg>
 <span class="station west">西口駅</span><span class="station east">星見駅</span><span class="station spur" id="spurTag" hidden>工房車庫</span>
@@ -187,10 +187,25 @@ function drawRails(){
  $("trackLines").innerHTML=["ballast","ties","rails"].map(layer=>sections.map(v=>v[layer]).join("")).join("");
  $("spurTag").hidden=game.index!==0;
  document.querySelector(".station.east").classList.toggle("destination",game.index===0);
+ document.querySelector(".station.east").setAttribute("aria-label",game.index===0?"目的地・星見駅":"星見駅");
  $("mapNote").textContent=game.index===0?"水色は本線・紫は車庫への進路":"上が本線・下が待避線";
+}
+function arrow(x,y,dx,dy,c){
+ return '<path d="M '+(x-dx*5-dy*4)+' '+(y-dy*5+dx*4)+' L '+(x+dx*3)+' '+(y+dy*3)+' L '+(x-dx*5+dy*4)+' '+(y-dy*5-dx*4)+'" fill="none" stroke="'+c+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
 }
 function drawSwitches(){
  let markup="";
+ const teaching=game.index===0, rightTrack=game.switches.left==="main";
+ const guide=$("journeyGuide");
+ if(teaching){
+  const straight=[R.points.west,R.points.left,R.points.right,R.points.east];
+  const actual=rightTrack?straight:[R.points.west,...R.edges.spur.path];
+  const ink=rightTrack?"#79f2db":"#e3b8ff";
+  guide.innerHTML=(rightTrack?"":drawLine(straight,"#e0ffd4",2.25,'stroke-dasharray="5 7" opacity=".91"'))
+    +drawLine(actual,ink,2.4,'opacity=".88"')
+    +(rightTrack?arrow(220,208,1,0,ink)+arrow(327,208,1,0,ink)
+                :arrow(183,263,.69,.72,ink)+arrow(294,315,1,0,ink));
+ }else guide.replaceChildren();
  for(const n of ["left","right"]){
    const b=sw[n], lane=game.switches[n], [x,y]=R.points[n];
    b.hidden=!lane;
@@ -198,12 +213,14 @@ function drawSwitches(){
    const color=lane==="main"?"#76e5ff":"#d5a8ff";
    const incoming=n==="left"?[[x-19,y]]:[[x+19,y]];
    const out=n==="left"?(lane==="main"?[[x+41,y]]:[[x+21,y+22],[x+29,y+30]]):(lane==="main"?[[x-41,y]]:[[x-17,y+23],[x-28,y+38]]);
-   markup+=drawLine([...incoming,[x,y],...out],color,4);
+   if(!teaching)markup+=drawLine([...incoming,[x,y],...out],color,4);
+   const tail=out.at(-1),ahead=out.length>1?out.at(-2):[x,y],dx=tail[0]-ahead[0],dy=tail[1]-ahead[1],span=Math.hypot(dx,dy);
+   markup+=arrow(tail[0],tail[1],dx/span,dy/span,color);
    markup+='<circle cx="'+x+'" cy="'+y+'" r="6" stroke="'+color+'" stroke-width="2" fill="#192945"/>';
    b.style.left=(x/420*100)+"%";b.style.top=((y-34-108)/220*100)+"%";
    b.dataset.route=lane;
    b.setAttribute("aria-label",(n==="left"?"左":"右")+"の分岐：現在 "+R.lanes[lane]+"。タップで切替");
-   b.innerHTML='<b aria-hidden="true">'+(lane==="main"?(n==="left"?"→":"←"):"⤵")+'</b><small aria-hidden="true">'+R.lanes[lane]+'</small>';
+   b.innerHTML='<b aria-hidden="true">'+(lane==="main"?(n==="left"?"→":"←"):(n==="left"?"↘":"↙"))+'</b><small aria-hidden="true">'+R.lanes[lane]+'</small>';
  }
  $("switchGlows").innerHTML=markup;
 }
@@ -218,7 +235,7 @@ function drawTour(){
 }
 function hint(s){
  switch(s.mode){
- case "ready":return s.level.signals?"出発前に、待たせたい便を「止める」。":s.index===0?(s.switches.left==="main"?"本線になったよ。「出発する」で星見駅へ。":"左の分岐を「本線」に切り替えよう。"):"出発前でも、列車が走っている間でも切り替えられるよ。";
+ case "ready":return s.level.signals?"出発前に、待たせたい便を「止める」。":s.index===0?(s.switches.left==="main"?"水色の線は星見駅行き。「出発する」を押そう。":"紫は車庫行き。左の分岐を押すと★星見駅行き。"):"出発前でも、列車が走っている間でも切り替えられるよ。";
  case "running":return s.level.signals?"「発車」で止めた便を出そう。":s.index===2?"出発した便の番号と進路を運行表で確認しよう。":"列車は自動で走るよ。手を動かすのは分岐だけ。";
  case "paused":return "一時停止中。分岐を調整してから再開できるよ。";
  case "won":return s.index===R.LEVELS.length-1?"全列車が到着。今夜の運行は大成功！":"すべての乗客を送り届けたよ！";
