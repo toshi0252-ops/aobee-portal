@@ -32,11 +32,25 @@ const LEVELS = [
   {title:"夜明け前の最終ダイヤ",desc:"行き交う6便。先発・折返し・最終の順で、締切と本線／待避線を見比べよう。",fail:"01と02は最初の組。03／04、05／06もそれぞれ違う線へ。駅の手前で向かい合わないよう、到着した便を確認してから次を出そう。",signals:true,switches:{left:"side",right:"main"},edges:["inWest","main","nearEast","side"],speed:74,
     trains:[train("01","west","east",0,"main",6.4),train("02","east","west",0,"side",7.2),train("03","west","east",1.8,"side",14.7),train("04","east","west",2,"main",12.9),train("05","west","east",6.5,"main",20.8),train("06","east","west",7,"side",22.2)]}
 ];
+// Later routes use the actual painted geometry for travel, timing and collisions.
+const variants = {
+  2: {main:[[165,209],[242,209]],side:[[151,196],[176,162],[209,150],[245,155],[267,180]]},
+  3: {main:[[162,187],[251,187]],side:[[148,226],[174,245],[208,250],[245,246],[268,226]]},
+  4: {main:[[163,193],[249,193]],side:[[153,226],[164,271],[189,290],[226,285],[252,262],[268,228]]},
+  5: {main:[[159,230],[185,244],[228,242],[258,228]],side:[[147,197],[160,153],[181,132],[218,130],[244,146],[267,189]]},
+  6: {main:[[152,190],[177,186],[211,211],[236,225],[260,223]],side:[[151,227],[161,261],[184,295],[225,304],[252,283],[273,234]]}
+};
+for(const [index,layout] of Object.entries(variants)) {
+ const tracks={...edges};
+ for(const [id,path] of Object.entries(layout)) tracks[id]=edge(id,"left","right",path,id);
+ LEVELS[index].tracks=tracks;
+}
+const tracksFor=level=>level.tracks||edges;
 const stations={west:"西口駅",east:"星見駅",spur:"工房の車庫"};
 const lanes={main:"本線",side:"待避線",spur:"車庫"};
 function create(index) {
-  const level=LEVELS[index];
-  return {level,index,time:0,mode:"ready",reason:"",switches:{...level.switches},trains:level.trains.map(x=>({...x,status:"waiting",edge:x.from==="west"?"inWest":"nearEast",dir:x.from==="west"?1:-1,pos:0,lane:null,held:false})),deliveries:0};
+  const level=LEVELS[index], tracks=tracksFor(level);
+  return {level,index,time:0,mode:"ready",reason:"",switches:{...level.switches},trains:level.trains.map(x=>({...x,tracks,status:"waiting",edge:x.from==="west"?"inWest":"nearEast",dir:x.from==="west"?1:-1,pos:0,lane:null,held:false})),deliveries:0};
 }
 function toggle(s,node) {
   if(!Object.hasOwn(s.switches,node)||s.mode==="lost"||s.mode==="won")return;
@@ -63,13 +77,13 @@ function route(s,t,n) {
     s.deliveries+=1;
     return;
   }
-  let e=edges[id];
+  let e=t.tracks[id];
   t.edge=id;
   t.dir=e.a===n?1:-1;
   t.pos=0;
   if(e.lane)t.lane=e.lane;
 }
-function distance(t){let e=edges[t.edge];return t.dir===1?t.pos:e.length-t.pos;}
+function distance(t){let e=t.tracks[t.edge];return t.dir===1?t.pos:e.length-t.pos;}
 function step(s,seconds) {
   if(s.mode!=="running")return;
   for(let rem=Math.max(0,seconds);rem>0.00001&&s.mode==="running";){
@@ -78,12 +92,12 @@ function step(s,seconds) {
       if(t.status!=="arrived"&&t.by&&s.time>t.by+1e-9){lose(s,"列車 "+t.id+" が到着期限に間に合いませんでした。");break;}
       if(t.status==="waiting"&&!t.held&&s.time+1e-9>=t.start)t.status="moving";
       if(t.status!=="moving")continue;
-      let e=edges[t.edge];
+      let e=t.tracks[t.edge];
       t.pos+=s.level.speed*dt;
       while(t.pos>=e.length&&s.mode==="running"&&t.status==="moving"){
         const spare=t.pos-e.length;
         route(s,t,t.dir===1?e.b:e.a);
-        if(t.status==="moving"&&s.mode==="running"){t.pos=spare;e=edges[t.edge];}
+        if(t.status==="moving"&&s.mode==="running"){t.pos=spare;e=t.tracks[t.edge];}
       }
     }
     if(s.mode!=="running")break;
@@ -97,15 +111,15 @@ function step(s,seconds) {
 }
 function pose(t) {
   if(t.status==="waiting"){const [x,y]=points[t.from];return {x,y,angle:t.dir===1?0:180};}
-  const p=edges[t.edge].path;
-  let d=Math.max(0,Math.min(edges[t.edge].length,distance(t)));
+  const p=t.tracks[t.edge].path;
+  let d=Math.max(0,Math.min(t.tracks[t.edge].length,distance(t)));
   for(let i=1;i<p.length;i++){
     const [x0,y0]=p[i-1],[x1,y1]=p[i],len=Math.hypot(x1-x0,y1-y0);
     if(d<=len+1e-6||i===p.length-1){const f=Math.min(1,d/len);return {x:x0+(x1-x0)*f,y:y0+(y1-y0)*f,angle:Math.atan2(y1-y0,x1-x0)*180/Math.PI+(t.dir===1?0:180)};}
     d-=len;
   }
 }
-const api={LEVELS,stations,lanes,points,edges,create,toggle,hold,start,step,pose};
+const api={LEVELS,stations,lanes,points,edges,tracksFor,create,toggle,hold,start,step,pose};
 if(typeof module==="object"&&module.exports)module.exports=api;
 else root.StarRail=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

@@ -82,6 +82,11 @@ body{background:
 .actions .go{background:linear-gradient(155deg,#ffe5a2,#f1b67d 85%);border-color:#ffe6b0;color:#352338;box-shadow:inset 0 -3px #a8616763}
 
 .brief .mission-kicker{display:inline-block;color:#ffdda1;font-weight:850;margin-right:.42em}.station.destination{color:#26192e;background:#ffdf9a;border-color:#fff0b9;box-shadow:0 0 10px #ffd98e96}.station.destination::before{content:"★ ";font-size:.85em}
+#railMap.route-3 #routeScenery{filter:hue-rotate(19deg) saturate(.93)}
+#railMap.route-4 #routeScenery{filter:hue-rotate(-28deg) brightness(.96)}
+#railMap.route-5 #routeScenery{filter:hue-rotate(44deg) saturate(.85)}
+#railMap.route-6 #routeScenery{filter:hue-rotate(69deg) brightness(.88)}
+#railMap.route-7 #routeScenery{filter:hue-rotate(-49deg) brightness(1.12)}
 </style>
 </head>
 <body>
@@ -104,7 +109,7 @@ body{background:
  <linearGradient id="trainGloss" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff7e7" stop-opacity=".6"/><stop offset=".43" stop-color="#fff7e7" stop-opacity=".03"/><stop offset="1" stop-color="#171c35" stop-opacity=".38"/></linearGradient>
  <path id="nightPine" d="M-2 0V-11h-8l5-7h-4l5-6h-3L0-39l7 15H4l5 6H5l5 7H2V0z"/>
 </defs>
-<g aria-hidden="true">
+<g id="routeScenery" aria-hidden="true">
  <rect x="0" y="108" width="420" height="220" fill="url(#midnight)"/>
  <g fill="#ffe5c6"><circle cx="263" cy="168" r="0.93" opacity="0.73"/><circle cx="276" cy="159" r="1.2" opacity="0.91"/><circle cx="12" cy="130" r="0.68" opacity="0.66"/><circle cx="348" cy="110" r="0.93" opacity="0.56"/><circle cx="372" cy="155" r="0.68" opacity="0.57"/><circle cx="353" cy="126" r="0.52" opacity="0.51"/><circle cx="300" cy="133" r="0.93" opacity="0.49"/><circle cx="200" cy="139" r="1.2" opacity="0.53"/><circle cx="360" cy="167" r="0.52" opacity="0.73"/><circle cx="370" cy="165" r="0.93" opacity="0.56"/><circle cx="182" cy="145" r="0.93" opacity="0.84"/><circle cx="402" cy="122" r="0.68" opacity="0.41"/><circle cx="222" cy="149" r="0.93" opacity="0.93"/><circle cx="96" cy="138" r="1.2" opacity="0.44"/><circle cx="119" cy="134" r="0.52" opacity="0.49"/><circle cx="323" cy="148" r="1.2" opacity="0.92"/><circle cx="22" cy="112" r="1.2" opacity="0.72"/><circle cx="92" cy="127" r="0.52" opacity="0.92"/><circle cx="199" cy="159" r="0.68" opacity="0.4"/><circle cx="302" cy="154" r="0.52" opacity="0.82"/><circle cx="121" cy="157" r="1.2" opacity="0.64"/><circle cx="160" cy="122" r="1.2" opacity="0.97"/><circle cx="370" cy="114" r="1.2" opacity="0.9"/><circle cx="104" cy="122" r="0.52" opacity="0.71"/><circle cx="384" cy="170" r="0.68" opacity="0.6"/><circle cx="151" cy="112" r="1.2" opacity="0.92"/><circle cx="267" cy="159" r="0.93" opacity="0.5"/><circle cx="144" cy="161" r="0.93" opacity="0.65"/><circle cx="354" cy="128" r="0.52" opacity="0.71"/><circle cx="25" cy="131" r="0.52" opacity="0.53"/><circle cx="134" cy="117" r="0.93" opacity="0.7"/><circle cx="113" cy="130" r="1.2" opacity="0.48"/><circle cx="376" cy="119" r="0.68" opacity="0.74"/><circle cx="208" cy="149" r="0.93" opacity="0.82"/><circle cx="408" cy="137" r="0.68" opacity="0.52"/><circle cx="174" cy="154" r="0.52" opacity="0.57"/><circle cx="200" cy="149" r="1.2" opacity="0.43"/><circle cx="225" cy="125" r="0.52" opacity="0.79"/><circle cx="83" cy="157" r="0.68" opacity="0.54"/><circle cx="270" cy="168" r="0.68" opacity="0.76"/><circle cx="104" cy="114" r="1.2" opacity="0.53"/><circle cx="228" cy="170" r="0.52" opacity="0.57"/><circle cx="351" cy="132" r="1.2" opacity="0.83"/><circle cx="26" cy="134" r="0.68" opacity="0.48"/><circle cx="198" cy="166" r="1.2" opacity="0.95"/><circle cx="230" cy="138" r="0.68" opacity="0.94"/><circle cx="54" cy="168" r="1.2" opacity="0.54"/><circle cx="158" cy="149" r="0.93" opacity="0.53"/><circle cx="188" cy="143" r="0.68" opacity="0.52"/><circle cx="38" cy="156" r="0.52" opacity="0.47"/><circle cx="168" cy="139" r="1.2" opacity="0.76"/><circle cx="263" cy="169" r="0.52" opacity="0.78"/><circle cx="331" cy="145" r="0.93" opacity="0.91"/><circle cx="89" cy="110" r="0.93" opacity="0.59"/><circle cx="208" cy="143" r="0.52" opacity="0.72"/><circle cx="148" cy="151" r="0.93" opacity="0.69"/><circle cx="79" cy="164" r="0.52" opacity="0.42"/><circle cx="255" cy="153" r="0.93" opacity="0.42"/><circle cx="338" cy="120" r="0.52" opacity="0.6"/><circle cx="64" cy="122" r="0.68" opacity="0.61"/><circle cx="332" cy="145" r="0.93" opacity="0.7"/><circle cx="127" cy="161" r="0.52" opacity="0.91"/></g>
  <circle cx="278" cy="136" r="41" fill="url(#moonHalo)"/>
@@ -142,14 +147,14 @@ body{background:
 <footer class="legend"><span><b>操作：</b>分岐／後半は運行表で出発を調整</span><span>PC：<kbd>1</kbd> 左 ／ <kbd>2</kbd> 右</span></footer>
 </main>
 <noscript><p>遊ぶにはブラウザーのJavaScriptを有効にしてください。</p></noscript>
-<script src="./engine.js?v=rail2"></script>
+<script src="./engine.js?v=rail3-layout"></script>
 <script>
 (() => {
 "use strict";
 const R=globalThis.StarRail, $=x=>document.getElementById(x);
 const sw={left:$("switchL"),right:$("switchR")};
 const stageNames=["01　はじめて","02　すれ違い","03　交代便","04　優先便","05　三つの時計","06　交差点","07　最終便"];
-const compactBrief=["青い01便を、右の星見駅へ届けよう。","2便を反対側の駅へ。片方は待避線へ。","4便を指定の線に通して、反対側の駅へ。","2便を本線で届ける。締切は金02便が先。","4便を届ける。待避線の01と03が向かい合う。","4便を届ける。締切の近い2便は別々の線へ。","6便を指定の線で、締切までに届ける。"];
+const compactBrief=["青い01便を、右の星見駅へ届けよう。","2便を反対側の駅へ。片方は待避線へ。","上の待避線と本線を使い、4便を反対側の駅へ。","2便を高架の本線へ。締切は金02便が先。","長い待避線は先発が抜けてから。4便を届ける。","山側の待避線と谷の本線で4便を通す。","6便を指定の線で、締切までに届ける。"];
 let cleared=new Set();
 try{const t=JSON.parse(localStorage.getItem("aobee-star-rail-clears-v1"));if(Array.isArray(t))cleared=new Set(t.filter(x=>Number.isInteger(x)&&x>=0&&x<R.LEVELS.length));}catch{}
 let game, previous=0, lastMode, lastQueue, lastDispatch, lastCount;
@@ -183,12 +188,14 @@ function paintedTrack(e){
  return {ballast,ties,rails};
 }
 function drawRails(){
- const sections=game.level.edges.map(id=>paintedTrack(R.edges[id]));
+ const tracks=R.tracksFor(game.level);
+ $("railMap").setAttribute("class","route-"+(game.index+1));
+ const sections=game.level.edges.map(id=>paintedTrack(tracks[id]));
  $("trackLines").innerHTML=["ballast","ties","rails"].map(layer=>sections.map(v=>v[layer]).join("")).join("");
  $("spurTag").hidden=game.index!==0;
  document.querySelector(".station.east").classList.toggle("destination",game.index===0);
  document.querySelector(".station.east").setAttribute("aria-label",game.index===0?"目的地・星見駅":"星見駅");
- $("mapNote").textContent=game.index===0?"水色は本線・紫は車庫への進路":"上が本線・下が待避線";
+ $("mapNote").textContent=game.index===0?"水色は本線・紫は車庫への進路":"水色は本線・紫は待避線";
 }
 function arrow(x,y,dx,dy,c){
  return '<path d="M '+(x-dx*5-dy*4)+' '+(y-dy*5+dx*4)+' L '+(x+dx*3)+' '+(y+dy*3)+' L '+(x-dx*5+dy*4)+' '+(y-dy*5-dx*4)+'" fill="none" stroke="'+c+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -212,7 +219,13 @@ function drawSwitches(){
    if(!lane)continue;
    const color=lane==="main"?"#76e5ff":"#d5a8ff";
    const incoming=n==="left"?[[x-19,y]]:[[x+19,y]];
-   const out=n==="left"?(lane==="main"?[[x+41,y]]:[[x+21,y+22],[x+29,y+30]]):(lane==="main"?[[x-41,y]]:[[x-17,y+23],[x-28,y+38]]);
+   const branch=R.tracksFor(game.level)[lane].path;
+   const onward=n==="left"?branch:[...branch].reverse();
+   let remaining=43;const out=[];
+   for(let j=1;j<onward.length&&remaining>0;j++){
+    const [u,v]=onward[j-1],[a,d]=onward[j],len=Math.hypot(a-u,d-v),f=Math.min(1,remaining/len);
+    out.push([u+(a-u)*f,v+(d-v)*f]);remaining-=len;
+   }
    if(!teaching)markup+=drawLine([...incoming,[x,y],...out],color,4);
    const tail=out.at(-1),ahead=out.length>1?out.at(-2):[x,y],dx=tail[0]-ahead[0],dy=tail[1]-ahead[1],span=Math.hypot(dx,dy);
    markup+=arrow(tail[0],tail[1],dx/span,dy/span,color);
@@ -220,7 +233,8 @@ function drawSwitches(){
    b.style.left=(x/420*100)+"%";b.style.top=((y-34-108)/220*100)+"%";
    b.dataset.route=lane;
    b.setAttribute("aria-label",(n==="left"?"左":"右")+"の分岐：現在 "+R.lanes[lane]+"。タップで切替");
-   b.innerHTML='<b aria-hidden="true">'+(lane==="main"?(n==="left"?"→":"←"):(n==="left"?"↘":"↙"))+'</b><small aria-hidden="true">'+R.lanes[lane]+'</small>';
+   const upward=tail[1]<y-5;
+   b.innerHTML='<b aria-hidden="true">'+(lane==="main"?(n==="left"?"→":"←"):(n==="left"?(upward?"↗":"↘"):(upward?"↖":"↙")))+'</b><small aria-hidden="true">'+R.lanes[lane]+'</small>';
  }
  $("switchGlows").innerHTML=markup;
 }
