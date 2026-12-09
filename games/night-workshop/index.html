@@ -13,12 +13,34 @@ body{background:#10151d radial-gradient(ellipse at 50% 0,#293346 0,transparent 6
 .tools #toss{border-color:#6cacc1;background:#284253}.tools #toss[aria-pressed=true]{color:#102e42;background:#a3eaff;border-color:#ddf8ff}
 .tools button:focus-visible,.pad button:focus-visible{outline-color:#fff7d0}
 @media(max-width:355px){h1{font-size:23px}.note{font-size:12px}.levels{gap:4px}.levels button{padding:0 6px}}
-</style></head>
-<body><main><a href="../../#games">← あおびーゲームス</a><header><div><div class="kicker">真夜中の星の歯車</div><h1>わるびーの夜の工房</h1><p class="muted">戦わず、音で道をひらく。</p></div><img class="hero" src="../grand/assets/warubee-front-v1.png" alt="わるびー" onerror="this.hidden=true"></header>
-<section class="box" aria-label="夜の工房"><div class="row"><div><div class="kicker" id="chapter">STAGE 01</div><div class="stage" id="stage"></div></div><div class="levels" id="levels" aria-label="ステージ選択"></div></div>
+[hidden]{display:none!important}
+.game-nav{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#ebd8b6;font-size:12px}
+.game-nav button,#story-skip{font:700 12px system-ui;background:#28313f;border:1px solid #738291;border-radius:8px;color:#fef2d5;padding:8px 9px;min-height:36px}
+#levels{font:750 12px system-ui;color:#fff0ce;background:#333b48;border:1px solid #747687;border-radius:8px;min-height:37px;max-width:44%;padding:5px 4px}
+.story-shell{min-height:100svh;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 18%,#643f54 0,#26283d 35%,#151a29 75%);}
+.story-card{width:min(100%,510px);padding:20px;background:linear-gradient(152deg,#373d52,#222637);border:1px solid #b69a75;border-radius:18px;box-shadow:0 25px 75px #070b1899}
+.story-card img{object-fit:contain;float:right;margin:-7px -9px 4px 7px;filter:drop-shadow(0 6px 10px #10131f);}
+.story-card h2{margin:5px 0 15px;font-size:clamp(23px,6vw,34px);line-height:1.16;color:#ffe0a4}
+.dialogue{clear:both;padding:13px 12px 16px;min-height:145px;border:1px solid #625a6c;border-radius:10px;background:#181f2b;line-height:1.75;color:#fff2db}
+.dialogue b{color:#ffb5d6;font-size:14px}.dialogue p{margin-top:4px}
+.story-actions{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-top:13px}.story-actions .prime{margin:0}.story-actions span{font-size:12px;color:#eee0d4}
+@media(max-width:355px){.game-nav button{padding:5px 6px}}
+</style><link rel="stylesheet" href="./title.css?v=full1"></head>
+<body><section id="title-screen" aria-label="タイトル"></section>
+<div class="story-shell" id="story-screen" hidden>
+ <section class="story-card" aria-label="ストーリー">
+  <img src="../grand/assets/warubee-front-v1.png" alt="" width="90" height="90">
+  <p id="story-chapter" class="kicker"></p><h2 id="story-heading"></h2>
+  <div class="dialogue" aria-live="polite"><b id="story-speaker"></b><p id="story-line"></p></div>
+  <div class="story-actions"><button id="story-skip" type="button">スキップ</button><span id="story-step"></span><button class="prime" id="story-next" type="button"></button></div>
+ </section>
+</div>
+<main id="workshop-main" hidden><nav class="game-nav"><button type="button" id="to-title">‹ タイトル</button><span id="game-progress"></span><button type="button" id="bgm" aria-pressed="true">音 ON</button></nav><header><div><div class="kicker">真夜中の星の歯車</div><h1>わるびーの夜の工房</h1><p class="muted">戦わず、音で道をひらく。</p></div><img class="hero" src="../grand/assets/warubee-front-v1.png" alt="わるびー" onerror="this.hidden=true"></header>
+<section class="box" aria-label="夜の工房"><div class="row"><div><div class="kicker" id="chapter">STAGE 01</div><div class="stage" id="stage"></div></div><select id="levels" aria-label="ステージ選択"></select></div>
 <div class="board"><canvas id="field" width="540" height="540" aria-label="工房。方向ボタンで移動、音コマを選択中は床をタップ"></canvas><div class="cover" id="cover"><div class="card"><div class="kicker" id="tag">真夜中の作戦</div><h2 id="heading"></h2><p id="copy"></p><button class="prime" id="begin" type="button"></button></div></div></div>
 <div class="row"><b id="count">星の歯車 0 / 1</b><span id="time" class="muted">0:00</span></div><div class="status"><small id="alertLabel">見つかり度</small><div class="meter" aria-labelledby="alertLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" role="progressbar"><i></i></div></div>
 <p class="note" id="note" role="status" aria-atomic="true"></p></section>
 <div class="control"><div class="pad" aria-label="移動"><button type="button" data-dir="3" aria-label="上">▲</button><button type="button" data-dir="2" aria-label="左">◀</button><button type="button" data-dir="1" aria-label="下">▼</button><button type="button" data-dir="0" aria-label="右">▶</button></div><div class="tools"><button type="button" id="sneak" aria-pressed="false">しのび足</button><button type="button" id="toss" aria-pressed="false">音コマ <b id="ammo">1</b></button><button type="button" id="reset">この面をやり直す</button></div></div>
 <p class="legend"><b class="dash">赤い光</b>＝見張りの視界　<b class="steps">青い鉄板</b>＝足音　<b class="exit">緑の扉</b>＝出口<br>長押しで連続移動。キーボードは矢印、Shiftでしのび足、Eで音コマ。</p></main>
-<script src="./engine.js?v=polish3"></script><script src="./game.js?v=polish3"></script></body></html>
+<script src="./levels-extra.js?v=full1"></script><script src="./engine.js?v=full1"></script>
+<script src="./title.js?v=full1"></script><script src="./story.js?v=full1"></script><script src="./sound.js?v=full1"></script><script src="./game.js?v=full1"></script></body></html>

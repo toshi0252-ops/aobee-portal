@@ -1,7 +1,70 @@
 (()=>{
 const {Game,levels,D,TRAINING}=Workshop,$=id=>document.getElementById(id),c=$('field'),ctx=c.getContext('2d'),K=60,storeKey='aobee-night-workshop-v1';
 let unlock=0;try{unlock=Math.max(0,Math.min(TRAINING-1,Number(localStorage.getItem(storeKey))||0))}catch{}
-let guide=0;const learnKey=storeKey+'-intro';
+const sound=window.WorkshopSound, story=window.WorkshopStory;
+let guide=0;const learnKey=storeKey+'-intro',clearKey=storeKey+'-clear',beganKey=storeKey+'-started',seenKey=storeKey+'-chapters';
+const saved=(k)=>{try{return localStorage.getItem(k);}catch{return null;}};
+const save=(k,v)=>{try{localStorage.setItem(k,v);}catch{}};
+const int=(k)=>Math.max(0,Number(saved(k))||0);
+let finished=int(clearKey)===1, seen=int(seenKey), entered=!!(saved(beganKey)||saved(learnKey)||saved(storeKey)!==null);
+let trainingFromTitle=false,screen='title';
+const chapterOf=(i)=>Math.min(story.chapters.length-1,Math.floor(i/6));
+const scrollHome=()=>window.scrollTo(0,0);
+function display(which){
+ screen=which;$('title-screen').hidden=which!=='title';$('story-screen').hidden=which!=='story';
+ $('workshop-main').hidden=which!=='game';scrollHome();
+}
+function toggleSound(){
+ const m=sound.setMuted(!sound.isMuted());sound.unlock();soundStatus();return m;
+}
+function soundStatus(){
+ const m=sound.isMuted(),b=$('bgm');
+ b.setAttribute('aria-pressed',String(!m));b.textContent=m?'音 OFF':'音 ON';b.setAttribute('aria-label',m?'ゲームの音をオン':'ゲームの音をオフ');
+}
+$('bgm').onclick=toggleSound;
+$('title-screen').addEventListener('click',e=>{if(!e.target.closest('.nw-title-sound'))sound.unlock();});
+$('to-title').onclick=showTitle;
+function showTitle(){
+ playing=false;resetHeld();display('title');sound.setScene('title');
+ WorkshopTitle.mount($('title-screen'),{
+  canContinue:entered,muted:sound.isMuted(),toggleSound,start:()=>{
+   sound.unlock();showStory(story.prologue,'プロローグ',saved(learnKey)||unlock>0?'ステージ1へ':'入門へ',()=>{
+    if(saved(learnKey)||unlock>0)enterStage(0,true);
+    else {trainingFromTitle=false;go(TRAINING);}
+   });
+  }, continueGame:()=>{
+   sound.unlock();
+   if(finished){go(TRAINING-1);return;}
+   if(!saved(learnKey)&&!unlock&&!saved(beganKey)){trainingFromTitle=false;go(TRAINING);return;}
+   enterStage(unlock);
+  }, training:()=>{sound.unlock();trainingFromTitle=true;go(TRAINING);},
+ });
+}
+function showStory(data,kicker,last,done){
+ playing=false;resetHeld();display('story');let pos=0;
+ const next=$('story-next'),skip=$('story-skip');
+ $('story-heading').textContent=data.title||data.name;$('story-chapter').textContent=kicker;
+ const render=()=>{
+  const [speaker,line]=data.lines[pos];
+  $('story-speaker').textContent=speaker;$('story-line').textContent=line;
+  $('story-step').textContent=(pos+1)+' / '+data.lines.length;
+  next.textContent=pos===data.lines.length-1?last:'次へ';
+ };
+ const finish=()=>{next.onclick=null;skip.onclick=null;done();};
+ next.onclick=()=>{sound.unlock();if(pos+1===data.lines.length)finish();else{pos++;render();}};
+ skip.onclick=finish;render();next.focus({preventScroll:true});
+}
+function enterStage(i,replayStory=false){
+ entered=true;save(beganKey,'1');
+ const ch=chapterOf(i);sound.setScene('stage',ch);
+ if(i%6===0&&(replayStory||!(seen&(1<<ch)))){
+  showStory(story.chapters[ch],'第'+(ch+1)+'章','工房へ',()=>{seen|=1<<ch;save(seenKey,String(seen));go(i);});
+ }else go(i);
+}
+function playEnding(){
+ sound.setScene('ending');
+ showStory(story.ending,'エピローグ','タイトルへ',showTitle);
+}
 let n=0,g,playing=false,aim=false,held=null,next=0,previous=0,total=0,lastNote,phrase='';
 const pad=[...document.querySelectorAll('[data-dir]')];
 function card(tag,title,copy,cta,cb){$('tag').textContent=tag;$('heading').textContent=title;$('copy').textContent=copy;$('begin').textContent=cta;$('begin').onclick=cb;$('cover').hidden=false;held=null;pad.forEach(b=>b.classList.remove('pressed'));}
@@ -10,23 +73,30 @@ const inGuide=()=>n===TRAINING;
 const target={x:2,y:4};
 function go(i,show=true){
  n=i;guide=0;playing=false;aim=false;lastNote=null;held=null;next=0;
+ display('game');sound.setScene('stage',inGuide()?0:chapterOf(n));soundStatus();
  c.height=inGuide()?360:540;c.parentElement.classList.toggle('intro',inGuide());
  g=new Game(n);total=g.gears.size;phrase=levels[n].hint;
- $('chapter').textContent=inGuide()?'はじめての潜入':'ステージ '+String(n+1).padStart(2,'0');
+ $('chapter').textContent=inGuide()?'はじめての潜入':'第'+(chapterOf(n)+1)+'章 '+story.chapters[chapterOf(n)].name;
  $('stage').textContent=levels[n].name;
- $('levels').replaceChildren(...[TRAINING,0,1,2].map(j=>{
-  const b=document.createElement('button');b.textContent=j===TRAINING?'入門':String(j+1);
-  b.classList.toggle('on',j===n);b.disabled=j!==TRAINING&&j>unlock;
-  b.setAttribute('aria-label',j===TRAINING?'入門を遊ぶ':'ステージ '+(j+1));
-  if(j===n)b.setAttribute('aria-current','true');
-  b.onclick=()=>go(j);return b;
- }));
+ $('game-progress').textContent='クリア '+(finished?TRAINING:unlock)+' / '+TRAINING;
+ const select=$('levels'), training=new Option('入門を遊ぶ',String(TRAINING));
+ select.replaceChildren(training);
+ story.chapters.forEach((chapter,ch)=>{
+  const group=document.createElement('optgroup');group.label='第'+(ch+1)+'章 '+chapter.name;
+  for(let j=ch*6;j<Math.min(ch*6+6,TRAINING);j++){
+   const op=new Option((j+1)+'｜'+levels[j].name+(j>unlock?' 🔒':''),String(j));
+   op.disabled=j>unlock;group.append(op);
+  }
+  select.append(group);
+ });
+ select.value=String(n);
+ select.onchange=()=>{const j=Number(select.value);if(j===TRAINING){trainingFromTitle=false;go(TRAINING);}else if(j<=unlock)enterStage(j);};
  if(show)card(inGuide()?'わるびーの潜入作戦':'潜入作戦 '+(n+1),inGuide()?'星の歯車を取り返せ！':levels[n].name,
   inGuide()?'見張りのロボが工房をうろうろ。音コマでよそ見させて、星の歯車を拾って帰ろう。':levels[n].hint,
   '潜入する',start);else start();
  hud();draw();
 }
-function start(){playing=true;$('cover').hidden=true;}
+function start(){sound.unlock();playing=true;$('cover').hidden=true;}
 function hud(){
  const v=Math.min(100,Math.round(g.alert/.68*100));
  document.querySelector('.meter').setAttribute('aria-valuenow',v);document.querySelector('.meter i').style.width=v+'%';
@@ -56,8 +126,10 @@ function ring(x,y,r,color,w=2){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPa
 function tileOutline(x,y,ink){ctx.lineWidth=3;ctx.strokeStyle=ink;ctx.beginPath();ctx.roundRect(x+4,y+4,52,52,7);ctx.stroke();}
 function wall(x,y,dx,dy){
  const below=g.floor(x,y+1),seed=(x*17+y*7)%15;
+ const ch=inGuide()?0:chapterOf(n);
+ const masonry=['#394252','#4b555f','#3b4a60','#625151','#59516a'][ch];
  tileRect('#242838',dx,dy,K,K);
- for(let j=0;j<4;j++){const ox=dx+(j%2?10:0);tileRect('#394252',dx+1,dy+2+j*13,58,10);tileRect('#242838',ox+17,dy+2+j*13,3,10);tileRect('#242838',ox+37,dy+2+j*13,3,10);}
+ for(let j=0;j<4;j++){const ox=dx+(j%2?10:0);tileRect(masonry,dx+1,dy+2+j*13,58,10);tileRect('#242838',ox+17,dy+2+j*13,3,10);tileRect('#242838',ox+37,dy+2+j*13,3,10);}
  if(below){
   tileRect('#171c28',dx,dy+36,K,24);tileRect('#54596a',dx,dy+36,K,4);
   if(seed%4===0){circle(dx+30,dy+46,9,'#594344');circle(dx+30,dy+46,5,'#ffd989');tileRect('#e3aa5c42',dx+17,dy+55,26,4);}
@@ -69,7 +141,8 @@ function floor(t,x,y,dx,dy){
   for(let i=8;i<=52;i+=11)line(dx+i,dy+30,dx+i+5,dy+24,'#7b9caf',2);
   for(let j of [6,54])for(let k of [6,54])circle(dx+j,dy+k,2,'#a0c7d4');
  }else{
-  const shades=['#6a5146','#634a40','#74574a','#684d44'];
+  const variants=[['#6a5146','#634a40','#74574a','#684d44'],['#545b64','#50555e','#626971','#5d635f'],['#4a566a','#4e5261','#586078','#45536a'],['#775443','#704c3c','#805844','#745444'],['#66576f','#5c4a64','#6c5a72','#5b5169']];
+  const shades=variants[inGuide()?0:chapterOf(n)];
   for(let j=0;j<4;j++){
    const yy=dy+j*15+1,c=shades[(x+2*y+j)%4];
    tileRect(c,dx,yy,K,14);line(dx+8,yy+3,dx+48,yy+3,'#aa82662f');
@@ -88,7 +161,7 @@ function guardArt(a){
  path([[x+dx*28,y+dy*28],[x+dx*21-dy*4,y+dy*21+dx*4],[x+dx*21+dy*4,y+dy*21-dx*4]],a.target?'#aef2ff':'#ffb288');
  if(a.target)badge(x,y-23,'！','#aef2ff');
 }
-const portrait=document.querySelector('.hero');
+const portrait=document.querySelector('#workshop-main .hero');
 function playerArt(){
  const x=g.player.x*K+30,y=g.player.y*K+30;
  circle(x,y+15,22,'#180f27bb');ring(x,y,24,g.stealth?'#cba6fb':'#ff92cd',3);
@@ -144,7 +217,9 @@ function move(d){
  if(!playing)return;
  if(inGuide()&&((guide===0&&d!==3)||guide===1||guide===2||(guide>=3&&d!==(g.player.y===6?3:0))))return;
  aim=false;
- if(g.move(d)&&inGuide()){
+ const count=g.gears.size;const moved=g.move(d);
+ if(g.gears.size<count)sound.cue('gear');
+ if(moved&&inGuide()){
   if(guide===0)guide=1;
   else if(guide===3&&!g.gears.size)guide=4;
  }
@@ -154,35 +229,41 @@ function toggleAim(){if(playing&&g.lures&&(!inGuide()||guide===1)){aim=!aim;rese
 function resetHeld(){held=null;pad.forEach(b=>b.classList.remove('pressed'));}
 pad.forEach(b=>{let d=+b.dataset.dir;b.addEventListener('pointerdown',e=>{if(!playing)return;e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('pressed');claim(d);});for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{b.classList.remove('pressed');if(held===d)held=null;});b.addEventListener('click',e=>{if(e.detail===0&&playing)move(d);});});
 $('sneak').onclick=()=>{if(playing&&!inGuide())g.stealth=!g.stealth;};$('toss').onclick=toggleAim;$('reset').onclick=()=>go(n,false);
-c.addEventListener('pointerdown',e=>{if(!playing||!aim)return;e.preventDefault();const r=c.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*9),y=Math.floor((e.clientY-r.top)/r.height*(inGuide()?6:9))+(inGuide()?3:0);if(inGuide()&&(x!==target.x||y!==target.y))return;if(g.toss(x,y)){aim=false;if(inGuide())guide=2;}});
+c.addEventListener('pointerdown',e=>{if(!playing||!aim)return;e.preventDefault();const r=c.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*9),y=Math.floor((e.clientY-r.top)/r.height*(inGuide()?6:9))+(inGuide()?3:0);if(inGuide()&&(x!==target.x||y!==target.y))return;if(g.toss(x,y)){sound.cue('toss');aim=false;if(inGuide())guide=2;}});
 const keys={ArrowRight:0,ArrowDown:1,ArrowLeft:2,ArrowUp:3,d:0,s:1,a:2,w:3};
-addEventListener('keydown',e=>{if(!playing)return;const k=e.key;if(k in keys){e.preventDefault();if(!e.repeat)claim(keys[k]);}else if(k==='Shift'&&!e.repeat&&!inGuide())g.stealth=true;else if(k.toLowerCase()==='e'&&!e.repeat)toggleAim();else if(k==='Escape')aim=false;});
+addEventListener('keydown',e=>{if(!playing||e.target?.tagName==='SELECT')return;const k=e.key;if(k in keys){e.preventDefault();if(!e.repeat)claim(keys[k]);}else if(k==='Shift'&&!e.repeat&&!inGuide())g.stealth=true;else if(k.toLowerCase()==='e'&&!e.repeat)toggleAim();else if(k==='Escape')aim=false;});
 addEventListener('keyup',e=>{if(e.key in keys&&held===keys[e.key])resetHeld();if(e.key==='Shift'&&g)g.stealth=false;});
 addEventListener('blur',resetHeld);document.addEventListener('visibilitychange',resetHeld);
 function frame(t){
  const dt=Math.min(.05,Math.max(0,(t-previous)/1000));previous=t;
+ if(screen!=='game'||!g){requestAnimationFrame(frame);return;}
  if(playing&&!document.hidden){
   const active=!inGuide()||guide===2;
   if(active&&held!==null&&g.time>=next){move(held);next=g.time+(g.stealth?.38:.235);}
   if(active)g.tick(dt);
   if(inGuide()&&guide===2&&g.guards[0].y<5){guide=3;resetHeld();}
   if(!inGuide()&&g.note&&g.note!==lastNote){phrase=g.note;lastNote=g.note;}
-  if(g.status==='caught'){playing=false;card('やり直し','見つかった！','赤い光から外れて、音で見張りを別の方に誘おう。','もう一度潜入',()=>go(n,false));}
+  if(g.status==='caught'){sound.cue('caught');playing=false;card('やり直し','見つかった！','赤い光から外れて、音で見張りを別の方に誘おう。','もう一度潜入',()=>go(n,false));}
   else if(g.status==='clear'){
-   playing=false;
+   playing=false;sound.cue('clear');
    if(inGuide()){
-    try{localStorage.setItem(learnKey,'1');}catch{}
-    card('潜入のコツをつかんだ！','脱出成功！','音で道が開いたね。次は見張りが動き回る本番の工房だ。','ステージ1へ',()=>go(0));
+    save(learnKey,'1');entered=true;
+    if(trainingFromTitle)card('入門クリア','脱出成功！','音で道が開いたね。つづきは本編の工房で。','タイトルへ',showTitle);
+    else card('入門クリア','脱出成功！','音で道が開いたね。次は見張りが動き回る本番の工房だ。','ステージ1へ',()=>enterStage(0));
    }else{
-    unlock=Math.max(unlock,Math.min(TRAINING-1,n+1));try{localStorage.setItem(storeKey,String(unlock));}catch{}
     const final=n===TRAINING-1;
-    card(final?'全ステージクリア':'ステージクリア',final?'工房を抜けた！':'歯車を取り返した！',final?'すべての星の歯車を持って帰れたよ。':'次の工房にも星の歯車が残っている。',final?'ステージ1へ':'次の工房へ',()=>go(final?0:n+1));
+    unlock=Math.max(unlock,Math.min(TRAINING-1,n+1));
+    save(storeKey,String(unlock));
+    if(final){finished=true;save(clearKey,'1');card('全'+TRAINING+'面クリア','制御室へ到着！','冷えた星炉に、最後の歯車をはめよう。','結末を見る',playEnding);}
+    else {
+     const chapterEnd=(n+1)%6===0;
+     card(chapterEnd?'章クリア':'ステージクリア',chapterEnd?'次の区画へ':'脱出成功！',
+     chapterEnd?'新しい区画への扉が開いた。':'歯車を持って無事に抜けたよ。',chapterEnd?'次の章へ':'次の面へ',()=>enterStage(n+1));
+    }
    }
   }
  }
  hud();draw();requestAnimationFrame(frame);
 }
-let initial=TRAINING;
-try{if(localStorage.getItem(learnKey)||localStorage.getItem(storeKey)!==null)initial=0;}catch{}
-go(initial);requestAnimationFrame(frame);
+showTitle();requestAnimationFrame(frame);
 })();

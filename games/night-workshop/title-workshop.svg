@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 490" role="img" aria-label="真夜中の工房">
+<defs>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#181a34"/><stop offset=".5" stop-color="#322239"/><stop offset="1" stop-color="#21172c"/></linearGradient>
+ <linearGradient id="night" x2="0" y2="1"><stop stop-color="#171b57"/><stop offset=".64" stop-color="#413b82"/><stop offset="1" stop-color="#785587"/></linearGradient>
+ <linearGradient id="brass" x2="0.8" y2="1"><stop stop-color="#ffe2a1"/><stop offset=".26" stop-color="#be8961"/><stop offset=".53" stop-color="#8c4a48"/><stop offset=".79" stop-color="#d4a16d"/><stop offset="1" stop-color="#734256"/></linearGradient>
+ <linearGradient id="mach" x2="1" y2=".9"><stop stop-color="#8d5948"/><stop offset=".45" stop-color="#573449"/><stop offset="1" stop-color="#302032"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#44303d"/><stop offset="1" stop-color="#15121e"/></linearGradient>
+ <radialGradient id="lamp"><stop stop-color="#ffd17a" stop-opacity=".8"/><stop offset=".26" stop-color="#e78b5d" stop-opacity=".5"/><stop offset="1" stop-color="#ec7953" stop-opacity="0"/></radialGradient>
+ <radialGradient id="halo"><stop stop-color="#ef88a7" stop-opacity=".36"/><stop offset="1" stop-color="#ba63b0" stop-opacity="0"/></radialGradient>
+ <radialGradient id="vignette"><stop offset=".52" stop-color="#070711" stop-opacity="0"/><stop offset="1" stop-color="#0c0a17" stop-opacity=".6"/></radialGradient>
+ <pattern id="tiles" width="49" height="25" patternUnits="userSpaceOnUse">
+  <path d="M0 1h49M0 13h49M11 1v12m25 0v12" stroke="#a899bd" stroke-opacity=".12" fill="none"/>
+  <path d="M0 3h49M0 15h49M13 3v9m25 2v10" stroke="#110f24" stroke-opacity=".42" fill="none"/>
+ </pattern>
+ <pattern id="metal" width="16" height="24" patternUnits="userSpaceOnUse">
+  <path d="m2 7 4-4m4 16 4-4" stroke="#d9b091" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>
+ </pattern>
+ <clipPath id="window"><path d="M156 253V157a84 84 0 0 1 168 0v96z"/></clipPath>
+ <g id="star">
+  <path fill="#ffe8ab" d="M0-8 1.7-1.7 8 0 1.7 1.7 0 8-1.7 1.7-8 0-1.7-1.7z"/>
+ </g>
+ <g id="cog">
+  <g stroke="#21172d" stroke-width="2.3" fill="url(#brass)">
+   <path d="m-8-37 16 0 2 8 7 3 7-4 11 11-4 7 3 7 8 2v15l-8 2-3 7 4 7-11 11-7-4-7 3-2 8H-8l-2-8-7-3-7 4-11-11 4-7-3-7-8-2V-3l8-2 3-7-4-7 11-11 7 4 7-3z" transform="translate(0,-4)"/>
+   <circle r="25" fill="#85555c" stroke="#f8d49c"/>
+   <circle r="13" fill="#261c31" stroke="#49304a"/>
+  </g>
+  <circle r="21" fill="none" stroke="#ffe2ae" opacity=".43"/>
+  <path d="M-15-11 1-22m12 5 8 14m-8 16L0 22" stroke="#ffe2ae" stroke-width="1.5" opacity=".55"/>
+ </g>
+</defs>
+<rect width="480" height="490" fill="url(#wall)"/>
+<rect width="480" height="404" fill="url(#tiles)"/>
+<ellipse cx="241" cy="265" rx="208" ry="186" fill="url(#halo)"/>
+<!-- The street outside is unlit. Moonlight and the brass shop windows illuminate the interior. -->
+<path d="M143 269V157a97 97 0 0 1 194 0v112" fill="#160f27" stroke="#201832" stroke-width="10"/>
+<path d="M149 260V157a91 91 0 0 1 182 0v103" fill="none" stroke="url(#brass)" stroke-width="7"/>
+<g clip-path="url(#window)">
+ <path fill="url(#night)" d="M155 65h173v195H155z"/>
+ <path d="M275 96a31 31 0 1 0 22 47 34 34 0 0 1-22-47" fill="#ffe6ac"/>
+ <path d="M275 96a31 31 0 1 0 22 47" fill="none" stroke="#fff5c2" stroke-width="1"/>
+ <g opacity=".92"><use href="#star" transform="translate(208 105) scale(.68)"/><use href="#star" transform="translate(195 148) scale(.38)"/><use href="#star" transform="translate(308 124) scale(.49)"/><use href="#star" transform="translate(288 172) scale(.45)"/><use href="#star" transform="translate(222 157) scale(.34)"/><circle cx="185" cy="132" r="1.5" fill="#eee1ff"/><circle cx="320" cy="155" r="1" fill="#eee1ff"/><circle cx="243" cy="185" r="1.5" fill="#eee1ff"/></g>
+ <path d="m150 231 19-20 15 5 14-18 19 10 10-12 14 10 11-13 22 16 22-7 16 15 15-1v43H150z" fill="#453958"/>
+ <path d="M155 242v-16h17v-12l9-11 10 11v9h12v24h12v-13l11-11 13 11v14h13v-20h10v-13h17v-5l11-10 12 10v19h10v-11h15v39H153z" fill="#221d3b"/>
+ <path d="M164 238v-7h5v7zm13-19v-7h5v7zm31 24v-6h4v6zm48-2v-8h5v8zm23-13v-8h4v8zm12-9v-7h4v7zm23 15v-7h5v7z" fill="#625272"/>
+ <path d="M156 178h168M156 218h168M240 72v183" stroke="#211b34" stroke-width="5"/>
+ <path d="M158 176h165M158 216h165M238 78v172" stroke="#d3ad8b" stroke-opacity=".58" stroke-width="1.8"/>
+</g>
+<path d="M146 253h187l5 10-6 7H147l-7-7z" fill="url(#brass)" stroke="#20172b" stroke-width="3"/>
+<path d="M152 261h177" stroke="#f1c697" opacity=".62"/>
+<!-- Overhead beam, copper pipework and clocks -->
+<path d="M0 45h480M0 57h480" stroke="#231527" stroke-width="13"/>
+<path d="M0 43h480M0 61h480" stroke="#9c6d68" stroke-width="2"/>
+<g fill="#ae765e"><circle cx="18" cy="52" r="2.5"/><circle cx="95" cy="52" r="2.5"/><circle cx="385" cy="52" r="2.5"/><circle cx="462" cy="52" r="2.5"/></g>
+<path d="M-4 133h91q18 0 18 21v117m379-142h-75q-25 0-25 24v116M-2 287h49v-42m435 37h-38v-42" fill="none" stroke="#171327" stroke-width="22"/>
+<path d="M-4 133h91q18 0 18 21v117m379-142h-75q-25 0-25 24v116M-2 287h49v-42m435 37h-38v-42" fill="none" stroke="url(#brass)" stroke-width="14"/>
+<path d="M-4 130h91q21 0 21 24v117m376-145h-75q-28 0-28 27v116" fill="none" stroke="#f7bc8c" stroke-opacity=".48" stroke-width="2"/>
+<g stroke="#302233" stroke-width="3" fill="url(#brass)"><path d="M83 124h12v17H83zm16 95h13v11H99zm285-6h-13v12h13zm24-94h-12v17h12z"/></g>
+<use href="#cog" transform="translate(61 167) rotate(-14) scale(.53)"/>
+<use href="#cog" transform="translate(423 169) rotate(13) scale(.69)"/>
+<use href="#cog" transform="translate(433 224) rotate(-8) scale(.34)"/>
+<!-- Pendant lamps -->
+<ellipse cx="89" cy="249" rx="115" ry="108" fill="url(#lamp)" opacity=".82"/>
+<ellipse cx="393" cy="239" rx="122" ry="112" fill="url(#lamp)" opacity=".79"/>
+<g stroke="#251a2e" stroke-width="3">
+ <path d="M77 59h6v134h-6zM398 59h6v123h-6z" fill="url(#brass)"/>
+ <path d="M66 205q13-19 29 0l7 9H59zm319-11q16-20 31 0l7 10h-45z" fill="url(#brass)"/>
+ <path d="M62 215h37q-12 24-22 20-7-1-15-20zm318-10h42q-10 20-22 20-10-2-20-20z" fill="#ffe19c"/>
+</g>
+<path d="M65 218h30m289-9h33" stroke="#fff1b1" stroke-width="2"/>
+<!-- Tiled floor and workshop rails recede under the official character. -->
+<path d="M0 385h480v105H0z" fill="url(#floor)" stroke="#221b2d" stroke-width="4"/>
+<path d="M0 403h480M0 429h480M0 467h480M45 490l127-105m-26 105 60-105m30 105 6-105m46 105-19-105m108 105-77-105m175 105L335 385" stroke="#9d6a74" opacity=".32" fill="none"/>
+<path d="M0 385h480" stroke="#cd9172" opacity=".65" stroke-width="2"/>
+<path d="M9 477 167 384m465 97L307 384" stroke="#755268" stroke-width="4" fill="none" opacity=".48"/>
+<ellipse cx="240" cy="423" rx="183" ry="58" fill="url(#lamp)" opacity=".29"/>
+<!-- Left tool cabinet and bench -->
+<g stroke="#24182c" stroke-width="3" stroke-linejoin="round">
+ <path d="M0 297h112l14 15-9 11H0z" fill="url(#brass)"/>
+ <path d="M3 324h103v67H3zm19 67v25H9v-29m92 0v20H89v-20" fill="url(#mach)"/>
+ <path d="M13 334h85v16H13zm0 23h85v21H13z" fill="#543446"/>
+ <path d="M6 277h37l4 21H4zm80-4 6-17h12l5 17v23H85z" fill="#966c67"/>
+ <path d="m27 275 7-14 4-2 2 4-5 14m-14-2-2-17-5-3-2 4 4 15m-10 2-7-11" stroke="#e2b178" stroke-width="4"/>
+ <path d="M52 292 72 278l9 3-5 6-9 1-9 9z" fill="#d0a884"/>
+</g>
+<path d="M39 340h32m-32 28h32m20-82h12" stroke="#e6b983" stroke-width="2.5" stroke-linecap="round"/>
+<!-- Right-side furnace with amber test lamp and dark feed grille -->
+<g stroke="#28192e" stroke-width="3.5" stroke-linejoin="round">
+ <path d="M396 305v-34q0-16 16-16h63v19h-61v32z" fill="url(#brass)"/>
+ <path d="M361 316q0-23 22-26h59q23 3 23 26v76H361z" fill="url(#mach)"/>
+ <path d="M356 388h116v15H356zm13 15v15h15v-15m58 0v15h14v-15" fill="url(#brass)"/>
+ <circle cx="416" cy="347" r="28" fill="url(#brass)"/>
+ <circle cx="416" cy="347" r="22" fill="#30243b"/>
+ <path d="M404 333v29m8-33v37m8-37v37m8-33v29" stroke="#8b5760" stroke-width="3"/>
+ <path d="M373 317h15v63h-15z" fill="url(#metal)"/>
+</g>
+<circle cx="446" cy="311" r="6" fill="#ffbd85" stroke="#6e3d48" stroke-width="2"/>
+<g opacity=".8">
+ <use href="#star" transform="translate(111 258) scale(.52)"/><use href="#star" transform="translate(355 276) scale(.57)"/>
+ <use href="#star" transform="translate(137 339) scale(.44)"/><use href="#star" transform="translate(340 350) scale(.38)"/>
+ <circle cx="139" cy="277" r="2" fill="#fbb68d"/><circle cx="347" cy="301" r="2" fill="#fbb68d"/>
+ <circle cx="110" cy="320" r="1.3" fill="#fbb68d"/><circle cx="355" cy="373" r="1.5" fill="#fbb68d"/>
+</g>
+<rect width="480" height="490" fill="url(#vignette)" pointer-events="none"/>
+</svg>

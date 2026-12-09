@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {Game,levels,TRAINING}=require('./engine.js');
 const plans=["000003333303","3333331111100000033333","333333000000111111333333"];
-for(let i=0;i<TRAINING;i++){
+for(let i=0;i<plans.length;i++){
  const g=new Game(i);for(const d of plans[i]){if(+d<4)assert(g.move(+d));for(let j=0;j<5;j++)g.tick(.05);}
  assert.equal(g.status,'clear','stage '+(i+1));assert.equal(g.gears.size,0);
 }
