@@ -41,6 +41,46 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 @media(min-width:370px){.shell{padding-left:8px;padding-right:8px}.train-info{font-size:14px;letter-spacing:0}.queue .status,.signal{font-size:13px;letter-spacing:0}.brief p,.callout,.meter{font-size:14px}.motto{display:block;margin-top:1px}.hero h1{font-size:24px}.hero h1 small{font-size:.58em}}
 @media(min-height:700px) and (orientation:portrait){:root{--head:57px}.mascot{width:51px;height:51px}.hero{gap:8px}.shell{gap:6px;padding-top:7px;padding-bottom:7px}.tour button{min-height:44px}.brief{padding:8px 9px 6px}.panel{padding:6px 9px 9px}.queue{gap:4px}.queue li{min-height:50px}.map{max-height:none}}
 @media(orientation:landscape) and (max-height:500px){:root{--head:39px}.shell{width:100%;max-width:880px}.hero{gap:4px}.mascot{width:35px;height:35px}.hero h1{font-size:20px}.motto{display:none}.tour button{min-height:34px;font-size:14px}.board{display:grid;grid-template-columns:minmax(160px,2fr) minmax(302px,3fr);grid-template-rows:auto minmax(0,1fr)}.brief{grid-column:1;grid-row:1}.map{grid-column:1;grid-row:2;min-height:10px}.station:not(.spur){top:68%}.panel{grid-column:2;grid-row:1/span 2;min-height:0;align-self:center;border-left:1px solid #415682}.panel .queue li{min-height:43px}.panel .signal{min-height:42px}.brief p,.callout{font-size:13px}.actions button{min-height:40px}}
+
+/* A little midnight railway, not a dashboard. Only the artwork and finishes change. */
+:root{--ink:#fff3e7;--soft:#d2bcbb;--night:#100e1c;--panel:#221a2a;--blue:#a5ede8;--gold:#ffd68d;--pass:#e0b2fa}
+body{background:
+ radial-gradient(ellipse at 82% 0%,#59405b60 0%,transparent 49%),
+ radial-gradient(ellipse at 10% 70%,#1d405359 0%,transparent 60%),
+ #14121f}
+.hero h1{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;color:#ffe6b1;letter-spacing:.05em;text-shadow:0 1px #795348}
+.hero h1 small{color:#ffaecf;font-family:system-ui,sans-serif;font-weight:850;letter-spacing:.015em}
+.mascot{filter:drop-shadow(0 2px 8px #f3be8b45)}.motto{color:#e4bccc}.return{color:#f3c7a1}
+.tour button{border-color:#665267;background:linear-gradient(#2e2435,#221b2d);color:#f3dec7}
+.tour button[aria-current=true]{background:linear-gradient(155deg,#ffe0a6,#e9ac75);color:#322139;border-color:#ffdda1;box-shadow:inset 0 -3px #744a4e72,0 1px 6px #f5b37c3b}
+.board{border-color:#987962;background:#211927;box-shadow:0 4px 19px #0b0b19c2,inset 0 0 0 1px #342735}
+.brief{background:linear-gradient(110deg,#383043,#2d212c);border-bottom:1px solid #533d50}
+.brief h2{color:#ffe2ae}.brief p{color:#fff0e8}
+.map{background:#171a34;isolation:isolate;box-shadow:inset 0 0 0 1px #855b6b55}
+.map svg{background:#20192f}
+.station{border-color:#e7b084;background:#292133;color:#fff1c8;box-shadow:0 0 6px #6c465c60}
+.station.spur{border-color:#d7a0e6;background:#352346;color:#fff0fc}
+.map-button{background:#182b3d;color:#c9fbf2;box-shadow:0 2px 0 2px #111d28,0 2px 9px #08102477}
+.map-button[data-route=main]{border-color:#8bdbcd}
+.map-button[data-route=side],.map-button[data-route=spur]{border-color:#ddaeea;background:#342846;color:#ffe0fc}
+.map-button:before{background:#caf5d9}
+.panel{position:relative;border-color:#7b5a60;background:linear-gradient(180deg,#382b38,#261e2e 52%,#241a2b)}
+.meter{color:#f7e6d3;border-color:#765661}.meter strong{color:#ffda98}.meter #clock{color:#e4c3ac;font-variant-numeric:tabular-nums}
+.meter #dispatch{display:inline-flex;align-items:center;gap:5px;color:#ffe2ad;font-weight:850}
+.meter #dispatch:before{content:"";width:7px;height:7px;border-radius:50%;background:#ffbd77;box-shadow:0 0 7px #f6b879}
+.queue li{background:#292435;color:#f4e5d9;box-shadow:inset 0 0 0 1px #6b505c,inset 0 -1px #19131d;border-radius:5px}
+.queue li:nth-child(even){background:#302633}
+.train-info{color:#fff0cd;font-variant-numeric:tabular-nums}.train-info b{border-radius:3px}
+.queue li.w b{background:#ffcc80;color:#211725}.queue li:not(.w) b{background:#a2eadf;color:#102837}
+.queue li.held{background:#492d43;box-shadow:inset 0 0 0 1px #96627b}
+.queue li.done{background:#223e39;color:#c2fae5;box-shadow:inset 0 0 0 1px #547364}.queue li.done .status{color:#ceffec}
+.queue .status,.queue li span:last-child{color:#ddc4ba}
+.signal{background:#3f354b;border-color:#a8788f;color:#ffeee4;box-shadow:inset 0 -2px #271f32;border-radius:5px}
+.signal.red{background:#efbed1;border-color:#faccdc;color:#311f39}
+.callout{color:#fff0dc}.callout.good{color:#c8fbe5}.callout.bad{color:#ffc4ad}
+.actions button{background:#362a3b;border-color:#9a746d;color:#f6dfcb}
+.actions .go{background:linear-gradient(155deg,#ffe5a2,#f1b67d 85%);border-color:#ffe6b0;color:#352338;box-shadow:inset 0 -3px #a8616763}
+
 </style>
 </head>
 <body>
@@ -56,19 +96,34 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 <div class="map">
 <svg id="railMap" viewBox="0 108 420 220" preserveAspectRatio="none" role="img" aria-label="左右の駅をつなぐ鉄道。分岐ボタンで進路を変更できます">
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#10172e"/><stop offset="1" stop-color="#264468"/></linearGradient>
- <linearGradient id="land" x2="0" y2="1"><stop stop-color="#304762"/><stop offset="1" stop-color="#1a2e46"/></linearGradient>
- <radialGradient id="moon"><stop stop-color="#fff5d3"/><stop offset="1" stop-color="#f0cc7c"/></radialGradient>
- <pattern id="sleepers" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M1 0v12M7 0v12" stroke="#26334b" stroke-width="2" opacity=".45"/></pattern>
+ <linearGradient id="midnight" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#1c1838"/><stop offset=".58" stop-color="#6e526f"/><stop offset="1" stop-color="#c88c8e"/></linearGradient>
+ <linearGradient id="nightValley" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#34424e"/><stop offset=".45" stop-color="#1d2e3b"/><stop offset="1" stop-color="#191d2c"/></linearGradient>
+ <linearGradient id="lakePaint" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#675978"/><stop offset=".58" stop-color="#574465"/><stop offset="1" stop-color="#2b3451"/></linearGradient>
+ <radialGradient id="moonHalo"><stop stop-color="#ffce9c" stop-opacity=".68"/><stop offset=".4" stop-color="#ffce9c" stop-opacity=".25"/><stop offset="1" stop-color="#ffce9c" stop-opacity="0"/></radialGradient>
+ <linearGradient id="trainGloss" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff7e7" stop-opacity=".6"/><stop offset=".43" stop-color="#fff7e7" stop-opacity=".03"/><stop offset="1" stop-color="#171c35" stop-opacity=".38"/></linearGradient>
+ <path id="nightPine" d="M-2 0V-11h-8l5-7h-4l5-6h-3L0-39l7 15H4l5 6H5l5 7H2V0z"/>
 </defs>
-<path fill="url(#sky)" d="M0 0h420v345H0z"/>
-<g fill="#c3dbfc" opacity=".85"><circle cx="138" cy="32" r="1"/><circle cx="185" cy="48" r="1.6"/><circle cx="52" cy="43" r="1"/><circle cx="234" cy="16" r="1"/><circle cx="159" cy="70" r="1"/><circle cx="266" cy="57" r="1.4"/><circle cx="104" cy="62" r="1.1"/><circle cx="338" cy="83" r="1"/><circle cx="406" cy="43" r="1.6"/><circle cx="381" cy="17" r="1"/><circle cx="289" cy="31" r="1"/></g>
-<path d="M133 30h13m-6.5-6v12m85 17h10m-5-5v10M89 21h8m-4-4v8m274 58h7m-3.5-3.5v7" stroke="#accfff" opacity=".75" stroke-linecap="round"/>
-<circle cx="339" cy="35" r="29" fill="#edc57a" opacity=".12"/><circle cx="339" cy="35" r="21" fill="url(#moon)"/><circle cx="349" cy="28" r="5" fill="#e4c485" opacity=".42"/><circle cx="331" cy="44" r="6" fill="#e4c485" opacity=".38"/>
-<path d="M0 145 41 106 73 127 124 79 162 114 208 92 244 119 305 79 352 115 386 88 420 118v227H0Z" fill="#223753"/>
-<path d="M0 159 56 129 92 150 145 118 186 145 225 122 264 149 303 119 355 139 382 112 420 143v202H0Z" fill="url(#land)"/>
-<g fill="#15293e" opacity=".9"><path d="m18 169 16-34 15 34H18Zm61 131 13-30 14 30H79Zm-17-9 11-25 10 25H62Zm301-131 10-24 11 24Zm15 7 15-34 16 34Zm-55 133 12-30 12 30Zm25 22 15-35 15 35Z"/><path d="M18 249q36 16 76 13t69 19q-41-5-68 20-25 23-95 6v-57Z" fill="#28465d"/></g>
-<text x="209" y="92" text-anchor="middle" fill="#acbee0" font-size="12" font-weight="750" letter-spacing="4">ほ し あ か り 峠</text>
+<g aria-hidden="true">
+ <rect x="0" y="108" width="420" height="220" fill="url(#midnight)"/>
+ <g fill="#ffe5c6"><circle cx="263" cy="168" r="0.93" opacity="0.73"/><circle cx="276" cy="159" r="1.2" opacity="0.91"/><circle cx="12" cy="130" r="0.68" opacity="0.66"/><circle cx="348" cy="110" r="0.93" opacity="0.56"/><circle cx="372" cy="155" r="0.68" opacity="0.57"/><circle cx="353" cy="126" r="0.52" opacity="0.51"/><circle cx="300" cy="133" r="0.93" opacity="0.49"/><circle cx="200" cy="139" r="1.2" opacity="0.53"/><circle cx="360" cy="167" r="0.52" opacity="0.73"/><circle cx="370" cy="165" r="0.93" opacity="0.56"/><circle cx="182" cy="145" r="0.93" opacity="0.84"/><circle cx="402" cy="122" r="0.68" opacity="0.41"/><circle cx="222" cy="149" r="0.93" opacity="0.93"/><circle cx="96" cy="138" r="1.2" opacity="0.44"/><circle cx="119" cy="134" r="0.52" opacity="0.49"/><circle cx="323" cy="148" r="1.2" opacity="0.92"/><circle cx="22" cy="112" r="1.2" opacity="0.72"/><circle cx="92" cy="127" r="0.52" opacity="0.92"/><circle cx="199" cy="159" r="0.68" opacity="0.4"/><circle cx="302" cy="154" r="0.52" opacity="0.82"/><circle cx="121" cy="157" r="1.2" opacity="0.64"/><circle cx="160" cy="122" r="1.2" opacity="0.97"/><circle cx="370" cy="114" r="1.2" opacity="0.9"/><circle cx="104" cy="122" r="0.52" opacity="0.71"/><circle cx="384" cy="170" r="0.68" opacity="0.6"/><circle cx="151" cy="112" r="1.2" opacity="0.92"/><circle cx="267" cy="159" r="0.93" opacity="0.5"/><circle cx="144" cy="161" r="0.93" opacity="0.65"/><circle cx="354" cy="128" r="0.52" opacity="0.71"/><circle cx="25" cy="131" r="0.52" opacity="0.53"/><circle cx="134" cy="117" r="0.93" opacity="0.7"/><circle cx="113" cy="130" r="1.2" opacity="0.48"/><circle cx="376" cy="119" r="0.68" opacity="0.74"/><circle cx="208" cy="149" r="0.93" opacity="0.82"/><circle cx="408" cy="137" r="0.68" opacity="0.52"/><circle cx="174" cy="154" r="0.52" opacity="0.57"/><circle cx="200" cy="149" r="1.2" opacity="0.43"/><circle cx="225" cy="125" r="0.52" opacity="0.79"/><circle cx="83" cy="157" r="0.68" opacity="0.54"/><circle cx="270" cy="168" r="0.68" opacity="0.76"/><circle cx="104" cy="114" r="1.2" opacity="0.53"/><circle cx="228" cy="170" r="0.52" opacity="0.57"/><circle cx="351" cy="132" r="1.2" opacity="0.83"/><circle cx="26" cy="134" r="0.68" opacity="0.48"/><circle cx="198" cy="166" r="1.2" opacity="0.95"/><circle cx="230" cy="138" r="0.68" opacity="0.94"/><circle cx="54" cy="168" r="1.2" opacity="0.54"/><circle cx="158" cy="149" r="0.93" opacity="0.53"/><circle cx="188" cy="143" r="0.68" opacity="0.52"/><circle cx="38" cy="156" r="0.52" opacity="0.47"/><circle cx="168" cy="139" r="1.2" opacity="0.76"/><circle cx="263" cy="169" r="0.52" opacity="0.78"/><circle cx="331" cy="145" r="0.93" opacity="0.91"/><circle cx="89" cy="110" r="0.93" opacity="0.59"/><circle cx="208" cy="143" r="0.52" opacity="0.72"/><circle cx="148" cy="151" r="0.93" opacity="0.69"/><circle cx="79" cy="164" r="0.52" opacity="0.42"/><circle cx="255" cy="153" r="0.93" opacity="0.42"/><circle cx="338" cy="120" r="0.52" opacity="0.6"/><circle cx="64" cy="122" r="0.68" opacity="0.61"/><circle cx="332" cy="145" r="0.93" opacity="0.7"/><circle cx="127" cy="161" r="0.52" opacity="0.91"/></g>
+ <circle cx="278" cy="136" r="41" fill="url(#moonHalo)"/>
+ <circle cx="278" cy="136" r="15" fill="#ffe7b0"/><circle cx="285" cy="131" r="4" fill="#dfae87" opacity=".47"/><circle cx="274" cy="143" r="3" fill="#e5b593" opacity=".42"/>
+ <path d="M35 151c40-13 81-20 109-18m171 8 37-18" stroke="#efd8d4" fill="none" stroke-opacity=".46" stroke-linecap="round"/>
+ <path d="M0 183 24 161 59 153 82 165 119 137 149 124 185 166 213 151 234 148 258 169 303 153 320 155 355 127 388 151 420 149V328H0Z" fill="#62546c"/>
+ <path d="m113 149 36-25 19 22-16-5-7 6-6-7Zm220-9 22-13 22 17-16-4-5 4-6-7Z" fill="#c496a8" opacity=".63"/>
+ <path d="M0 192Q40 162 88 169l35 15 67-19 49 18 42 4 47-19 30 6 62-8v164H0Z" fill="#473e59"/>
+ <path d="M0 211Q61 181 122 194l49-2 53 9 51-10 43 16 44-23 58 12v134H0Z" fill="url(#nightValley)"/>
+ <path d="M0 248q61-19 103-6t86 9q68-10 93 0t69 12 69-8v56q-100 8-151-1t-103-3-166 17z" fill="url(#lakePaint)" opacity=".91"/>
+ <g fill="none" stroke="#e6b496" stroke-opacity=".29" stroke-linecap="round">
+  <path d="m267 246 37 1m-51 7 46 1m-25 5 51 1m-52 6 69 3m-61 7 49 2m-47 4 63 3m-223-23 21 2m-106-6 55 4m-10 7 33 2m-74 6 66 2m239 7 32-1" stroke-width="1.6"/>
+  <path d="M0 290q89-10 135 3t92-5 113 14 80-2"/>
+ </g>
+ <path d="M0 302q49 4 87-10t111 10 90 12 132-7v21H0Z" fill="#22283d" opacity=".88"/>
+ <g fill="#1a2133"><use href="#nightPine" transform="translate(5 261) scale(0.8)"/><use href="#nightPine" transform="translate(38 282) scale(0.64)"/><use href="#nightPine" transform="translate(62 318) scale(0.5)"/><use href="#nightPine" transform="translate(84 311) scale(0.84)"/><use href="#nightPine" transform="translate(235 328) scale(0.79)"/><use href="#nightPine" transform="translate(263 314) scale(0.55)"/><use href="#nightPine" transform="translate(394 317) scale(0.65)"/><use href="#nightPine" transform="translate(413 304) scale(0.9)"/><use href="#nightPine" transform="translate(19 267) scale(0.55)"/><use href="#nightPine" transform="translate(366 326) scale(0.42)"/><use href="#nightPine" transform="translate(194 325) scale(0.48)"/><use href="#nightPine" transform="translate(205 313) scale(0.55)"/><use href="#nightPine" transform="translate(312 324) scale(0.5)"/><use href="#nightPine" transform="translate(4 325) scale(1.15)"/><use href="#nightPine" transform="translate(407 238) scale(0.5)"/></g>
+ <g fill="#ffc47e"><circle cx="179" cy="310" r="0.45" opacity="0.24"/><circle cx="16" cy="245" r="0.45" opacity="0.58"/><circle cx="278" cy="306" r="0.6" opacity="0.69"/><circle cx="299" cy="316" r="0.45" opacity="0.79"/><circle cx="146" cy="244" r="0.6" opacity="0.49"/><circle cx="184" cy="313" r="0.6" opacity="0.53"/><circle cx="371" cy="247" r="0.6" opacity="0.77"/><circle cx="358" cy="241" r="0.6" opacity="0.3"/><circle cx="389" cy="313" r="0.8" opacity="0.65"/><circle cx="147" cy="251" r="0.8" opacity="0.39"/><circle cx="357" cy="238" r="0.45" opacity="0.26"/><circle cx="177" cy="305" r="0.6" opacity="0.26"/><circle cx="206" cy="243" r="0.6" opacity="0.33"/><circle cx="160" cy="239" r="0.6" opacity="0.37"/><circle cx="115" cy="238" r="0.45" opacity="0.51"/><circle cx="231" cy="236" r="0.6" opacity="0.71"/><circle cx="222" cy="307" r="0.6" opacity="0.59"/><circle cx="140" cy="243" r="0.8" opacity="0.75"/><circle cx="407" cy="312" r="0.6" opacity="0.36"/><circle cx="48" cy="244" r="0.8" opacity="0.63"/><circle cx="152" cy="306" r="0.45" opacity="0.34"/><circle cx="174" cy="238" r="0.6" opacity="0.55"/><circle cx="5" cy="237" r="0.6" opacity="0.75"/><circle cx="398" cy="315" r="0.8" opacity="0.49"/><circle cx="101" cy="314" r="0.45" opacity="0.46"/><circle cx="242" cy="303" r="0.45" opacity="0.27"/><circle cx="101" cy="310" r="0.45" opacity="0.57"/><circle cx="94" cy="251" r="0.8" opacity="0.24"/><circle cx="186" cy="317" r="0.45" opacity="0.47"/><circle cx="14" cy="318" r="0.8" opacity="0.35"/><circle cx="410" cy="248" r="0.8" opacity="0.47"/><circle cx="33" cy="245" r="0.8" opacity="0.62"/><circle cx="15" cy="251" r="0.8" opacity="0.4"/><circle cx="320" cy="303" r="0.6" opacity="0.65"/><circle cx="300" cy="315" r="0.45" opacity="0.78"/><circle cx="83" cy="240" r="0.8" opacity="0.25"/><circle cx="379" cy="248" r="0.8" opacity="0.49"/><circle cx="11" cy="316" r="0.45" opacity="0.79"/><circle cx="80" cy="243" r="0.6" opacity="0.63"/><circle cx="102" cy="240" r="0.8" opacity="0.37"/><circle cx="251" cy="243" r="0.8" opacity="0.36"/><circle cx="82" cy="303" r="0.8" opacity="0.67"/><circle cx="334" cy="245" r="0.6" opacity="0.51"/><circle cx="398" cy="240" r="0.6" opacity="0.3"/><circle cx="160" cy="315" r="0.45" opacity="0.51"/><circle cx="35" cy="306" r="0.8" opacity="0.72"/></g>
+ <g transform="translate(41 229)"><path d="m-21 0 11-8 12 8v13h-23zM5 3l11-7 9 7v10H5z" fill="#35283b"/><path d="M-18 4h4v5h-4m7-5h4v5h-4m22-2h3v4h-3m6-4h3v4h-3" fill="#ffd37e"/></g>
+ <g transform="translate(366 242)"><path d="m-13 0 11-11 10 11v14h-21zm23 7 11-8 12 8v10H10z" fill="#30263b"/><path d="M-10 5h4v5h-4m6-5h4v5h-4m18 1h3v4h-3m8-4h3v4h-3" fill="#ffd18a"/></g>
+</g>
 <g id="trackLines"></g><g id="switchGlows"></g><g id="stationBays"></g><g id="trainSprites"></g>
 <text class="map-bottom-label" x="209" y="328" id="mapNote"></text>
 </svg>
@@ -101,7 +156,7 @@ const railPath=p=>"M"+p.map(x=>x.join(" ")).join("L");
 const drawLine=(p,c,w,more="")=>'<path d="'+railPath(p)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+more+'/>';
 function drawRails(){
  $("trackLines").innerHTML=game.level.edges.map(id=>{
-   const e=R.edges[id];return drawLine(e.path,"#142332",17)+drawLine(e.path,"#8b7b73",12)+drawLine(e.path,"#162336",8)+drawLine(e.path,"#716e75",7,'stroke-dasharray="1 5"');
+   const e=R.edges[id];return drawLine(e.path,"#181726",18)+drawLine(e.path,"#ac8e85",12)+drawLine(e.path,"#2d2734",8)+drawLine(e.path,"#847074",7,'stroke-dasharray="1 5"');
  }).join("");
  $("spurTag").hidden=game.index!==0;
  $("mapNote").textContent=game.index===0?"水色は本線・紫は車庫への進路":"上が本線・下が待避線";
@@ -126,7 +181,9 @@ function drawSwitches(){
 }
 const sprite=t=>{
  const {x,y,angle}=R.pose(t);const c=t.from==="west"?"#68e1f9":"#ffdb80";
- return '<g transform="translate('+x+' '+y+')"><g transform="rotate('+angle+')"><path d="M-13-7h17q7 0 9 7-2 7-9 7h-17q-3-1-3-7t3-7Z" fill="'+c+'" stroke="#10203a" stroke-width="2"/><path d="M4-4q5 1 6 4-1 3-6 4" fill="#fafff2"/><path d="M-10-4h7v8h-7z" fill="#46627d" opacity=".7"/></g><rect x="-10" y="-21" width="20" height="12" rx="5" fill="'+c+'" stroke="#192a45"/><text class="train-no" x="0" y="-12">'+t.id+'</text></g>';
+ const shell='M-17-7h22q9 0 13 7-4 7-13 7h-22q-3-1-3-7t3-7Z';
+ return '<g transform="translate('+x+' '+y+')"><g transform="rotate('+angle+')"><path d="M13-3 37-9v18l-24-6Z" fill="'+c+'" opacity=".16"/><path d="'+shell+'" transform="translate(0 2)" fill="#100e20" opacity=".68"/><path d="'+shell+'" fill="'+c+'" stroke="#251d36" stroke-width="1.7"/><path d="'+shell+'" fill="url(#trainGloss)"/><path d="M-15-4h17v8h-17z" fill="#302940"/><path d="M-13-2h3v4h-3m5-4h3v4h-3m5-4h3v4h-3" fill="#ffe6ab"/><path d="M8-4q6 1 8 4-2 3-8 4Z" fill="#fff3d7"/><path d="M-18-3v6" stroke="#f1a4ad" stroke-width="1.4"/></g><rect x="-11" y="-23" width="22" height="14" rx="3" fill="'+c+'" stroke="#35263b"/><text class="train-no" x="0" y="-12">'+t.id+'</text></g>';
+
 };
 function drawTour(){
  $("tour").innerHTML=stageNames.map((name,i)=>'<button type="button" data-stage="'+i+'" aria-label="'+name+'" aria-current="'+(i===game.index)+'"><span>'+(i+1)+'</span>'+(cleared.has(i)?' <span class="stamp" aria-label="クリア済み">✓</span>':'')+'</button>').join("");
