@@ -149,7 +149,7 @@ body{background:
 const R=globalThis.StarRail, $=x=>document.getElementById(x);
 const sw={left:$("switchL"),right:$("switchR")};
 const stageNames=["01　はじめて","02　すれ違い","03　交代便","04　優先便","05　三つの時計","06　交差点","07　最終便"];
-const compactBrief=["青い01便を、右の星見駅へ届けよう。","2便を反対側の駅へ。片方は待避線へ。","4便を指定の線に通して、反対側の駅へ。","2便を本線で届ける。締切は金02便が先。","4便を届ける。待避線の01と03が向かい合う。","4便を届ける。締切の近い2便は別々の線へ。","6便すべてを、指定の線で締切までに届けよう。"];
+const compactBrief=["青い01便を、右の星見駅へ届けよう。","2便を反対側の駅へ。片方は待避線へ。","4便を指定の線に通して、反対側の駅へ。","2便を本線で届ける。締切は金02便が先。","4便を届ける。待避線の01と03が向かい合う。","4便を届ける。締切の近い2便は別々の線へ。","6便を指定の線で、締切までに届ける。"];
 let cleared=new Set();
 try{const t=JSON.parse(localStorage.getItem("aobee-star-rail-clears-v1"));if(Array.isArray(t))cleared=new Set(t.filter(x=>Number.isInteger(x)&&x>=0&&x<R.LEVELS.length));}catch{}
 let game, previous=0, lastMode, lastQueue, lastDispatch, lastCount;
@@ -180,12 +180,11 @@ function paintedTrack(e){
   const q=offset(n);
   return drawLine(q,"#22202a",3.6)+drawLine(q,"#d6b9a2",2.15)+drawLine(q,"#f3dfc7",.60);
  }).join("");
- return ballast+ties+rails;
+ return {ballast,ties,rails};
 }
 function drawRails(){
- $("trackLines").innerHTML=game.level.edges.map(id=>{
-   return paintedTrack(R.edges[id]);
- }).join("");
+ const sections=game.level.edges.map(id=>paintedTrack(R.edges[id]));
+ $("trackLines").innerHTML=["ballast","ties","rails"].map(layer=>sections.map(v=>v[layer]).join("")).join("");
  $("spurTag").hidden=game.index!==0;
  document.querySelector(".station.east").classList.toggle("destination",game.index===0);
  $("mapNote").textContent=game.index===0?"水色は本線・紫は車庫への進路":"上が本線・下が待避線";
