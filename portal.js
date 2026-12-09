@@ -109,3 +109,6 @@ function renderGrid(){const term=search.value.trim().toLocaleLowerCase();const v
 search.addEventListener("input",renderGrid);renderGrid();
 
 document.getElementById("footCount").textContent=`© 2026 AOBEE GAMES · 全${GAMES.length}作品`;
+/* マップ見出しの作品数も GAMES 件数から出す（静的表記のズレ再発防止） */
+const mapCount=document.getElementById("mapCount");
+if(mapCount)mapCount.textContent=`場所から選ぶ、全${GAMES.length}作品`;
