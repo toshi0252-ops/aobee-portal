@@ -4,6 +4,10 @@ const levels=[
  {name:'鳴る床の向こう',hint:'金属の床で足音が響く。しのび足なら静かに渡れるよ。',map:['#########','#*#....E#','#.#.##..#','#..~~~~.#','#.#..#..#','#.#..#..#','#..~~~*.#','#S......#','#########'],g:[[[3,3],[7,3],[7,6],[3,6]]],lures:2},
  {name:'真夜中の大歯車',hint:'見張りが2体。音コマを投げて、進みたい道と反対に誘おう。',map:['#########','#*.....E#','#.#.###.#','#.~.~...#','#.#.#.#.#','#...#.~~#','#.#.....#','#S#.###*#','#########'],g:[[[3,1],[3,5],[1,5],[1,1]],[[7,3],[5,3],[5,6],[7,6]]],lures:3},
 ];
+const TRAINING = levels.length;
+levels.push({name:'最初の潜入',hint:'音で見張りを動かして、星の歯車を取り返そう。',map:[
+ '#########','#########','#########','#########','##.######','##...*.E#','##.######','##S######','#########'
+],g:[[[4,5],[6,5]]],lures:1});
 const D=[[1,0],[0,1],[-1,0],[0,-1]], key=(x,y)=>y*9+x, dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y), pt=(x,y)=>({x,y});
 class Game{
  constructor(n=0){const l=levels[n];this.n=n;this.map=l.map;this.time=0;this.lures=l.lures;this.gears=new Set;this.alert=0;this.noises=[];this.stealth=false;this.status='play';this.note='';this.clock=0;this.guards=l.g.map((path,i)=>({path:path.map(a=>pt(...a)),i:1,x:path[0][0],y:path[0][1],dir:Math.abs(path[1][0]-path[0][0])?(path[1][0]>path[0][0]?0:2):(path[1][1]>path[0][1]?1:3),next:1.05+i*.23,target:null,linger:0}));
@@ -16,6 +20,7 @@ class Game{
  sees(g,p){const [dx,dy]=D[g.dir],x=p.x-g.x,y=p.y-g.y,d=x*dx+y*dy,w=Math.abs(x*dy-y*dx);return (d>0&&d<=3&&w<=Math.floor(d/2)&&this.line(g,p))||(!x&&!y);}
  sound(x,y,r){this.noises.push({x,y,r,born:this.time});let heard=0;for(let g of this.guards){const p=this.path(g,pt(x,y));if(p&&p.len<=r){heard++;g.target=pt(x,y);g.linger=0;if(p.first!==null)g.dir=p.first;g.next=Math.max(this.time+.36,Math.min(g.next,this.time+.6));}}return heard;}
  move(dir){if(this.status!=='play')return false;const p=this.player,[dx,dy]=D[dir],x=p.x+dx,y=p.y+dy;if(!this.floor(x,y))return false;this.player=pt(x,y);if(!this.stealth&&this.tile(x,y)==='~')this.sound(x,y,4);if(this.gears.delete(key(x,y)))this.note=this.gears.size?'歯車を手に入れた！':'出口の扉が開いた！';if(this.guards.some(g=>g.x===x&&g.y===y))this.status='caught';else if(x===this.exit.x&&y===this.exit.y){if(this.gears.size)this.note='先に星の歯車を集めよう。';else this.status='clear';}return true;}
+ willHear(g,x,y){const p=this.path(g,pt(x,y));return !!p&&p.len<=8;}
  canToss(x,y){const p=pt(x,y),d=dist(this.player,p);return this.status==='play'&&this.lures>0&&d>0&&d<=4&&this.floor(x,y)&&this.line(this.player,p);}
  toss(x,y){if(!this.canToss(x,y))return false;this.lures--;const heard=this.sound(x,y,8);this.note=heard?'カラン！ 見張りは音の方へ。':'カラン… 音は見張りまで届かなかった。';return true;}
  tick(dt){if(this.status!=='play')return;this.time+=dt;
@@ -30,6 +35,6 @@ class Game{
  const seen=this.guards.some(g=>this.sees(g,this.player));this.alert=Math.max(0,this.alert+(seen?dt:-dt*1.65));if(overlap||this.alert>=.68)this.status='caught';this.noises=this.noises.filter(s=>this.time-s.born<.75);
  }
 }
-const out={Game,levels,D};
+const out={Game,levels,D,TRAINING};
 if(typeof module!=='undefined')module.exports=out;else global.Workshop=out;
 })(typeof globalThis==='undefined'?this:globalThis);
