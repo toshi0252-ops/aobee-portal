@@ -68,6 +68,22 @@ const DAILY_LINES=[
 "夜空を見上げる時間も、大事な冒険の準備だよ。",
 "うまくいかない日があっても大丈夫。明日はあおびーに任せてよ！"
 ];
+
+/* 文字サイズ切替（ふつう／大きく／特大）。選択は localStorage に保持し、
+   CSS変数 --fscale 経由で全要素の font-size に効く。 */
+(function(){
+const KEY="aobee-fontsize";
+function applyFs(v){
+  if(v==="large"||v==="xlarge"){document.documentElement.dataset.fontsize=v;}
+  else{document.documentElement.removeAttribute("data-fontsize");v="normal";}
+  document.querySelectorAll("[data-fs]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.fs===v)));
+}
+let saved="normal";
+try{saved=localStorage.getItem(KEY)||"normal";}catch(e){}
+applyFs(saved);
+document.querySelectorAll("[data-fs]").forEach(b=>b.addEventListener("click",()=>{applyFs(b.dataset.fs);try{localStorage.setItem(KEY,b.dataset.fs);}catch(e){}}));
+})();
+
 const dailyQuote=document.getElementById("dailyQuote");
 if(dailyQuote){
 const dailyNow=new Date();
