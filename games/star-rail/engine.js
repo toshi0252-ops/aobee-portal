@@ -15,25 +15,40 @@ const edges = {
   spur:edge("spur","left","spur",[[163,242],[199,279],[237,309],[265,315]]),
   side:edge("side","left","right",[[151,232],[177,266],[197,278],[221,278],[243,265],[268,231]],"side")
 };
-const train=(id,from,to,start=0,needs=null)=>({id,from,to,start,needs});
+const train=(id,from,to,start=0,needs=null,by=null)=>({id,from,to,start,needs,by});
 const LEVELS = [
   {title:"はじめての夜行便",desc:"西口から、星見駅へ。分岐を「本線」にして、青い列車を届けよう。",fail:"青い列車の行き先は星見駅。分岐を本線に切り替えてみよう。",switches:{left:"spur"},edges:["inWest","main","nearEast","spur"],speed:60,
     trains:[train("01","west","east")]},
   {title:"星灯りのすれちがい",desc:"列車が両端から出発。同じ線に入ると止まるよ。片方を待避線に通そう。",fail:"本線と待避線に1台ずつ通すと、2台がすれ違えるよ。",switches:{left:"main",right:"main"},edges:["inWest","main","nearEast","side"],speed:64,
     trains:[train("01","west","east"),train("02","east","west")]},
   {title:"銀河の交代ダイヤ",desc:"途中の指定線も守ろう。第2便は第1便と逆の線を通る。運行表を見て切り替えてね。",fail:"運行表の「本線／待避線」を確認。第2便の発車前に左右の分岐を交代しよう。",switches:{left:"main",right:"side"},edges:["inWest","main","nearEast","side"],speed:65,
-    trains:[train("01","west","east",0,"main"),train("02","east","west",0,"side"),train("03","west","east",8.5,"side"),train("04","east","west",8.5,"main")]}
+    trains:[train("01","west","east",0,"main"),train("02","east","west",0,"side"),train("03","west","east",8.5,"side"),train("04","east","west",8.5,"main")]},
+  {title:"午前零時の優先便",desc:"2台とも本線指定。西口の青便は待たせ、到着期限の早い金便を先に通そう。",fail:"運行表で青01を「止める」。金02の到着を確認したら青01を発車させよう。",signals:true,switches:{left:"main",right:"main"},edges:["inWest","main","nearEast","side"],speed:67,
+    trains:[train("01","west","east",0,"main",15),train("02","east","west",0,"main",6.5)]},
+  {title:"三つの時計",desc:"速達02を本線へ。待避線は西からの01と東からの03が使う。03をいつ通す？",fail:"到着期限は便ごとに違う。反対向きの待避線便は、先発が到着してから発車できるよ。",signals:true,switches:{left:"side",right:"main"},edges:["inWest","main","nearEast","side"],speed:68,
+    trains:[train("01","west","east",0,"side",7.5),train("02","east","west",0,"main",6.4),train("03","east","west",1.4,"side",15.5),train("04","west","east",8.8,"main",16.5)]},
+  {title:"月影の交差点",desc:"向かい合う便が4本。先に届ける2本を選び、反対側で待つ2本を入れ替えよう。",fail:"02と03は期限が近い。まず進路の違う2本を通し、01・04の分岐をそれぞれ切り替えよう。",signals:true,switches:{left:"main",right:"side"},edges:["inWest","main","nearEast","side"],speed:71,
+    trains:[train("01","west","east",0,"main",14.3),train("02","east","west",0,"main",6.2),train("03","west","east",1,"side",8),train("04","east","west",1.2,"side",15.4)]},
+  {title:"夜明け前の最終ダイヤ",desc:"行き交う6便。先発・折返し・最終の順で、締切と本線／待避線を見比べよう。",fail:"01と02は最初の組。03／04、05／06もそれぞれ違う線へ。駅の手前で向かい合わないよう、到着した便を確認してから次を出そう。",signals:true,switches:{left:"side",right:"main"},edges:["inWest","main","nearEast","side"],speed:74,
+    trains:[train("01","west","east",0,"main",6.4),train("02","east","west",0,"side",7.2),train("03","west","east",1.8,"side",14.7),train("04","east","west",2,"main",12.9),train("05","west","east",6.5,"main",20.8),train("06","east","west",7,"side",22.2)]}
 ];
 const stations={west:"西口駅",east:"星見駅",spur:"工房の車庫"};
 const lanes={main:"本線",side:"待避線",spur:"車庫"};
 function create(index) {
   const level=LEVELS[index];
-  return {level,index,time:0,mode:"ready",reason:"",switches:{...level.switches},trains:level.trains.map(x=>({...x,status:"waiting",edge:x.from==="west"?"inWest":"nearEast",dir:x.from==="west"?1:-1,pos:0,lane:null})),deliveries:0};
+  return {level,index,time:0,mode:"ready",reason:"",switches:{...level.switches},trains:level.trains.map(x=>({...x,status:"waiting",edge:x.from==="west"?"inWest":"nearEast",dir:x.from==="west"?1:-1,pos:0,lane:null,held:false})),deliveries:0};
 }
 function toggle(s,node) {
   if(!Object.hasOwn(s.switches,node)||s.mode==="lost"||s.mode==="won")return;
   const alt=s.index===0?"spur":"side";
   s.switches[node]=s.switches[node]==="main"?alt:"main";
+}
+function hold(s,id){
+  if(!s.level.signals||s.mode==="lost"||s.mode==="won")return false;
+  const t=s.trains.find(x=>x.id===id);
+  if(t?.status!=="waiting")return false;
+  t.held=!t.held;
+  return true;
 }
 function start(s) {if(s.mode==="ready")s.mode="running";}
 function lose(s,reason) {s.mode="lost";s.reason=reason;}
@@ -60,7 +75,8 @@ function step(s,seconds) {
   for(let rem=Math.max(0,seconds);rem>0.00001&&s.mode==="running";){
     let dt=Math.min(rem,1/60);rem-=dt;s.time+=dt;
     for(let t of s.trains){
-      if(t.status==="waiting"&&s.time+1e-9>=t.start)t.status="moving";
+      if(t.status!=="arrived"&&t.by&&s.time>t.by+1e-9){lose(s,"列車 "+t.id+" が到着期限に間に合いませんでした。");break;}
+      if(t.status==="waiting"&&!t.held&&s.time+1e-9>=t.start)t.status="moving";
       if(t.status!=="moving")continue;
       let e=edges[t.edge];
       t.pos+=s.level.speed*dt;
@@ -89,7 +105,7 @@ function pose(t) {
     d-=len;
   }
 }
-const api={LEVELS,stations,lanes,points,edges,create,toggle,start,step,pose};
+const api={LEVELS,stations,lanes,points,edges,create,toggle,hold,start,step,pose};
 if(typeof module==="object"&&module.exports)module.exports=api;
 else root.StarRail=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

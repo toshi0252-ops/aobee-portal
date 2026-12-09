@@ -21,10 +21,41 @@ expect(run(2),"lost",2);
 expect(run(2,null,s=>{
  if(s.deliveries===2&&s.switches.left==="main"){R.toggle(s,"left");R.toggle(s,"right");}
 }),"won",4);
+const same=(s,node,lane)=>{if(s.switches[node]!==lane)R.toggle(s,node)};
+const train=(s,n)=>s.trains.find(x=>x.id===n);
+const isIn=(s,n)=>train(s,n).status==="arrived";
+const release=(s,n)=>{if(train(s,n).held)R.hold(s,n)};
+const schedules=[
+ [3,s=>R.hold(s,"01"),s=>{if(isIn(s,"02"))release(s,"01")}],
+ [4,s=>R.hold(s,"03"),s=>{
+   if(isIn(s,"02"))same(s,"left","main");
+   if(isIn(s,"01")){same(s,"right","side");release(s,"03")}
+ }],
+ [5,s=>{R.hold(s,"01");R.hold(s,"04");same(s,"left","side");same(s,"right","main")},s=>{
+   if(isIn(s,"02")&&train(s,"03").status!=="waiting"){same(s,"left","main");release(s,"01")}
+   if(isIn(s,"03")){same(s,"right","side");release(s,"04")}
+ }],
+ [6,s=>{["03","04","05","06"].forEach(n=>R.hold(s,n));same(s,"left","main");same(s,"right","side")},s=>{
+   if(isIn(s,"02")&&train(s,"03").held){same(s,"left","side");release(s,"03")}
+   if(isIn(s,"01")&&train(s,"04").held){same(s,"right","main");release(s,"04")}
+   if(isIn(s,"04")&&train(s,"05").held){same(s,"left","main");release(s,"05")}
+   if(isIn(s,"03")&&train(s,"06").held){same(s,"right","side");release(s,"06")}
+ }]
+];
+for(const [i,setup,go] of schedules){
+ expect(run(i), "lost");
+ for(const q of [.006,.016,.06,.22]) expect(run(i,setup,go,27,q),"won",R.LEVELS[i].trains.length);
+}
+const wrongPriority=run(3,s=>R.hold(s,"02"),s=>{if(isIn(s,"01"))release(s,"02")});
+expect(wrongPriority,"lost",1);assert(wrongPriority.reason.includes("到着期限"),"incorrect priority should be late");
+const missedTime=run(3,s=>{R.hold(s,"01");R.hold(s,"02")});
+expect(missedTime,"lost",0);assert(missedTime.reason.includes("列車 02"),"earlier deadline should be named");
+assert(!R.hold(R.create(0),"01"),"intro should not show operational holds");
+const underway=R.create(3);R.start(underway);R.step(underway,.3);assert(!R.hold(underway,"01"),"can't hold a moving train");
 const stopped=R.create(1);
 R.start(stopped);R.step(stopped,.7);stopped.mode="paused";
 const before=JSON.stringify(stopped);R.step(stopped,10);assert(before===JSON.stringify(stopped),"paused step changed state");
 for(const q of [.006,.016,.06,.22])expect(run(1,s=>R.toggle(s,"right"),null,25,q),"won",2);
-return "Passed: 3 level solutions, incorrect destination / shared-track conflict / missed service track, live switch, pause, and 4 integration step sizes.";
+return "Passed: seven stage solutions at 4 integration cadences, beginner tracks, signals, priority deadlines, collision, switching, and pause.";
 };
 console.log(run(R));
