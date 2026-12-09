@@ -43,6 +43,8 @@ const AREAS=[
 {name:"あそび広場",sub:"サクッと遊べる、みんなの広場",ac:"#c19333",ids:["runner","quiz","rhythm","rhythm-kobo","puzzle","golf","star"]}
 ];
 
+/* あおびーの日替わりひとこと（21日ローテーション）。
+   日付は閲覧者の暦日（日本ではJSTの0時）で切り替える。 */
 const DAILY_LINES=[
 "ぼくが街や村を守ってるから、安心して遊んでね。",
 "今日はどんな冒険にでかけよう？",
@@ -50,10 +52,28 @@ const DAILY_LINES=[
 "星がきれいな日は、高原でぼーっとするのもいいよね。",
 "工房の歯車は今日も元気に回ってるよ。",
 "広場のベンチでのんびりするのも、立派な冒険だよ。",
-"港の風は気持ちいいよ。釣り竿、持った？"
+"港の風は気持ちいいよ。釣り竿、持った？",
+"朝の見回りは終わったよ。次はどの街へ行こうかな。",
+"小さな星を見つけたら、ポケットに入れておくんだ。",
+"歯車がかみ合う音がすると、なんだか元気が出るよね。",
+"わるびーが何かたくらんでいても、今日は見逃してあげる。",
+"雨の日は工房でお茶を飲みながら、作戦を考える日にしよう。",
+"迷子になったら、星の光を目印に帰ってくるんだよ。",
+"今日の港は波が穏やかだね。釣れるかどうかは……仕様です。",
+"神殿の入口まで見回りしてきたよ。異常なし！",
+"走る前に、靴ひもと蝶ネクタイをチェックするのがぼくの流儀だよ。",
+"星集めは焦らなくて大丈夫。一つずつでいいんだよ。",
+"おいしいものを食べた日は、いつもより速く走れる気がするよ。",
+"牧場の野菜が育っているか、のぞきに行ってみよう。",
+"夜空を見上げる時間も、大事な冒険の準備だよ。",
+"うまくいかない日があっても大丈夫。明日はあおびーに任せてよ！"
 ];
-const todayLine=DAILY_LINES[Math.floor(Date.now()/86400000)%DAILY_LINES.length];
-document.getElementById("dailyQuote").textContent=todayLine;
+const dailyQuote=document.getElementById("dailyQuote");
+if(dailyQuote){
+const dailyNow=new Date();
+const dayNumber=Math.floor(Date.UTC(dailyNow.getFullYear(),dailyNow.getMonth(),dailyNow.getDate())/86400000);
+dailyQuote.textContent="今日のひとこと："+DAILY_LINES[dayNumber%DAILY_LINES.length];
+}
 
 let featIdx=0,featTimer=null;
 const featTabs=document.getElementById("featTabs");
