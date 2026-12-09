@@ -81,6 +81,7 @@ body{background:
 .actions button{background:#362a3b;border-color:#9a746d;color:#f6dfcb}
 .actions .go{background:linear-gradient(155deg,#ffe5a2,#f1b67d 85%);border-color:#ffe6b0;color:#352338;box-shadow:inset 0 -3px #a8616763}
 
+.brief .mission-kicker{display:inline-block;color:#ffdda1;font-weight:850;margin-right:.42em}.station.destination{color:#26192e;background:#ffdf9a;border-color:#fff0b9;box-shadow:0 0 10px #ffd98e96}.station.destination::before{content:"★ ";font-size:.85em}
 </style>
 </head>
 <body>
@@ -148,17 +149,45 @@ body{background:
 const R=globalThis.StarRail, $=x=>document.getElementById(x);
 const sw={left:$("switchL"),right:$("switchR")};
 const stageNames=["01　はじめて","02　すれ違い","03　交代便","04　優先便","05　三つの時計","06　交差点","07　最終便"];
-const compactBrief=["青い列車を本線から星見駅へ。","本線と待避線で、2台をすれ違わせよう。","先発と次便で、本線と待避線を交代。","同じ本線。金02の締切が先！","待避線で向き合う01と03。先にどっち？","締切の近い便を、別々の線で通そう。","6便を指定の線へ。締切も守ろう。"];
+const compactBrief=["青い01便を、右の星見駅へ届けよう。","2便を反対側の駅へ。片方は待避線へ。","4便を指定の線に通して、反対側の駅へ。","2便を本線で届ける。締切は金02便が先。","4便を届ける。待避線の01と03が向かい合う。","4便を届ける。締切の近い2便は別々の線へ。","6便すべてを、指定の線で締切までに届けよう。"];
 let cleared=new Set();
 try{const t=JSON.parse(localStorage.getItem("aobee-star-rail-clears-v1"));if(Array.isArray(t))cleared=new Set(t.filter(x=>Number.isInteger(x)&&x>=0&&x<R.LEVELS.length));}catch{}
 let game, previous=0, lastMode, lastQueue, lastDispatch, lastCount;
 const railPath=p=>"M"+p.map(x=>x.join(" ")).join("L");
 const drawLine=(p,c,w,more="")=>'<path d="'+railPath(p)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+more+'/>';
+function paintedTrack(e){
+ const p=e.path, normals=p.slice(0,-1).map(([x,y],i)=>{
+  const [a,b]=p[i+1],len=Math.hypot(a-x,b-y);
+  return {x,y,dx:(a-x)/len,dy:(b-y)/len,len};
+ });
+ const offset=(gauge)=>p.map(([x,y],i)=>{
+  const a=normals[Math.max(0,i-1)],b=normals[Math.min(i,normals.length-1)];
+  const scale=gauge/(1+a.dx*b.dx+a.dy*b.dy);
+  return [x-(a.dy+b.dy)*scale,y+(a.dx+b.dx)*scale];
+ });
+ let at=3,from=0,ties="";
+ for(const {x,y,dx,dy,len} of normals){
+  for(;at<from+len;at+=7.4){
+   const u=at-from,cx=x+dx*u,cy=y+dy*u;
+   const end=(n)=>[cx-dy*n,cy+dx*n];
+   ties+=drawLine([end(-8.6),end(8.6)],"#231723",4.1)
+       +drawLine([end(-8.1),end(8.1)],"#977265",2.35);
+  }
+  from+=len;
+ }
+ const ballast=drawLine(p,"#171725",21)+drawLine(p,"#5d4d58",17.7)+drawLine(p,"#524750",14.5,'stroke-dasharray=".35 3.8" opacity=".75"');
+ const rails=[-4.6,4.6].map(n=>{
+  const q=offset(n);
+  return drawLine(q,"#22202a",3.6)+drawLine(q,"#d6b9a2",2.15)+drawLine(q,"#f3dfc7",.60);
+ }).join("");
+ return ballast+ties+rails;
+}
 function drawRails(){
  $("trackLines").innerHTML=game.level.edges.map(id=>{
-   const e=R.edges[id];return drawLine(e.path,"#181726",18)+drawLine(e.path,"#ac8e85",12)+drawLine(e.path,"#2d2734",8)+drawLine(e.path,"#847074",7,'stroke-dasharray="1 5"');
+   return paintedTrack(R.edges[id]);
  }).join("");
  $("spurTag").hidden=game.index!==0;
+ document.querySelector(".station.east").classList.toggle("destination",game.index===0);
  $("mapNote").textContent=game.index===0?"水色は本線・紫は車庫への進路":"上が本線・下が待避線";
 }
 function drawSwitches(){
@@ -190,7 +219,7 @@ function drawTour(){
 }
 function hint(s){
  switch(s.mode){
- case "ready":return s.level.signals?"出発前に、待たせたい便を「止める」。":s.index===0?"分岐を切り替えたら「出発する」を押そう。":"出発前でも、列車が走っている間でも切り替えられるよ。";
+ case "ready":return s.level.signals?"出発前に、待たせたい便を「止める」。":s.index===0?(s.switches.left==="main"?"本線になったよ。「出発する」で星見駅へ。":"左の分岐を「本線」に切り替えよう。"):"出発前でも、列車が走っている間でも切り替えられるよ。";
  case "running":return s.level.signals?"「発車」で止めた便を出そう。":s.index===2?"出発した便の番号と進路を運行表で確認しよう。":"列車は自動で走るよ。手を動かすのは分岐だけ。";
  case "paused":return "一時停止中。分岐を調整してから再開できるよ。";
  case "won":return s.index===R.LEVELS.length-1?"全列車が到着。今夜の運行は大成功！":"すべての乗客を送り届けたよ！";
@@ -228,7 +257,9 @@ function hud(){
 }
 function load(i,breakFocus=false){
  game=R.create(i);lastMode=lastQueue=lastDispatch=lastCount=undefined;
- $("levelName").textContent=game.level.title;$("brief").textContent=compactBrief[i];
+ $("levelName").textContent=game.level.title;
+ const purpose=document.createElement("b");purpose.className="mission-kicker";purpose.textContent="目的";
+ $("brief").replaceChildren(purpose,document.createTextNode(compactBrief[i]));
  drawTour();drawRails();drawSwitches();hud();drawTrains();
  if(breakFocus)$("go").focus({preventScroll:true});
 }
@@ -236,7 +267,7 @@ function drawTrains(){
  const visible=game.trains.filter(t=>t.status==="moving"||(t.status==="waiting"&&t.start===0&&!t.held));
  $("trainSprites").innerHTML=visible.map(sprite).join("");
 }
-function toggle(n){R.toggle(game,n);drawSwitches();}
+function toggle(n){R.toggle(game,n);drawSwitches();if(game.index===0&&game.mode==="ready")$("callout").textContent=hint(game);}
 for(const [n,b] of Object.entries(sw))b.addEventListener("click",()=>toggle(n));
 $("tour").addEventListener("click",e=>{const b=e.target.closest("[data-stage]");if(b)load(+b.dataset.stage,true)});
 $("queue").addEventListener("click",e=>{const b=e.target.closest("[data-signal]");if(b&&R.hold(game,b.dataset.signal))hud();});
