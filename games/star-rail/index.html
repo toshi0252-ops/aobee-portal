@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#121a36">
 <title>わるびー星空鉄道 | AOBEE GAMES</title>
+<meta name="description" content="わるびーと夜行便を送り出そう。全3章・21路線の鉄道パズル。スマホでもスクロールなしで遊べます。">
+<link rel="stylesheet" href="./rail-title.css?v=story1">
 <style>
 :root{color-scheme:dark;--ink:#edf5ff;--soft:#b3c9ed;--night:#10182f;--panel:#192849;--line:#3d557d;--blue:#68e1f9;--gold:#ffdb80;--pass:#d2a7ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#273a6c 0,#111a33 55%,#0c1328 100%);color:var(--ink);min-height:100vh}button,a{touch-action:manipulation}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}.shell{width:min(100%,560px);margin:auto;padding:12px clamp(12px,4vw,24px) max(24px,env(safe-area-inset-bottom))}.return{display:inline-flex;align-items:center;min-height:44px;color:#ccdbf4;font-size:13px;font-weight:740;padding:0 4px}.hero{display:flex;align-items:center;gap:12px;padding:5px 0 14px}.emblem{flex:none;width:52px;height:52px;filter:drop-shadow(0 4px 15px #3c88c26c)}.eyebrow{margin:0;color:var(--blue);letter-spacing:.18em;font-size:10px;font-weight:800}.hero h1{margin:2px 0 0;font-size:clamp(25px,6.3vw,37px);line-height:1.1;letter-spacing:.025em}.hero h1 small{font-size:.53em;margin-right:.26em;color:#c3d5ff}.tour{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 10px}.tour button{min-height:44px;border:1px solid #3a527c;border-radius:12px;background:#182746;font-weight:750;font-size:12px;padding:3px}.tour button[aria-current=true]{color:#0d2946;background:var(--blue);border-color:#bdf3ff}.tour .stamp{color:#8cf9c7}.tour button[aria-current=true] .stamp{color:#0f4d35}.board{border:1px solid #415682;border-radius:20px;overflow:hidden;background:#14223e;box-shadow:0 10px 28px #070c2580}.brief{padding:11px 12px 8px}.brief h2{margin:0;font-size:17px}.brief p{font-size:12px;line-height:1.55;margin:5px 0 0;color:#cfddf2;min-height:36px}.map{position:relative}.map svg{display:block;width:100%;height:auto}.map-button{position:absolute;transform:translate(-50%,-50%);width:48px;height:46px;border:1px solid #98e2f3;border-radius:12px;background:#17294bf5;color:#b8f5ff;font-weight:900;box-shadow:0 0 0 3px #0b1428,0 4px 12px #07111b90}.map-button[hidden]{display:none}.map-button[data-route=main]{border-color:#9aebff}.map-button[data-route=side],.map-button[data-route=spur]{border-color:#d2a7ff;color:#e6c8ff}.map-button:hover{background:#334778}.map-button small{font-size:8px;display:block}.map-button b{display:block;font-size:16px;line-height:16px}.map-button:before{content:"";position:absolute;width:2px;height:12px;background:#92d9e7;left:calc(50% - 1px);top:100%;opacity:.9}.panel{padding:8px 12px 12px}.meter{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:780;color:#ccdcf6;border-bottom:1px solid #374d73;padding-bottom:7px}.meter strong{font-size:13px;color:var(--gold)}.queue{list-style:none;padding:0;margin:7px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.queue li{display:flex;align-items:center;gap:5px;justify-content:space-between;padding:4px 6px;border-radius:8px;background:#243956;font-size:10px;white-space:nowrap;min-height:28px}.queue li b{flex:none;min-width:19px;text-align:center;border-radius:6px;color:#122741;background:var(--blue)}.queue li.w b{background:var(--gold)}.queue li.done{color:#9ff9cb;background:#193c45}.queue li span:last-child{color:#c6d8f5}.callout{margin:7px 0;color:#d7e5ff;font-size:12px;line-height:1.45;min-height:19px}.callout.good{color:#b4ffda}.callout.bad{color:#ffb8ae}.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:7px}.actions button{min-height:44px;border:1px solid #536e96;border-radius:11px;font-size:13px;font-weight:800;background:#23375c}.actions .go{background:var(--gold);color:#272244;border-color:#ffeab9}.actions button:disabled{opacity:.45;cursor:default}.actions button:hover:not(:disabled){filter:brightness(1.12)}.legend{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:10px 3px 0;color:#aebfe1;font-size:11px}.legend b{color:#ebf3ff}.hint{color:#bcaee3}.map-label{fill:#e9f3ff;font-weight:800;font-size:13px;text-anchor:middle}.map-bottom-label{fill:#bfcee8;font-size:11px;text-anchor:middle}.train-no{font-size:8px;fill:#072143;font-weight:900;text-anchor:middle}
@@ -87,16 +89,48 @@ body{background:
 #railMap.route-5 #routeScenery{filter:hue-rotate(44deg) saturate(.85)}
 #railMap.route-6 #routeScenery{filter:hue-rotate(69deg) brightness(.88)}
 #railMap.route-7 #routeScenery{filter:hue-rotate(-49deg) brightness(1.12)}
+[hidden]{display:none!important}
+#tour{display:contents}
+.tour{grid-template-columns:46px repeat(7,minmax(0,1fr))}
+.tour button{position:relative}
+.tour button .stamp{position:absolute;top:1px;right:2px;font-size:9px;margin:0}
+.chapter-pick{min-width:0;border:1px solid #916e71;border-radius:8px;background:#322737;color:#ffe0ae;font:800 13px system-ui;padding-left:2px}
+.return{background:none;border:none}
+.rail-interlude{position:fixed;inset:0;display:grid;place-items:center;padding:11px;box-sizing:border-box;background:radial-gradient(ellipse at 68% 15%,#4f3854,#201d33 54%,#101425);color:#ffefdc}
+.rail-plate{width:min(540px,100%);padding:15px;border:1px solid #a88970;border-radius:14px;background:linear-gradient(135deg,#382b42,#252139);box-shadow:0 13px 35px #100d17a8}
+.rail-plate .portrait{width:74px;height:74px;object-fit:contain;float:right;margin:0 0 3px 7px}
+.rail-plate .caption{font-size:13px;color:#f0b79d;font-weight:800;margin:2px 0 4px;letter-spacing:.12em}
+.rail-plate h2{font-size:clamp(23px,6vw,30px);line-height:1.15;color:#ffe0a9;margin:4px 0 11px}
+.rail-bubble{clear:both;min-height:110px;padding:10px 11px;border-radius:8px;border:1px solid #745467;background:#251e34}
+.rail-bubble b{color:#ffb8da;font-size:14px}.rail-bubble p{font-size:16px;line-height:1.55;margin:3px 0 0}
+.rail-page-actions{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-top:8px}
+.rail-page-actions button,.rail-pick button{min-height:44px;border:1px solid #aa7b80;border-radius:7px;background:#372b43;color:#ffedda;padding:0 8px;font-size:14px;font-weight:800}
+.rail-page-actions button.accent{background:#ffdb9b;color:#302234;border-color:#f9e0aa}.rail-page-actions span{font-size:12px;color:#ead3c9}
+.rail-pick h3{font-size:14px;margin:9px 0 3px;color:#ffdfb3}.pick-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.rail-pick button[data-start]{padding:0;position:relative;font-size:15px}.rail-pick button[data-start] span{position:absolute;top:1px;right:2px;color:#a8f9cf;font-size:10px}
+@media(orientation:landscape) and (max-height:500px){.rail-interlude{padding:6px}.rail-plate{padding:9px 12px}.rail-pick h3{margin-top:4px;grid-row:1}.rail-pick #pick-routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 9px}.rail-pick .pick-grid{grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<main class="shell">
+<div id="rail-title" hidden></div>
+<section id="rail-story" class="rail-interlude" hidden aria-label="ストーリー">
+ <div class="rail-plate">
+ <img class="portrait" src="../grand/assets/warubee-front-v1.png" alt="" width="74" height="74">
+ <p class="caption" id="story-kicker"></p><h2 id="story-title"></h2>
+ <div class="rail-bubble" aria-live="polite" aria-atomic="true"><b id="story-speaker"></b><p id="story-line"></p></div>
+ <div class="rail-page-actions"><button id="story-skip" type="button">スキップ</button><span id="story-page"></span><button id="story-next" class="accent" type="button">次へ</button></div>
+ </div>
+</section>
+<section id="rail-select" class="rail-interlude" hidden aria-label="路線選択">
+ <div class="rail-plate rail-pick"><p class="caption">夜行便の運行表</p><h2>路線を選ぶ</h2><div id="pick-routes"></div><div class="rail-page-actions"><button id="pick-back" type="button">タイトルに戻る</button></div></div>
+</section>
+<main class="shell" id="rail-play" hidden>
 <header class="hero">
 <img class="emblem mascot" alt="わるびー" src="../grand/assets/warubee-front-v1.png" width="64" height="64">
 <div><p class="eyebrow">WARUBEE NIGHT LINE</p><h1><small>わるびー</small>星空鉄道</h1><p class="motto">「今夜の列車は、ぼくに任せて。」</p></div>
-<a class="return" href="../../index.html#games" aria-label="ゲーム一覧へ戻る">‹ 一覧</a>
+<button class="return" type="button" id="back-title" aria-label="タイトルに戻る">‹ タイトル</button>
 </header>
-<nav class="tour" aria-label="路線の選択" id="tour"></nav>
+<nav class="tour" aria-label="路線の選択"><select id="chapter-pick" class="chapter-pick" aria-label="章を選ぶ"></select><div id="tour"></div></nav>
 <section class="board">
 <header class="brief"><h2 id="levelName"></h2><p id="brief"></p></header>
 <div class="map">
@@ -147,7 +181,8 @@ body{background:
 <footer class="legend"><span><b>操作：</b>分岐／後半は運行表で出発を調整</span><span>PC：<kbd>1</kbd> 左 ／ <kbd>2</kbd> 右</span></footer>
 </main>
 <noscript><p>遊ぶにはブラウザーのJavaScriptを有効にしてください。</p></noscript>
-<script src="./engine.js?v=rail3-layout"></script>
+<script src="./engine.js?v=rail4-story"></script>
+<script src="./rail-title.js?v=story1"></script>
 <script>
 (() => {
 "use strict";
@@ -157,7 +192,81 @@ const stageNames=["01　はじめて","02　すれ違い","03　交代便","04�
 const compactBrief=["青い01便を、右の星見駅へ届けよう。","2便を反対側の駅へ。片方は待避線へ。","上の待避線と本線を使い、4便を反対側の駅へ。","2便を高架の本線へ。締切は金02便が先。","長い待避線は先発が抜けてから。4便を届ける。","山側の待避線と谷の本線で4便を通す。","6便を指定の線で、締切までに届ける。"];
 let cleared=new Set();
 try{const t=JSON.parse(localStorage.getItem("aobee-star-rail-clears-v1"));if(Array.isArray(t))cleared=new Set(t.filter(x=>Number.isInteger(x)&&x>=0&&x<R.LEVELS.length));}catch{}
-let game, previous=0, lastMode, lastQueue, lastDispatch, lastCount;
+const story=window.RailStory, chapterSize=7, saveKey="aobee-star-rail-journey-v1";
+let game, previous=0, lastMode, lastQueue, lastDispatch, lastCount, view="title", shownChapter=0;
+const chapterOf=i=>Math.floor(i/chapterSize);
+let fromOld=0;while(cleared.has(fromOld)&&fromOld<R.LEVELS.length-1)fromOld++;
+let progress={next:fromOld,seen:[],started:cleared.size>0,done:false};
+try{
+ const data=JSON.parse(localStorage.getItem(saveKey)||"null");
+ if(data&&Number.isInteger(data.next)&&data.next>=0&&data.next<R.LEVELS.length){
+   progress={next:data.next,seen:Array.isArray(data.seen)?data.seen.filter(x=>Number.isInteger(x)&&x>=0&&x<3):[],started:!!data.started,done:!!data.done};
+ }
+}catch{}
+const saveJourney=()=>{try{localStorage.setItem(saveKey,JSON.stringify(progress));}catch{}};
+function show(which){
+ view=which;
+ for(const [id,name] of [["rail-title","title"],["rail-story","story"],["rail-select","select"],["rail-play","game"]])$(id).hidden=which!==name;
+}
+function storyView(data,kicker,last,next){
+ show("story");
+ $("story-kicker").textContent=kicker;
+ $("story-title").textContent=data.title.replace(/^第\d+章\s*/,"");
+ let page=0;
+ const render=()=>{
+  const [speaker,line]=data.lines[page];
+  $("story-speaker").textContent=speaker;
+  $("story-line").textContent=line;
+  $("story-page").textContent=(page+1)+" / "+data.lines.length;
+  $("story-next").textContent=page+1===data.lines.length?last:"次へ";
+ };
+ const finish=()=>{
+  $("story-next").onclick=null;$("story-skip").onclick=null;next();
+ };
+ $("story-next").onclick=()=>{if(page+1===data.lines.length)finish();else{page++;render();}};
+ $("story-skip").onclick=finish;
+ render();$("story-next").focus({preventScroll:true});
+}
+function launch(i,{storyMode=true,forceChapter=false}={}){
+ const chapter=chapterOf(i);
+ const enter=()=>{progress.started=true;saveJourney();show("game");load(i);$("go").focus({preventScroll:true});};
+ if(storyMode&&(forceChapter||!progress.seen.includes(chapter))){
+  storyView(story.chapters[chapter],"第"+(chapter+1)+"章","運行を始める",()=>{
+   if(!progress.seen.includes(chapter))progress.seen.push(chapter);
+   enter();
+  });
+ }else enter();
+}
+function openTitle(){
+ if(game?.mode==="running")game.mode="paused";
+ show("title");
+ window.RailTitle.mount($("rail-title"),{
+  start:()=>storyView(story.prologue,"プロローグ","最初の路線へ",()=>launch(0,{forceChapter:true})),
+  continueGame:()=>launch(progress.next),
+  selectStage:openPicker,
+  canContinue:progress.started||cleared.size>0,
+ });
+}
+function openPicker(){
+ const root=$("pick-routes");root.replaceChildren();
+ story.chapters.forEach((chapter,ix)=>{
+  const title=document.createElement("h3");title.textContent="第"+(ix+1)+"章　"+chapter.title.replace(/^第\d+章\s*/,"");
+  const grid=document.createElement("div");grid.className="pick-grid";
+  for(let j=ix*chapterSize;j<Math.min((ix+1)*chapterSize,R.LEVELS.length);j++){
+   const button=document.createElement("button");button.type="button";button.dataset.start=j;
+   button.textContent=String(j+1);button.setAttribute("aria-label","路線 "+(j+1)+" "+R.LEVELS[j].title+(cleared.has(j)?" クリア済み":""));
+   if(cleared.has(j)){const mark=document.createElement("span");mark.textContent="✓";mark.setAttribute("aria-hidden","true");button.append(mark);}
+   button.onclick=()=>launch(j,{storyMode:false});grid.append(button);
+  }
+  root.append(title,grid);
+ });
+ show("select");root.querySelector("button")?.focus({preventScroll:true});
+}
+$("pick-back").onclick=openTitle;
+$("back-title").onclick=openTitle;
+const chapterPick=$("chapter-pick");
+story.chapters.forEach((c,i)=>chapterPick.append(new Option((i+1)+"章",String(i))));
+chapterPick.addEventListener("change",()=>launch(Number(chapterPick.value)*chapterSize,{storyMode:false}));
 const railPath=p=>"M"+p.map(x=>x.join(" ")).join("L");
 const drawLine=(p,c,w,more="")=>'<path d="'+railPath(p)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+more+'/>';
 function paintedTrack(e){
@@ -245,7 +354,11 @@ const sprite=t=>{
 
 };
 function drawTour(){
- $("tour").innerHTML=stageNames.map((name,i)=>'<button type="button" data-stage="'+i+'" aria-label="'+name+'" aria-current="'+(i===game.index)+'"><span>'+(i+1)+'</span>'+(cleared.has(i)?' <span class="stamp" aria-label="クリア済み">✓</span>':'')+'</button>').join("");
+ shownChapter=chapterOf(game.index);chapterPick.value=String(shownChapter);
+ $("tour").innerHTML=R.LEVELS.map((stage,i)=>{
+  if(chapterOf(i)!==shownChapter)return "";
+  return '<button type="button" data-stage="'+i+'" aria-label="路線 '+(i+1)+'" title="'+stage.title+'" aria-current="'+(i===game.index)+'"><span>'+(i+1)+'</span>'+(cleared.has(i)?'<span class="stamp" aria-label="クリア済み">✓</span>':'')+'</button>';
+ }).join("");
 }
 function hint(s){
  switch(s.mode){
@@ -277,10 +390,14 @@ function hud(){
   lastQueue=q;
  }
  if(lastMode!==s.mode){
-   if(s.mode==="won"&&!cleared.has(s.index)){cleared.add(s.index);try{localStorage.setItem("aobee-star-rail-clears-v1",JSON.stringify([...cleared]));}catch{}drawTour();}
+   if(s.mode==="won"){
+    if(!cleared.has(s.index)){cleared.add(s.index);try{localStorage.setItem("aobee-star-rail-clears-v1",JSON.stringify([...cleared]));}catch{}drawTour();}
+    if(s.index===R.LEVELS.length-1)progress.done=true;
+    progress.next=Math.max(progress.next,Math.min(R.LEVELS.length-1,s.index+1));saveJourney();
+   }
    $("callout").textContent=hint(s);
    $("callout").className="callout "+(s.mode==="won"?"good":s.mode==="lost"?"bad":"");
-   $("go").textContent=({ready:"出発する",running:"一時停止",paused:"運行を再開",lost:"もう一度",won:s.index<R.LEVELS.length-1?"次の路線へ":"もう一度"})[s.mode];
+   $("go").textContent=({ready:"出発する",running:"一時停止",paused:"運行を再開",lost:"もう一度",won:s.index<R.LEVELS.length-1?"次の路線へ":"結末を見る"})[s.mode];
    for(const b of Object.values(sw))b.disabled=s.mode==="won"||s.mode==="lost";
    lastMode=s.mode;
  }
@@ -289,7 +406,7 @@ function load(i,breakFocus=false){
  game=R.create(i);lastMode=lastQueue=lastDispatch=lastCount=undefined;
  $("levelName").textContent=game.level.title;
  const purpose=document.createElement("b");purpose.className="mission-kicker";purpose.textContent="目的";
- $("brief").replaceChildren(purpose,document.createTextNode(compactBrief[i]));
+ $("brief").replaceChildren(purpose,document.createTextNode(compactBrief[i]||game.level.brief||"指定の線と締切を守って、全便を届けよう。"));
  drawTour();drawRails();drawSwitches();hud();drawTrains();
  if(breakFocus)$("go").focus({preventScroll:true});
 }
@@ -308,21 +425,24 @@ $("go").addEventListener("click",()=>{
  case "running":game.mode="paused";break;
  case "paused":game.mode="running";break;
  case "lost":load(game.index);break;
- case "won":load(game.index===R.LEVELS.length-1?game.index:game.index+1);break;
+ case "won":
+   if(game.index===R.LEVELS.length-1)storyView(story.ending,"エピローグ","タイトルへ",openTitle);
+   else launch(game.index+1);
+   return;
  }
  hud();
 });
 document.addEventListener("keydown",e=>{
- if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(view!=="game"||e.target?.tagName==="SELECT"||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.key==="1"||e.key==="2"){e.preventDefault();toggle(e.key==="1"?"left":"right");}
 });
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&game.mode==="running"){game.mode="paused";hud();}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&view==="game"&&game?.mode==="running"){game.mode="paused";hud();}});
 function frame(now){
  const delta=Math.min(.06,Math.max(0,(now-previous)/1000));previous=now;
- if(game.mode==="running"){R.step(game,delta);drawTrains();hud();}
+ if(view==="game"&&game?.mode==="running"){R.step(game,delta);drawTrains();hud();}
  requestAnimationFrame(frame);
 }
-load(0);
+openTitle();
 requestAnimationFrame(frame);
 })();
 </script>
