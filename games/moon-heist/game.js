@@ -1,11 +1,34 @@
 (()=>{
 "use strict";
 const M=globalThis.MoonHeist,$=id=>document.getElementById(id),canvas=$("field"),ctx=canvas.getContext("2d"),dlg=$("modal");
-const U=40,CW=M.W*U,CH=M.H*U,store="aobee-moon-heist-v1";
+const U=40,CW=M.W*U,CH=M.H*U,store="aobee-moon-heist-v2";
 const keys=new Set(),fine=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let s, tileArt, pointer=null, joy=[0,0], dash=false,last=0,paused=false,clickAfter=()=>{},sound=true,ac, sparks=[],lastHud="",progress=[];
-try{const o=JSON.parse(localStorage.getItem(store)||"{}");if(Array.isArray(o.progress))progress=o.progress.slice(0,3);sound=o.sound!==false;}catch{}
+let s, tileArt, pointer=null, joy=[0,0], dash=false,last=0,paused=false,clickAfter=()=>{},sound=true,ac,musicGain,lastBeat=-1, sparks=[],lastHud="",progress=[];
+try{const current=localStorage.getItem(store),o=JSON.parse(current||localStorage.getItem("aobee-moon-heist-v1")||"{}");
+ if(Array.isArray(o?.progress))progress=o.progress.slice(0,current?M.layouts.length:1);sound=o?.sound!==false;}catch{}
 function save(){try{localStorage.setItem(store,JSON.stringify({progress,sound}));}catch{}}
+// A sparse four-bar original motif, with the bass changing by stage.
+const melody=[62,-1,69,65,-1,67,60,-1,62,-1,70,69,-1,65,64,-1,58,-1,65,62,-1,67,65,-1,57,-1,64,67,-1,65,61,-1];
+const pulses=[.34,.32,.29,.28,.25], bass=[38,38,34,33];
+function note(n,t,len,amp,bus,type){
+ const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=440*2**((n-69)/12);
+ a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(amp,t+.023);
+ a.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(a);a.connect(bus);o.start(t);o.stop(t+len+.01);
+ o.onended=()=>{o.disconnect();a.disconnect();};
+}
+function quietMusic(silent){
+ if(musicGain)musicGain.gain.setTargetAtTime(silent ? .0001 : .55,ac.currentTime,.035);
+}
+function tickMusic(){
+ if(!sound||!ac||ac.state!=="running")return;
+ const pulse=pulses[s.i],beat=Math.floor(s.time/pulse);if(beat===lastBeat)return;lastBeat=beat;
+ if(!musicGain){musicGain=ac.createGain();musicGain.gain.value=.55;musicGain.connect(ac.destination);}
+ quietMusic(false);
+ const j=beat%32,n=melody[j],t=ac.currentTime+.012;
+ if(n>=0)note(n,t,pulse*1.48,s.i>=3 ? .058 : .045,musicGain,"triangle");
+ if(j%8===0)note(bass[Math.floor(j/8)],t,pulse*4.7,.065,musicGain,"sine");
+ if(s.i>=2&&j%4===2)note(86,t,.085,.017,musicGain,"sine");
+}
 const sounds={start:[60,67,76],dash:[61,69],warn:[62,59],crystal:[74,81,86],caught:[66,62,55],clear:[67,74,79,86]};
 function cue(k){if(!sound)return;try{
  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
@@ -52,8 +75,23 @@ function paintBeam(b){
  for(let j=0;j<=30;j++){const a=b.a-b.width+2*b.width*j/30,d=M.ray(s.level,b.x,b.y,a,b.len)*U;ctx.lineTo(bx+Math.cos(a)*d,by+Math.sin(a)*d);}
  ctx.closePath();ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle="#ffdb934c";ctx.lineWidth=.9;ctx.stroke();
 }
+function paintGates(){
+ if(!s.level.gates)return;
+ for(let y=1;y<M.H-1;y++)for(let x=1;x<M.W-1;x++){
+  const state=M.gate(s,s.level.rows[y][x]);if(state==="none")continue;
+  const a=x*U,b=y*U,on=state==="active",warm=state==="warning";
+  ctx.fillStyle=on?"#b338514e":warm?"#bd781c47":"#1d8b8240";
+  ctx.fillRect(a+1,b+1,U-2,U-2);
+  ctx.strokeStyle=on?"#ff8795c7":warm?"#ffd37f":"#75d2c4a1";ctx.lineWidth=1;
+  ctx.strokeRect(a+1.5,b+1.5,U-3,U-3);
+  for(let n=0;n<3;n++){const t=b+11+n*8;
+   if(on||warm)line(a+3,t,a+U-3,t,on?"#ff6775bf":"#ffd37fa6",on?2:1);
+   else {line(a+3,t,a+9,t,"#78d8c1b0",1);line(a+U-9,t,a+U-3,t,"#78d8c1b0",1);}
+  }
+ }
+}
 function frameArt(){
- ctx.setTransform(canvas.width/CW,0,0,canvas.height/CH,0,0);ctx.drawImage(tileArt,0,0);
+ ctx.setTransform(canvas.width/CW,0,0,canvas.height/CH,0,0);ctx.drawImage(tileArt,0,0);paintGates();
  const ready=s.crystals.every(c=>c.taken),ex=s.exit.x*U,ey=s.exit.y*U;
  ellipse(ex,ey+9,18,8,"#110d21");
  ctx.beginPath();ctx.roundRect(ex-13,ey-15,26,30,6);ctx.fillStyle=ready?"#23443b":"#36283f";ctx.fill();ctx.strokeStyle=ready?"#a7f9c4":"#e8ad80";ctx.lineWidth=1.7;ctx.stroke();ctx.fillStyle=ready?"#c9ffe0":"#f6d8bb";ctx.font="800 12px sans-serif";ctx.textAlign="center";ctx.fillText(ready?"出口":"🔒",ex,ey+4);
@@ -81,7 +119,7 @@ function hud(){
  const n=s.crystals.filter(c=>c.taken).length,f=Math.round(s.alert*100),cd=s.cool>.01,kind=s.shadow?"shadow":s.lit?"lit":"neutral";
  const next=[n,f,cd,kind,Math.floor(s.time*10)].join("|");if(lastHud===next)return;lastHud=next;
  $("game").dataset.status=kind;$("loot").textContent="◆ "+n+" / "+s.crystals.length;$("meter").style.transform="scaleX("+s.alert+")";$("meter").parentNode.setAttribute("aria-valuenow",f);$("time").textContent=(Math.floor(s.time*10)/10).toFixed(1)+"s";
- $("det").textContent=s.shadow?"影の中":s.lit?"発見寸前":"警戒";$("dash").classList.toggle("cool",cd);$("cool").textContent=cd?s.cool.toFixed(1)+" 秒":"READY";
+ $("det").textContent=s.shadow?"影の中":s.gridLit?"警報床":s.lit?"探照灯":"警戒";$("dash").classList.toggle("cool",cd);$("cool").textContent=cd?s.cool.toFixed(1)+" 秒":"READY";
  $("guide").classList.toggle("shade",s.shadow);$("guide").textContent=n===s.crystals.length?"出口が開いた！ 緑の扉へ。":s.level.hint;
 }
 function dialog({tag,title,body,action,run,list=false,back="タイトル",backRun=showTitle}){
@@ -94,23 +132,29 @@ function dialog({tag,title,body,action,run,list=false,back="タイトル",backRu
 $("accept").onclick=()=>{dlg.close();clickAfter();};
 dlg.addEventListener("cancel",e=>{e.preventDefault();if(paused){dlg.close();paused=false;}else{dlg.close();showTitle();}});
 function showTitle(){
- clearInput();paused=false;s=undefined;$("title").hidden=false;$("game").hidden=true;$("play").focus({preventScroll:true});
+ quietMusic(true);clearInput();paused=false;s=undefined;$("title").hidden=false;updateTitle();$("game").hidden=true;$("play").focus({preventScroll:true});
 }
 function start(i){
- if(dlg.open)dlg.close();clearInput();paused=false;lastHud="";s=M.create(i);tileArt=paintFloor();sparks=[];
+ if(dlg.open)dlg.close();clearInput();paused=false;lastHud="";lastBeat=-1;s=M.create(i);tileArt=paintFloor();sparks=[];
  $("title").hidden=true;$("game").hidden=false;$("stage").textContent=s.level.name;$("code").textContent=s.level.subtitle;
  frameArt();hud();
- const intros=["今夜だけ、月は庭の宝石になっている。かけらを全部集めたら、金色の扉から逃げよう。","「待てー！」庭の番人が鐘を鳴らした。わるびーはまだ閉まっていない回廊に飛び込む。","屋上に最後のかけら。あと一歩で月を持ち帰れるぞ。夜明けの前に、今度こそ逃げ切ろう。"];
+ const intros=[
+ "庭の奥に、月のかけらが落ちている。探照灯を避けて集めたら、緑に変わった扉から抜けよう。",
+ "庭の番人が鐘を鳴らした。回廊の赤い警報床が消えたら前へ。紫の影なら落ち着いて待てる。",
+ "屋上には短くしか消えない警報床がある。赤が消える瞬間に、ダッシュで駆け抜けよう。",
+ "金庫には二つの警報床。床ごとに赤が消えるタイミングが違う。影から一列ずつ見極めよう。",
+ "かけらが集まるたび、月が欠けていく。最後の明かりを追い、夜明けの鐘が鳴る前に屋上へ。"
+ ];
  dialog({tag:s.level.subtitle,title:s.level.name,body:intros[i],action:"潜入する",run:()=>{M.start(s);$("pause").focus({preventScroll:true});}});
 }
 function replay(i){start(i);dlg.close();M.start(s);$("pause").focus({preventScroll:true});}
 function result(){
- clearInput();
- if(s.state==="caught"){dialog({tag:"見つかった！",title:"ライトにつかまった",body:"黄色い光の中にいると警戒ゲージが上がるよ。壁の裏か、紫の「影」でひと息つこう。",action:"もう一度",run:()=>replay(s.i)});return;}
+ quietMusic(true);clearInput();
+ if(s.state==="caught"){dialog({tag:"見つかった！",title:s.gridLit?"警報床に見つかった":"ライトにつかまった",body:s.gridLit?"赤い線の上にいると一気に警戒が上がる。床の線が消えるまで、紫の影で待とう。":"黄色い光の中にいると警戒ゲージが上がるよ。壁の裏か、紫の影でひと息つこう。",action:"もう一度",run:()=>replay(s.i)});return;}
  const best=progress[s.i],time=+s.time.toFixed(2),perfect=s.peak<.10,personal=!best||time<best.time;
  progress[s.i]={time:personal?time:best.time,perfect:perfect||!!best?.perfect};save();
  const final=s.i===M.layouts.length-1;
- dialog({tag:perfect?"見つからずに脱出 ／ PERFECT":"月のかけら 奪取成功",title:final?"月を、いただいた！":"脱出成功！",body:(final?"わるびーは月を空に戻し、かけらの光だけをポケットにしまった。":"次の逃げ道が開いた。")+"　"+time.toFixed(1)+" 秒"+(personal?" ／ 自己ベスト":"")+"。",action:final?"ステージ選択":"次のステージ",run:()=>final?picker():start(s.i+1)});
+ dialog({tag:perfect?"見つからずに脱出 ／ PERFECT":"月のかけら 奪取成功",title:final?"月を、いただいた！":"脱出成功！",body:(final?"月が消えたら、帰り道まで真っ暗だ。わるびーは月を空に返し、光をひと粒だけポケットにしまった。":"次の逃げ道が開いた。")+"　"+time.toFixed(1)+" 秒"+(personal?" ／ 自己ベスト":"")+"。",action:final?"ステージ選択":"次のステージ",run:()=>final?picker():start(s.i+1)});
 }
 function picker(){
  const p=$("pick");p.replaceChildren();
@@ -123,12 +167,18 @@ function picker(){
  dialog({tag:"SELECT STAGE",title:"潜入先を選ぶ",body:"好きな場所から遊べるよ。見つからずに逃げ切ると★。",list:true});
 }
 function pause(){
- if(s?.state!=="running"||paused||dlg.open)return;paused=true;clearInput();
+ if(s?.state!=="running"||paused||dlg.open)return;paused=true;quietMusic(true);clearInput();
  dialog({tag:"PAUSE",title:"一時停止",body:"スティック／矢印キーで移動。ダッシュボタン／Spaceで短く加速。",action:"再開",run:()=>{paused=false;},back:"タイトル"});
 }
+function nextStage(){const i=M.layouts.findIndex((_,idx)=>!progress[idx]);return i<0?0:i;}
+function updateTitle(){
+ const clear=M.layouts.filter((_,i)=>progress[i]).length,stars=M.layouts.filter((_,i)=>progress[i]?.perfect).length;
+ $("tally").textContent="全"+M.layouts.length+"面　クリア "+clear+" ／ "+M.layouts.length+"　★ "+stars;
+ $("play").textContent=clear>0&&clear<M.layouts.length?"続きから":"盗みにいく";
+}
 function soundLabel(){$("mute").textContent=sound?"音 ON":"音 OFF";$("mute").setAttribute("aria-pressed",sound);}
-$("mute").onclick=()=>{sound=!sound;soundLabel();save();if(sound)cue("dash");};
-soundLabel();$("pause").onclick=pause;$("play").onclick=()=>start(0);$("select").onclick=picker;
+$("mute").onclick=()=>{sound=!sound;soundLabel();save();if(sound)cue("dash");else quietMusic(true);};
+soundLabel();$("pause").onclick=pause;updateTitle();$("play").onclick=()=>start(nextStage());$("select").onclick=picker;
 const map={ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right",ArrowUp:"up",w:"up",ArrowDown:"down",s:"down"};
 function clearInput(){keys.clear();dash=false;if(pointer!==null){const id=pointer;pointer=null;if($("pad").hasPointerCapture(id))$("pad").releasePointerCapture(id);}joy=[0,0];$("knob").style.transform="none";}
 function stick(e){
@@ -157,7 +207,7 @@ function loop(now){
    const x=joy[0]+(+keys.has("right"))-(+keys.has("left")),y=joy[1]+(+keys.has("down"))-(+keys.has("up"));
    M.step(s,dt,x,y,dash);dash=false;
    for(const event of s.events.splice(0)){cue(event);if(event==="crystal")sparks.push({x:s.p.x*U,y:s.p.y*U,t:s.time});}
-   if(s.state==="caught"||s.state==="clear")result();
+   if(s.state==="caught"||s.state==="clear")result();else tickMusic();
   }
   frameArt();hud();
  }
@@ -165,3 +215,4 @@ function loop(now){
 }
 requestAnimationFrame(loop);
 })();
+
