@@ -38,3 +38,34 @@
 #rail-story[data-chapter="1"]{background:radial-gradient(ellipse at 76% 15%,#4d547a,#252637 48%,#121522)}
 #rail-story[data-chapter="2"]{background:radial-gradient(ellipse at 78% 10%,#8a5763,#382b43 48%,#171628)}
 @media(prefers-reduced-motion:reduce){.map-button,.queue li,#rail-result[open],.arrival-meter span{animation:none;transition:none}}
+
+/* The conductor's guide stays within one viewport, even on short screens. */
+.rail-title .rt-actions:has([data-action=help]):not(:has([data-action=continue])) .rt-primary{grid-column:1/-1}
+#rail-play .actions{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)}
+#play-help{white-space:nowrap}
+#rail-help{width:min(490px,calc(100% - 20px));max-height:calc(100dvh - 16px);padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #dbad81;border-radius:16px;background:#261f36;color:#fff4e4;box-shadow:0 15px 45px #080711d9}
+#rail-help::backdrop{background:#100c1cce}
+.rail-help-body{padding:10px 13px 12px}
+#rail-help-goal{margin:0 0 8px;color:#ffe2ae;font-size:15px;font-weight:850}
+.rail-help-steps{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.rail-help-steps li{padding:6px 9px;border:1px solid #73566f;border-radius:8px;background:#35294a;min-width:0}
+.rail-help-steps b{display:block;color:#ffdfa7;font-size:15px}
+.rail-help-steps p{margin:2px 0 0;font-size:14px;line-height:1.38}
+.rail-main-key{color:#95eeff;font-weight:800}.rail-side-key{color:#e4baff;font-weight:800}
+.rail-help-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.rail-help-foot small{color:#e9cde1;font-size:12px}
+#rail-help-close{flex:none;min-height:44px;padding:0 12px;border:1px solid #ffe1ad;border-radius:8px;background:linear-gradient(160deg,#ffe6a7,#eab17b);color:#302137;font-size:14px;font-weight:850}
+@media(orientation:landscape) and (max-height:460px){
+ #rail-help{width:min(740px,calc(100% - 18px))}
+ #rail-help .result-cap{padding:6px 12px}
+ #rail-help .result-cap > p{margin-bottom:3px}
+ #rail-help .result-cap > h2{font-size:23px}
+ .rail-help-body{padding:7px 10px}
+ .rail-help-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #rail-help-close{min-height:40px}
+}
+@media(max-width:340px) and (orientation:portrait){
+ .rail-help-body{padding:8px 10px}
+ .rail-help-steps li{padding:5px 7px}
+ #rail-play .actions button{font-size:13px;padding-inline:2px}
+}

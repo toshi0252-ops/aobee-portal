@@ -86,23 +86,25 @@ function paintRailway(){
  </svg>`;
 }
 const titleGraphic=paintRailway();
-function mount(node,{start,continueGame,selectStage,sound,clearedCount=0,canContinue=false}={}){
+function mount(node,{start,continueGame,selectStage,howToPlay,sound,clearedCount=0,canContinue=false}={}){
  if(!node||typeof node.replaceChildren!=="function")throw new TypeError("RailTitle mount requires a host element");
  const screen=document.createElement("section");screen.className="rail-title";screen.setAttribute("aria-labelledby","rail-title-name");
  screen.innerHTML='<div class="rt-top"><a class="rt-back" href="../../index.html#games">‹ ゲーム一覧</a><button class="sound-switch" type="button" title="BGMと効果音 → 効果音のみ → オフ"></button><span class="rt-edition">AOBEE GAMES</span></div>'+
   '<div class="rt-showcase">'+titleGraphic+'<div class="rt-wordmark"><h1 id="rail-title-name"><span class="rt-prefix">わるびー</span>星空鉄道</h1><p class="rt-en" lang="en">WARUBEE&rsquo;S NIGHT RAILWAY</p></div><img class="rt-mascot" src="../grand/assets/warubee-front-v1.png" alt="夜行便の運行係、わるびー"></div>'+
-  '<footer class="rt-footer"><p class="rt-tagline">夜明けまでに、ぜんぶの列車を届けよう。</p><p class="rt-route-count">全3章・21路線'+(clearedCount?' ／ クリア '+clearedCount+' / 21':'　夜行便の運行パズル')+'</p><div class="rt-actions" aria-label="遊び方を選ぶ"></div></footer>';
+  '<footer class="rt-footer"><p class="rt-tagline">夜明けまでに、ぜんぶの列車を届けよう。</p><p class="rt-route-count">全3章・21路線'+(clearedCount?' ／ クリア '+clearedCount+' / 21':'　夜行便の運行パズル')+'</p><div class="rt-actions" aria-label="メインメニュー"></div></footer>';
  sound?.(screen.querySelector(".sound-switch"));
  const buttons=screen.querySelector(".rt-actions");
  function add(key,label,cb,primary=false){
   if(typeof cb!=="function")return;
   const button=document.createElement("button");button.type="button";button.dataset.action=key;button.textContent=label;
+  if(key==="help")button.setAttribute("aria-haspopup","dialog");
   if(primary)button.className="rt-primary";button.addEventListener("click",()=>cb());buttons.append(button);
  }
  if(canContinue&&typeof continueGame==="function"){
   add("continue","つづきから",continueGame,true);add("start","はじめから",start);
  }else add("start","夜行便をはじめる",start,true);
  add("select","路線を選ぶ",selectStage);
+ add("help","遊び方",howToPlay);
  node.classList.add("rail-title-host");node.replaceChildren(screen);
  return screen;
 }

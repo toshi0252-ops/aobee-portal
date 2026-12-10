@@ -7,7 +7,7 @@
 <title>わるびー星空鉄道 | AOBEE GAMES</title>
 <meta name="description" content="わるびーと夜行便を送り出そう。全3章・21路線の鉄道パズル。スマホでもスクロールなしで遊べます。">
 <link rel="stylesheet" href="./rail-title.css?v=story1">
-<link rel="stylesheet" href="./rail-finish.css?v=finish1">
+<link rel="stylesheet" href="./rail-finish.css?v=guide1">
 <style>
 :root{color-scheme:dark;--ink:#edf5ff;--soft:#b3c9ed;--night:#10182f;--panel:#192849;--line:#3d557d;--blue:#68e1f9;--gold:#ffdb80;--pass:#d2a7ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#273a6c 0,#111a33 55%,#0c1328 100%);color:var(--ink);min-height:100vh}button,a{touch-action:manipulation}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}.shell{width:min(100%,560px);margin:auto;padding:12px clamp(12px,4vw,24px) max(24px,env(safe-area-inset-bottom))}.return{display:inline-flex;align-items:center;min-height:44px;color:#ccdbf4;font-size:13px;font-weight:740;padding:0 4px}.hero{display:flex;align-items:center;gap:12px;padding:5px 0 14px}.emblem{flex:none;width:52px;height:52px;filter:drop-shadow(0 4px 15px #3c88c26c)}.eyebrow{margin:0;color:var(--blue);letter-spacing:.18em;font-size:10px;font-weight:800}.hero h1{margin:2px 0 0;font-size:clamp(25px,6.3vw,37px);line-height:1.1;letter-spacing:.025em}.hero h1 small{font-size:.53em;margin-right:.26em;color:#c3d5ff}.tour{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 10px}.tour button{min-height:44px;border:1px solid #3a527c;border-radius:12px;background:#182746;font-weight:750;font-size:12px;padding:3px}.tour button[aria-current=true]{color:#0d2946;background:var(--blue);border-color:#bdf3ff}.tour .stamp{color:#8cf9c7}.tour button[aria-current=true] .stamp{color:#0f4d35}.board{border:1px solid #415682;border-radius:20px;overflow:hidden;background:#14223e;box-shadow:0 10px 28px #070c2580}.brief{padding:11px 12px 8px}.brief h2{margin:0;font-size:17px}.brief p{font-size:12px;line-height:1.55;margin:5px 0 0;color:#cfddf2;min-height:36px}.map{position:relative}.map svg{display:block;width:100%;height:auto}.map-button{position:absolute;transform:translate(-50%,-50%);width:48px;height:46px;border:1px solid #98e2f3;border-radius:12px;background:#17294bf5;color:#b8f5ff;font-weight:900;box-shadow:0 0 0 3px #0b1428,0 4px 12px #07111b90}.map-button[hidden]{display:none}.map-button[data-route=main]{border-color:#9aebff}.map-button[data-route=side],.map-button[data-route=spur]{border-color:#d2a7ff;color:#e6c8ff}.map-button:hover{background:#334778}.map-button small{font-size:8px;display:block}.map-button b{display:block;font-size:16px;line-height:16px}.map-button:before{content:"";position:absolute;width:2px;height:12px;background:#92d9e7;left:calc(50% - 1px);top:100%;opacity:.9}.panel{padding:8px 12px 12px}.meter{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:780;color:#ccdcf6;border-bottom:1px solid #374d73;padding-bottom:7px}.meter strong{font-size:13px;color:var(--gold)}.queue{list-style:none;padding:0;margin:7px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.queue li{display:flex;align-items:center;gap:5px;justify-content:space-between;padding:4px 6px;border-radius:8px;background:#243956;font-size:10px;white-space:nowrap;min-height:28px}.queue li b{flex:none;min-width:19px;text-align:center;border-radius:6px;color:#122741;background:var(--blue)}.queue li.w b{background:var(--gold)}.queue li.done{color:#9ff9cb;background:#193c45}.queue li span:last-child{color:#c6d8f5}.callout{margin:7px 0;color:#d7e5ff;font-size:12px;line-height:1.45;min-height:19px}.callout.good{color:#b4ffda}.callout.bad{color:#ffb8ae}.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:7px}.actions button{min-height:44px;border:1px solid #536e96;border-radius:11px;font-size:13px;font-weight:800;background:#23375c}.actions .go{background:var(--gold);color:#272244;border-color:#ffeab9}.actions button:disabled{opacity:.45;cursor:default}.actions button:hover:not(:disabled){filter:brightness(1.12)}.legend{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:10px 3px 0;color:#aebfe1;font-size:11px}.legend b{color:#ebf3ff}.hint{color:#bcaee3}.map-label{fill:#e9f3ff;font-weight:800;font-size:13px;text-anchor:middle}.map-bottom-label{fill:#bfcee8;font-size:11px;text-anchor:middle}.train-no{font-size:8px;fill:#072143;font-weight:900;text-anchor:middle}
@@ -199,11 +199,23 @@ body{background:
 <div class="arrival-meter" aria-hidden="true"><span id="arrival-fill"></span></div>
 <ul class="queue" id="queue" aria-label="運行表"></ul>
 <p class="callout" id="callout" aria-live="polite"></p>
-<div class="actions"><button id="go" class="go" type="button">出発する</button><button id="reset" type="button">最初から</button></div>
+<div class="actions"><button id="go" class="go" type="button">出発する</button><button id="reset" type="button">最初から</button><button id="play-help" type="button" aria-haspopup="dialog">遊び方</button></div>
 </div>
 </section>
 <footer class="legend"><span><b>操作：</b>分岐／後半は運行表で出発を調整</span><span>PC：<kbd>1</kbd> 左 ／ <kbd>2</kbd> 右</span></footer>
 </main>
+<dialog id="rail-help" aria-labelledby="rail-help-title" aria-describedby="rail-help-goal">
+ <header class="result-cap"><p>運行係の手引き</p><h2 id="rail-help-title">遊び方</h2></header>
+ <div class="rail-help-body">
+  <p id="rail-help-goal">分岐を切り替えて、全便を行き先まで届けよう。</p>
+  <ol class="rail-help-steps">
+   <li><b>① 運行表を読む</b><p>「西→星」は西の駅から星見駅へ。「庫」は車庫。指定があれば、本線・待避線と締切も守ろう。</p></li>
+   <li><b>② 分岐を切り替える</b><p>地図の分岐ボタンをタップ。<span class="rail-main-key">水色＝本線</span>、<span class="rail-side-key">紫＝待避線（1面は車庫）</span>。1面は左の分岐を本線にしてから「出発する」。</p></li>
+   <li><b>③ 全便を届ける</b><p>列車は自動で走るよ。後半は運行表の「止める／発車」で出る順番も調整。衝突・行き先違い・締切超過はやり直し。</p></li>
+  </ol>
+  <div class="rail-help-foot"><small id="rail-help-note">PC：<kbd>1</kbd> 左の分岐 ／ <kbd>2</kbd> 右の分岐</small><button type="button" id="rail-help-close" autofocus>閉じる</button></div>
+ </div>
+</dialog>
 <dialog id="rail-result" aria-labelledby="result-title" aria-describedby="result-detail">
  <div class="result-cap"><p id="result-kicker"></p><h2 id="result-title"></h2></div>
  <div class="result-body">
@@ -215,7 +227,7 @@ body{background:
 </dialog>
 <noscript><p>遊ぶにはブラウザーのJavaScriptを有効にしてください。</p></noscript>
 <script src="./engine.js?v=rail4-story"></script>
-<script src="./rail-title.js?v=finish1"></script>
+<script src="./rail-title.js?v=guide1"></script>
 <script src="./rail-audio.js?v=finish1"></script>
 <script>
 (() => {
@@ -228,6 +240,28 @@ let cleared=new Set();
 try{const t=JSON.parse(localStorage.getItem("aobee-star-rail-clears-v1"));if(Array.isArray(t))cleared=new Set(t.filter(x=>Number.isInteger(x)&&x>=0&&x<R.LEVELS.length));}catch{}
 const audio=window.RailAudio, result=$("rail-result"), story=window.RailStory, chapterSize=7, saveKey="aobee-star-rail-journey-v1";
 let game, previous=0, lastMode, lastQueue, lastDispatch, lastCount, view="title", shownChapter=0;
+const help=$("rail-help");
+let helpOpener, helpPausedGame;
+function openHelp(){
+ if(help.open)return;
+ helpOpener=document.activeElement;
+ helpPausedGame=view==="game"&&game?.mode==="running"?game:null;
+ if(helpPausedGame){game.mode="paused";hud();}
+ $("rail-help-note").textContent=helpPausedGame?"説明中は一時停止。閉じると運行再開。":"PC：1 で左、2 で右の分岐を切替";
+ $("rail-help-close").textContent=helpPausedGame?"運行に戻る":"閉じる";
+ help.showModal();
+ $("rail-help-close").focus({preventScroll:true});
+}
+$("rail-help-close").onclick=()=>help.close();
+help.addEventListener("close",()=>{
+ if(helpPausedGame===game&&view==="game"&&game?.mode==="paused"&&!document.hidden){
+  game.mode="running";hud();
+ }
+ helpPausedGame=null;
+ if(helpOpener?.isConnected)helpOpener.focus({preventScroll:true});
+ helpOpener=null;
+});
+$("play-help").onclick=openHelp;
 const chapterOf=i=>Math.floor(i/chapterSize);
 let arrived=new Set();
 function bindSound(b){
@@ -314,6 +348,7 @@ function openTitle(){
   start:()=>storyView(story.prologue,"プロローグ","最初の路線へ",()=>launch(0,{forceChapter:true})),
   continueGame:()=>launch(progress.next),
   selectStage:openPicker,
+  howToPlay:openHelp,
   canContinue:progress.started||cleared.size>0,
   clearedCount:cleared.size,
   sound:bindSound,
@@ -530,7 +565,7 @@ $("go").addEventListener("click",()=>{
  hud();
 });
 document.addEventListener("keydown",e=>{
- if(view!=="game"||e.target?.tagName==="SELECT"||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(view!=="game"||help.open||e.target?.tagName==="SELECT"||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.key==="1"||e.key==="2"){e.preventDefault();toggle(e.key==="1"?"left":"right");}
 });
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&view==="game"&&game?.mode==="running"){game.mode="paused";hud();}});
