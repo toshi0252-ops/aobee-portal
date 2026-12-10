@@ -1,0 +1,29 @@
+/* A storybook station sign over a purpose-drawn night railway. Scoped to the title. */
+.rail-title{--rt-cream:#fff1ca;--rt-gold:#f5c784;--rt-muted:#c9c5df;isolation:isolate;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(5px,1vh,11px);width:min(100%,720px);height:100vh;height:100dvh;margin:auto;padding:max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left));overflow:hidden;color:var(--rt-cream);font:600 15px/1.35 system-ui,sans-serif}
+.rail-title *{box-sizing:border-box}
+.rail-title[hidden],.rail-title-host[hidden]{display:none!important}
+.rail-title .rt-top{display:flex;align-items:center;justify-content:space-between;min-width:0;gap:7px;line-height:1}
+.rail-title .rt-back{display:inline-flex;align-items:center;min-height:38px;color:#ead3a6;text-decoration:none;font-weight:750;white-space:nowrap;font-size:13px;padding:0 4px}
+.rail-title .rt-back:focus-visible,.rail-title button:focus-visible{outline:3px solid #fff1b8;outline-offset:2px}
+.rail-title .rt-edition{color:#e9c19e;font-weight:850;letter-spacing:.11em;font-size:11px;white-space:nowrap;padding-right:3px}
+.rail-title .rt-showcase{position:relative;isolation:isolate;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;border:1px solid #8c6584;border-radius:19px;background:#221d37;box-shadow:0 15px 30px #120d2599,inset 0 0 0 1px #fff1b619}
+.rail-title .rt-showcase::after{content:"";position:absolute;inset:6px;border:1px solid #e5bb8747;border-radius:14px;pointer-events:none;z-index:1}
+.rail-title .rt-scene{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-2}
+.rail-title .rt-showcase::before{content:"";position:absolute;inset:0;background:linear-gradient(#15142cbb 0%,#17142b48 42%,transparent 63%);pointer-events:none;z-index:-1}
+.rail-title .rt-wordmark{position:relative;z-index:2;margin:clamp(12px,2.7vh,24px) 8px 0;text-align:center;white-space:nowrap;text-shadow:0 3px 0 #432839,0 0 22px #231533}
+.rail-title h1{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.05;margin:0;color:#fff0c4;letter-spacing:.09em;font-size:clamp(37px,10vw,66px);font-weight:900}
+.rail-title .rt-prefix{display:block;color:#ffc6df;font-family:system-ui,sans-serif;font-size:.46em;font-weight:870;letter-spacing:.26em;margin-bottom:4px}
+.rail-title .rt-en{margin:7px 0 0;color:#fbe4ad;font-weight:850;font-size:clamp(9px,2.55vw,13px);letter-spacing:.21em}
+.rail-title .rt-mascot{position:absolute;z-index:2;right:7%;bottom:10%;width:clamp(74px,30%,155px);height:auto;max-height:49%;object-fit:contain;filter:drop-shadow(0 4px 7px #181022) drop-shadow(0 0 1px #fff2cf)}
+.rail-title .rt-footer{min-height:0;display:grid;gap:7px;padding:clamp(7px,1.7vh,13px);border:1px solid #77617f;border-radius:15px;background:linear-gradient(150deg,#39304c,#241e34);box-shadow:0 0 0 2px #171323}
+.rail-title .rt-tagline{margin:0;color:#f6d6df;font-size:clamp(13px,3.8vw,17px);font-weight:790;text-align:center;line-height:1.25}
+.rail-title .rt-route-count{margin:0;text-align:center;font-size:13px;color:#e1d1be;line-height:1.22;letter-spacing:.035em}
+.rail-title .rt-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.rail-title .rt-actions button{width:100%;min-width:0;min-height:44px;border:1px solid #98738d;border-radius:9px;background:linear-gradient(#493650,#32273f);color:#fff1db;font:inherit;line-height:1.15;font-weight:850;padding:4px 5px;touch-action:manipulation;white-space:nowrap;cursor:pointer}
+.rail-title .rt-primary{grid-column:1/-1;background:linear-gradient(150deg,#ffe6a8,#e3a66e)!important;color:#352239!important;border-color:#fff0ce!important;box-shadow:inset 0 -3px #96605a84}
+.rail-title .rt-actions button:only-child,.rail-title .rt-actions button[data-action=select]:last-child:nth-child(2){grid-column:auto}
+.rail-title .rt-actions:has(button:nth-child(2):last-child) .rt-primary{grid-column:auto}
+.rail-title .rt-actions button:hover{filter:brightness(1.08)}
+@media(max-height:530px) and (orientation:portrait){.rail-title{gap:4px}.rail-title .rt-back{min-height:32px}.rail-title .rt-footer{gap:5px;padding:7px}.rail-title .rt-wordmark{margin-top:11px}.rail-title .rt-mascot{bottom:6%;width:26%}.rail-title .rt-showcase{border-radius:13px}}
+@media(orientation:landscape) and (max-height:520px){.rail-title{width:min(100%,1000px);grid-template:32px minmax(0,1fr)/minmax(0,1.45fr) minmax(0,1fr);gap:6px;padding-top:max(3px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom))}.rail-title .rt-top{grid-column:1/-1}.rail-title .rt-back{min-height:32px}.rail-title .rt-footer{align-self:stretch;align-content:center;gap:11px}.rail-title .rt-wordmark{margin-top:10px}.rail-title h1{font-size:clamp(34px,7vw,52px)}.rail-title .rt-mascot{right:8%;width:29%}.rail-title .rt-en{font-size:10px}.rail-title .rt-actions{gap:6px}.rail-title .rt-actions:has(button:nth-child(2):last-child){grid-template-columns:1fr}.rail-title .rt-actions button[data-action=select]:last-child:nth-child(2){grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.rail-title *{transition:none}}
