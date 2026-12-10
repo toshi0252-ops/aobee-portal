@@ -237,6 +237,9 @@ html,body{margin:0;padding:0;overflow-x:hidden}
 #practiceClose{white-space:nowrap}
 #practiceTiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:7px 8px;gap:4px}
 #practiceTiers button{white-space:nowrap;font-size:clamp(9px,2.7vw,13px);padding:4px 0}
+.app.training .board{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr))}
+.app.training .board .cell,.app.training .board .orb,.app.training .board .token{min-width:0;min-height:0}
+@media(max-width:365px),(orientation:landscape) and (max-height:470px){.app.training .board .token{font-size:clamp(11px,3.6vw,16px)}}
 .app.training.multi-training .side .card:has(#next){display:block!important}
 .app.training.multi-training #next{display:grid;gap:3px;margin-top:4px}
 .practice-next-row{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:2px;justify-items:center}
