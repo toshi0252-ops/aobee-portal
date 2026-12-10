@@ -237,6 +237,13 @@ html,body{margin:0;padding:0;overflow-x:hidden}
 #practiceClose{white-space:nowrap}
 #practiceTiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:7px 8px;gap:4px}
 #practiceTiers button{white-space:nowrap;font-size:clamp(9px,2.7vw,13px);padding:4px 0}
+.app.training.multi-training .side .card:has(#next){display:block!important}
+.app.training.multi-training #next{display:grid;gap:3px;margin-top:4px}
+.practice-next-row{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:2px;justify-items:center}
+.practice-next-row small{font-size:9px;white-space:nowrap}
+.practice-next-row .token{font-size:14px;line-height:1.1;min-width:0}
+#practiceTiers .planTier{grid-column:span 2;background:#fff4cb;border-color:#c9913a;color:#644411}
+#practiceTiers .planTier:last-child{grid-column:span 3}
 #practiceTiers button[aria-pressed=true]{background:#23699b;color:#fff;border-color:#23699b}
 #practiceList{overflow:auto;min-height:0;overscroll-behavior:contain;padding:0 8px 9px;display:grid;gap:5px}
 #practiceList button{text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 7px;align-items:center}
@@ -314,7 +321,7 @@ html,body{margin:0;padding:0;overflow-x:hidden}
   <div class="mix-gauge"><span>❤️</span><div class="mix-track"><i id="mixFill3"></i></div><small id="mixText3">0%</small></div>
   <button id="powerBtn" type="button" style="width:100%;margin-top:6px;padding:7px 2px;border:0;border-radius:9px;font-weight:800">まだ使えない</button>
 </div>
-<div class="card">MAX FLOW<br><b id="maxFlow">0</b></div><button id="sidePauseBtn" type="button" data-act="pause" class="side-pause">Ⅱ PAUSE</button><button id="gameTitleBtn" type="button" class="side-title">タイトルに戻る</button></div></div><div class="controls"><button data-act="left">←</button><button data-act="ccw">↶</button><button data-act="down">↓</button><button data-act="cw">↷</button><button data-act="right">→</button></div><div class="row2"><button data-act="drop">一気に落とす</button></div></div><script src="./mix/practice-puzzles.js?v=pack1"></script><script>(()=>{const root=document.getElementById('app');if(root.dataset.ready)return;root.dataset.ready='1';const W=6,H=12,icons=['⭐','⚙️','💧','❤️','⚡'];const boardEl=document.getElementById('board'),overlay=document.getElementById('overlay'),msg=document.getElementById('msg'),scoreEl=document.getElementById('score'),piecesEl=document.getElementById('pieces'),nextEl=document.getElementById('next'),fallState=document.getElementById('fallState'),powerFill=null,powerText=null,powerBtn=document.getElementById('powerBtn'),maxFlowEl=document.getElementById('maxFlow');const fxLayer=document.getElementById('fxLayer'),gameOverCard=document.getElementById('gameOverCard'),finalScore=document.getElementById('finalScore'),retryBtn=document.getElementById('retryBtn'),titleBtn=document.getElementById('titleBtn');let grid=[],pair=null,nextPair=null,running=false,paused=false,landing=false,last=0,acc=0,interval=900,score=0,pieces=0,raf=0,power=0,maxFlow=0;let mixPower=[0,0,0,0];const rnd=()=>Math.floor(Math.random()*icons.length);const pauseCard=document.getElementById('pauseCard');
+<div class="card">MAX FLOW<br><b id="maxFlow">0</b></div><button id="sidePauseBtn" type="button" data-act="pause" class="side-pause">Ⅱ PAUSE</button><button id="gameTitleBtn" type="button" class="side-title">タイトルに戻る</button></div></div><div class="controls"><button data-act="left">←</button><button data-act="ccw">↶</button><button data-act="down">↓</button><button data-act="cw">↷</button><button data-act="right">→</button></div><div class="row2"><button data-act="drop">一気に落とす</button></div></div><script src="./mix/practice-puzzles.js?v=pack1"></script><script src="./mix/practice-multimove.js?v=plan1"></script><script>(()=>{const root=document.getElementById('app');if(root.dataset.ready)return;root.dataset.ready='1';const W=6,H=12,icons=['⭐','⚙️','💧','❤️','⚡'];const boardEl=document.getElementById('board'),overlay=document.getElementById('overlay'),msg=document.getElementById('msg'),scoreEl=document.getElementById('score'),piecesEl=document.getElementById('pieces'),nextEl=document.getElementById('next'),fallState=document.getElementById('fallState'),powerFill=null,powerText=null,powerBtn=document.getElementById('powerBtn'),maxFlowEl=document.getElementById('maxFlow');const fxLayer=document.getElementById('fxLayer'),gameOverCard=document.getElementById('gameOverCard'),finalScore=document.getElementById('finalScore'),retryBtn=document.getElementById('retryBtn'),titleBtn=document.getElementById('titleBtn');let grid=[],pair=null,nextPair=null,running=false,paused=false,landing=false,last=0,acc=0,interval=900,score=0,pieces=0,raf=0,power=0,maxFlow=0;let mixPower=[0,0,0,0];const rnd=()=>Math.floor(Math.random()*icons.length);const pauseCard=document.getElementById('pauseCard');
 const pauseButton=document.querySelector('[data-act="pause"]');
 const waruTimerEl=document.getElementById('waruTimer'),powerStockEl=document.getElementById('powerStock'),waruNeedEl=document.getElementById('waruNeed'),battleFx=document.getElementById('battleFx'),battleFxText=document.getElementById('battleFxText');
 const waruStage=waruTimerEl.closest('.warubee-stage');
@@ -327,8 +334,9 @@ const PRACTICE=[
 ];
 PRACTICE.forEach((p,i)=>Object.assign(p,{id:'classic-'+(i+1),tier:0}));
 if(Array.isArray(window.MIX_PRACTICE_EXTRA))PRACTICE.push(...window.MIX_PRACTICE_EXTRA);
+if(Array.isArray(window.MIX_PRACTICE_MULTIMOVE))PRACTICE.push(...window.MIX_PRACTICE_MULTIMOVE);
 const practiceStoreKey='aobee-mix-practice-clear-v1';
-const practiceTiers=['お手本','やさしい','ふつう','むずかしい','超むず'];
+const practiceTiers=['お手本','やさしい','ふつう','むずかしい','超むず','２手詰め','３手詰め'];
 const practicePicker=document.getElementById('practicePicker');
 const practiceTabs=document.getElementById('practiceTiers'),practiceChoices=document.getElementById('practiceList');
 const trainingName=document.getElementById('trainingName');
@@ -359,6 +367,7 @@ function pickProblemTier(tier){
 }
 practiceTiers.forEach((label,i)=>{
  const b=document.createElement('button');b.type='button';b.textContent=label;b.hidden=!PRACTICE.some(p=>p.tier===i);
+ if(i>=5)b.className='planTier';
  b.onclick=()=>pickProblemTier(i);practiceTabs.append(b);
 });
 function showPracticePicker(){pickProblemTier(training?.puzzle.tier??practiceTier);if(!practicePicker.open)practicePicker.showModal();}
@@ -367,26 +376,41 @@ const trainingEnd=document.getElementById('trainingEnd'),trainingNext=document.g
 let training=null,regularGauges=null,boardEpoch=0;
 function leaveTraining(){
   if(regularGauges){mixPower=regularGauges;regularGauges=null;syncPower();}
-  training=null;trainingBar.hidden=true;trainingEnd.classList.remove('show');root.classList.remove('training');
+  training=null;trainingBar.hidden=true;trainingEnd.classList.remove('show');root.classList.remove('training','multi-training');
 }
 function startTraining(index){
   const puzzle=PRACTICE[index];
   if(!puzzle)return;
   if(!training)regularGauges=mixPower.slice();
-  training={index,puzzle,fallStarted:false};
+  training={index,puzzle,fallStarted:false,queue:puzzle.queue||[puzzle.tokens],lastFlow:0};
   resetSession();
   puzzle.cols.forEach((col,c)=>col.forEach((token,y)=>{grid[H-1-y][c]=token;}));
   mixPower=puzzle.gauges?.slice()||[0,0,0,0];syncPower();
-  nextPair=null;pair={x:2,y:1,rot:0,a:puzzle.tokens[0],b:puzzle.tokens[1]};
-  root.classList.add('training');trainingBar.hidden=false;
-  const group=tierProblems(puzzle.tier);
-  trainingGoal.textContent=(group.findIndex(g=>g.index===index)+1)+' / '+group.length+'　'+puzzle.goal;
+  root.classList.add('training');root.classList.toggle('multi-training',training.queue.length>1);trainingBar.hidden=false;
   trainingName.textContent=practiceTiers[puzzle.tier]+' ｜ '+puzzle.name;
-  msg.textContent='ブロックを動かすと自動落下が始まるよ';fallState.textContent='操作待ち';
+  issuePracticePair();
+}
+function issuePracticePair(){
+  const {index,puzzle,queue,lastFlow}=training;
+  const [a,b]=queue[pieces];
+  cancelAnimationFrame(raf);
+  training.fallStarted=false;acc=0;last=performance.now();
+  nextPair=null;pair={x:2,y:1,rot:0,a,b};
+  const group=tierProblems(puzzle.tier),position=(group.findIndex(g=>g.index===index)+1)+' / '+group.length+'　';
+  const multi=queue.length>1;
+  trainingGoal.textContent=multi?puzzle.flow+' FLOW ｜ 残り'+(queue.length-pieces)+'手':position+puzzle.goal;
+  msg.textContent=multi?(pieces>0?(lastFlow?lastFlow+' FLOWのあと、':'盤面を仕込んだ。')+(pieces+1)+'手目へ':'最後の組で '+puzzle.flow+' FLOW を出そう'):'ブロックを動かすと自動落下が始まるよ';
+  fallState.textContent='操作待ち';
+  if(!valid(pair)){pair=null;finishTraining(0,new Set(),'ブロックが積み上がり、次の組を出せなかったよ。');render();return;}
   render();
 }
-function finishTraining(flow,firedMixes){
-  const {index,puzzle}=training,success=flow>=puzzle.flow&&(!puzzle.mix||firedMixes.has(puzzle.mix));
+function nextPracticeAfterLanding(flow,firedMixes){
+  training.lastFlow=flow;
+  if(pieces<training.queue.length){issuePracticePair();return;}
+  finishTraining(flow,firedMixes);
+}
+function finishTraining(flow,firedMixes,reason=''){
+  const {index,puzzle,queue}=training,success=!reason&&flow>=puzzle.flow&&(!puzzle.mix||firedMixes.has(puzzle.mix));
   running=false;pair=null;cancelAnimationFrame(raf);fallState.textContent='停止';
   if(success){
    trained.add(puzzle.id);
@@ -394,7 +418,7 @@ function finishTraining(flow,firedMixes){
   }
   const final=PRACTICE[index+1]?.tier!==puzzle.tier;
   document.getElementById('trainingEndTitle').textContent=success?(trained.size===PRACTICE.length?'全'+PRACTICE.length+'問クリア！':'クリア！'):'もう一回！';
-  document.getElementById('trainingFeedback').textContent=success?(flow+' FLOW！'+(puzzle.mix?' STAR SPLASH 発動！':'')):(flow+' FLOW。'+puzzle.hint);
+  document.getElementById('trainingFeedback').textContent=success?((queue.length>1?queue.length+'手目で ':'')+flow+' FLOW！'+(puzzle.mix?' STAR SPLASH 発動！':'')):reason||((queue.length>1?'最後の手は ':'')+flow+' FLOW。'+puzzle.hint);
   trainingNext.hidden=!success||final;trainingEnd.classList.add('show');
   (trainingNext.hidden?document.getElementById('trainingRetry'):trainingNext).focus({preventScroll:true});
 }
@@ -575,7 +599,7 @@ function resolveBoard(){
     if(matches.length===0){
       landing=false;
       render();
-      if(training)finishTraining(flow,firedMixes);else spawn();
+      if(training)nextPracticeAfterLanding(flow,firedMixes);else spawn();
       return;
     }
 
@@ -585,7 +609,7 @@ function resolveBoard(){
     if(!removed){
       landing=false;
       render();
-      if(training)finishTraining(flow,firedMixes);else spawn();
+      if(training)nextPracticeAfterLanding(flow,firedMixes);else spawn();
       return;
     }
 
@@ -717,7 +741,7 @@ function beginProblemFall(){
   if(!training||training.fallStarted||!running||paused||landing||!pair)return;
   training.fallStarted=true;
   last=performance.now();acc=0;
-  msg.textContent='自動落下中。落とせる組は1つ！';fallState.textContent='動作中';
+  msg.textContent=training.queue.length>1?((pieces+1)+'手目 ／ '+training.queue.length+'手'): '自動落下中。落とせる組は1つ！';fallState.textContent='動作中';
   raf=requestAnimationFrame(loop);
 }
 function loop(t){
@@ -730,7 +754,10 @@ function loop(t){
   raf=requestAnimationFrame(loop);
 }
 function hintCells(){const visited=new Set(),hint=new Set();for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=grid[y][x];if(t===null||t===GARBAGE||visited.has(x+','+y))continue;const g=collectGroup(x,y,visited);if(g.length===3)for(const [gx,gy] of g)hint.add(gx+','+gy)}return hint}
-function render(){const active=new Map();for(const c of cells())active.set(c.x+','+c.y,c.t);let html='';const hint=hintCells();for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=active.has(x+','+y)?active.get(x+','+y):grid[y][x];html+='<div class="cell">'+(t!==null?'<div class="orb'+(hint.has(x+','+y)?' hint3':'')+'"><span class="token t'+t+'">'+(t===GARBAGE?'▣':icons[t])+'</span></div>':'')+'</div>'}boardEl.innerHTML=html;nextEl.innerHTML=nextPair?'<div class="next-token"><span class="token t'+nextPair[0]+'">'+icons[nextPair[0]]+'</span></div><div class="next-token"><span class="token t'+nextPair[1]+'">'+icons[nextPair[1]]+'</span></div>':''}function act(a){if(practicePicker.open)return;if(a==='left'||a==='right'||a==='down'||a==='ccw'||a==='cw')beginProblemFall();if(a==='left')move(-1,0);else if(a==='right')move(1,0);else if(a==='down')move(0,1);else if(a==='ccw')rotate(-1);else if(a==='cw')rotate(1);else if(a==='drop')hardDrop();else if(a==='pause')togglePause()}document.getElementById('start').addEventListener('click',start);
+function practiceNextHTML(){
+ return training.queue.slice(pieces+(pair?1:0)).map((n,i)=>'<div class="practice-next-row"><small>'+(pieces+(pair?2:1)+i)+'手</small>'+n.map(t=>'<span class="token t'+t+'">'+icons[t]+'</span>').join('')+'</div>').join('')||'<small>なし</small>';
+}
+function render(){const active=new Map();for(const c of cells())active.set(c.x+','+c.y,c.t);let html='';const hint=hintCells();for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=active.has(x+','+y)?active.get(x+','+y):grid[y][x];html+='<div class="cell">'+(t!==null?'<div class="orb'+(hint.has(x+','+y)?' hint3':'')+'"><span class="token t'+t+'">'+(t===GARBAGE?'▣':icons[t])+'</span></div>':'')+'</div>'}boardEl.innerHTML=html;nextEl.innerHTML=training?.queue.length>1?practiceNextHTML():nextPair?'<div class="next-token"><span class="token t'+nextPair[0]+'">'+icons[nextPair[0]]+'</span></div><div class="next-token"><span class="token t'+nextPair[1]+'">'+icons[nextPair[1]]+'</span></div>':''}function act(a){if(practicePicker.open)return;if(a==='left'||a==='right'||a==='down'||a==='ccw'||a==='cw')beginProblemFall();if(a==='left')move(-1,0);else if(a==='right')move(1,0);else if(a==='down')move(0,1);else if(a==='ccw')rotate(-1);else if(a==='cw')rotate(1);else if(a==='drop')hardDrop();else if(a==='pause')togglePause()}document.getElementById('start').addEventListener('click',start);
 retryBtn.addEventListener('click',start);
 document.getElementById('titlePractice').addEventListener('click',showPracticePicker);
 document.getElementById('trainingPick').addEventListener('click',showPracticePicker);
