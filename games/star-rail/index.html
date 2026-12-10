@@ -7,6 +7,7 @@
 <title>わるびー星空鉄道 | AOBEE GAMES</title>
 <meta name="description" content="わるびーと夜行便を送り出そう。全3章・21路線の鉄道パズル。スマホでもスクロールなしで遊べます。">
 <link rel="stylesheet" href="./rail-title.css?v=story1">
+<link rel="stylesheet" href="./rail-finish.css?v=finish1">
 <style>
 :root{color-scheme:dark;--ink:#edf5ff;--soft:#b3c9ed;--night:#10182f;--panel:#192849;--line:#3d557d;--blue:#68e1f9;--gold:#ffdb80;--pass:#d2a7ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#273a6c 0,#111a33 55%,#0c1328 100%);color:var(--ink);min-height:100vh}button,a{touch-action:manipulation}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}.shell{width:min(100%,560px);margin:auto;padding:12px clamp(12px,4vw,24px) max(24px,env(safe-area-inset-bottom))}.return{display:inline-flex;align-items:center;min-height:44px;color:#ccdbf4;font-size:13px;font-weight:740;padding:0 4px}.hero{display:flex;align-items:center;gap:12px;padding:5px 0 14px}.emblem{flex:none;width:52px;height:52px;filter:drop-shadow(0 4px 15px #3c88c26c)}.eyebrow{margin:0;color:var(--blue);letter-spacing:.18em;font-size:10px;font-weight:800}.hero h1{margin:2px 0 0;font-size:clamp(25px,6.3vw,37px);line-height:1.1;letter-spacing:.025em}.hero h1 small{font-size:.53em;margin-right:.26em;color:#c3d5ff}.tour{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 10px}.tour button{min-height:44px;border:1px solid #3a527c;border-radius:12px;background:#182746;font-weight:750;font-size:12px;padding:3px}.tour button[aria-current=true]{color:#0d2946;background:var(--blue);border-color:#bdf3ff}.tour .stamp{color:#8cf9c7}.tour button[aria-current=true] .stamp{color:#0f4d35}.board{border:1px solid #415682;border-radius:20px;overflow:hidden;background:#14223e;box-shadow:0 10px 28px #070c2580}.brief{padding:11px 12px 8px}.brief h2{margin:0;font-size:17px}.brief p{font-size:12px;line-height:1.55;margin:5px 0 0;color:#cfddf2;min-height:36px}.map{position:relative}.map svg{display:block;width:100%;height:auto}.map-button{position:absolute;transform:translate(-50%,-50%);width:48px;height:46px;border:1px solid #98e2f3;border-radius:12px;background:#17294bf5;color:#b8f5ff;font-weight:900;box-shadow:0 0 0 3px #0b1428,0 4px 12px #07111b90}.map-button[hidden]{display:none}.map-button[data-route=main]{border-color:#9aebff}.map-button[data-route=side],.map-button[data-route=spur]{border-color:#d2a7ff;color:#e6c8ff}.map-button:hover{background:#334778}.map-button small{font-size:8px;display:block}.map-button b{display:block;font-size:16px;line-height:16px}.map-button:before{content:"";position:absolute;width:2px;height:12px;background:#92d9e7;left:calc(50% - 1px);top:100%;opacity:.9}.panel{padding:8px 12px 12px}.meter{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:780;color:#ccdcf6;border-bottom:1px solid #374d73;padding-bottom:7px}.meter strong{font-size:13px;color:var(--gold)}.queue{list-style:none;padding:0;margin:7px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.queue li{display:flex;align-items:center;gap:5px;justify-content:space-between;padding:4px 6px;border-radius:8px;background:#243956;font-size:10px;white-space:nowrap;min-height:28px}.queue li b{flex:none;min-width:19px;text-align:center;border-radius:6px;color:#122741;background:var(--blue)}.queue li.w b{background:var(--gold)}.queue li.done{color:#9ff9cb;background:#193c45}.queue li span:last-child{color:#c6d8f5}.callout{margin:7px 0;color:#d7e5ff;font-size:12px;line-height:1.45;min-height:19px}.callout.good{color:#b4ffda}.callout.bad{color:#ffb8ae}.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:7px}.actions button{min-height:44px;border:1px solid #536e96;border-radius:11px;font-size:13px;font-weight:800;background:#23375c}.actions .go{background:var(--gold);color:#272244;border-color:#ffeab9}.actions button:disabled{opacity:.45;cursor:default}.actions button:hover:not(:disabled){filter:brightness(1.12)}.legend{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:10px 3px 0;color:#aebfe1;font-size:11px}.legend b{color:#ebf3ff}.hint{color:#bcaee3}.map-label{fill:#e9f3ff;font-weight:800;font-size:13px;text-anchor:middle}.map-bottom-label{fill:#bfcee8;font-size:11px;text-anchor:middle}.train-no{font-size:8px;fill:#072143;font-weight:900;text-anchor:middle}
@@ -109,6 +110,27 @@ body{background:
 .rail-pick h3{font-size:14px;margin:9px 0 3px;color:#ffdfb3}.pick-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .rail-pick button[data-start]{padding:0;position:relative;font-size:15px}.rail-pick button[data-start] span{position:absolute;top:1px;right:2px;color:#a8f9cf;font-size:10px}
 @media(orientation:landscape) and (max-height:500px){.rail-interlude{padding:6px}.rail-plate{padding:9px 12px}.rail-pick h3{margin-top:4px;grid-row:1}.rail-pick #pick-routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 9px}.rail-pick .pick-grid{grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* A named departure board instead of a wall of route numbers. */
+.rail-pick #pick-chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.rail-pick #pick-chapters button{min-height:40px}
+.rail-pick #pick-chapters [aria-pressed=true]{background:#ffdda0;border-color:#ffe7b3;color:#342033}
+.rail-pick #pick-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.rail-pick button.route-ticket{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 5px;align-content:center;text-align:left;min-height:44px;padding:3px 5px;border-color:#896877;background:#2f273f}
+.rail-pick button.route-ticket span{position:static;grid-row:1/3;align-self:center;min-width:22px;text-align:center;border:1px solid #977486;border-radius:4px;color:#ffdc9c;background:#201b2e;font:850 11px/21px system-ui}
+.rail-pick button.route-ticket b{min-width:0;font-size:13px;line-height:1.15;overflow-wrap:anywhere}
+.rail-pick button.route-ticket small{font-size:11px;color:#e1c4ca;line-height:1.2}
+.rail-pick button.route-ticket.cleared small{color:#b6f0d6}
+.rail-pick button.route-ticket:hover{border-color:#f3d3a4}
+@media(orientation:landscape) and (max-height:500px){
+ .rail-pick h2{margin-bottom:6px}.rail-pick #pick-chapters button{min-height:34px}
+ .rail-pick #pick-routes{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+}
+#railMap.chapter-1 #routeScenery{filter:hue-rotate(18deg) saturate(.62) brightness(.92)}
+#railMap.chapter-2 #routeScenery{filter:hue-rotate(-21deg) saturate(1.13) brightness(1.14)}
+.hero>div{flex:1;min-width:0}.hero h1{font-size:clamp(16px,5.25vw,27px);white-space:nowrap;letter-spacing:.025em}
+.hero .return{margin-left:0}
+@media(max-width:440px){.hero .mascot{width:40px;height:40px}.hero .motto{display:none}}
 </style>
 </head>
 <body>
@@ -122,13 +144,14 @@ body{background:
  </div>
 </section>
 <section id="rail-select" class="rail-interlude" hidden aria-label="路線選択">
- <div class="rail-plate rail-pick"><p class="caption">夜行便の運行表</p><h2>路線を選ぶ</h2><div id="pick-routes"></div><div class="rail-page-actions"><button id="pick-back" type="button">タイトルに戻る</button></div></div>
+ <div class="rail-plate rail-pick"><p class="caption">夜行便の運行表</p><h2>路線を選ぶ</h2><div id="pick-chapters" aria-label="章を選ぶ"></div><h3 id="pick-chapter-name"></h3><div id="pick-routes"></div><div class="rail-page-actions"><button id="pick-back" type="button">タイトルに戻る</button></div></div>
 </section>
 <main class="shell" id="rail-play" hidden>
 <header class="hero">
 <img class="emblem mascot" alt="わるびー" src="../grand/assets/warubee-front-v1.png" width="64" height="64">
 <div><p class="eyebrow">WARUBEE NIGHT LINE</p><h1><small>わるびー</small>星空鉄道</h1><p class="motto">「今夜の列車は、ぼくに任せて。」</p></div>
 <button class="return" type="button" id="back-title" aria-label="タイトルに戻る">‹ タイトル</button>
+<button class="sound-switch" id="play-sound" type="button" title="BGMと効果音 → 効果音のみ → オフ"></button>
 </header>
 <nav class="tour" aria-label="路線の選択"><select id="chapter-pick" class="chapter-pick" aria-label="章を選ぶ"></select><div id="tour"></div></nav>
 <section class="board">
@@ -164,7 +187,7 @@ body{background:
  <g transform="translate(41 229)"><path d="m-21 0 11-8 12 8v13h-23zM5 3l11-7 9 7v10H5z" fill="#35283b"/><path d="M-18 4h4v5h-4m7-5h4v5h-4m22-2h3v4h-3m6-4h3v4h-3" fill="#ffd37e"/></g>
  <g transform="translate(366 242)"><path d="m-13 0 11-11 10 11v14h-21zm23 7 11-8 12 8v10H10z" fill="#30263b"/><path d="M-10 5h4v5h-4m6-5h4v5h-4m18 1h3v4h-3m8-4h3v4h-3" fill="#ffd18a"/></g>
 </g>
-<g id="trackLines"></g><g id="journeyGuide" aria-hidden="true"></g><g id="switchGlows"></g><g id="stationBays"></g><g id="trainSprites"></g>
+<g id="chapter-scenery" aria-hidden="true"></g><g id="trackLines"></g><g id="journeyGuide" aria-hidden="true"></g><g id="switchGlows"></g><g id="stationBays"></g><g id="trainSprites"></g>
 <text class="map-bottom-label" x="209" y="328" id="mapNote"></text>
 </svg>
 <span class="station west">西口駅</span><span class="station east">星見駅</span><span class="station spur" id="spurTag" hidden>工房車庫</span>
@@ -173,6 +196,7 @@ body{background:
 </div>
 <div class="panel">
 <div class="meter"><span id="dispatch">運行前</span><span id="clock" aria-label="経過秒"></span><strong id="count">到着 0 / 1</strong></div>
+<div class="arrival-meter" aria-hidden="true"><span id="arrival-fill"></span></div>
 <ul class="queue" id="queue" aria-label="運行表"></ul>
 <p class="callout" id="callout" aria-live="polite"></p>
 <div class="actions"><button id="go" class="go" type="button">出発する</button><button id="reset" type="button">最初から</button></div>
@@ -180,9 +204,19 @@ body{background:
 </section>
 <footer class="legend"><span><b>操作：</b>分岐／後半は運行表で出発を調整</span><span>PC：<kbd>1</kbd> 左 ／ <kbd>2</kbd> 右</span></footer>
 </main>
+<dialog id="rail-result" aria-labelledby="result-title" aria-describedby="result-detail">
+ <div class="result-cap"><p id="result-kicker"></p><h2 id="result-title"></h2></div>
+ <div class="result-body">
+  <p class="result-route" id="result-route"></p>
+  <div class="result-info"><span id="result-count"></span><span id="result-time"></span></div>
+  <p class="result-detail" id="result-detail"></p><p class="result-tip" id="result-tip"></p>
+  <div class="result-actions"><button class="accent" id="result-primary" type="button" autofocus></button><button id="result-other" type="button"></button></div>
+ </div>
+</dialog>
 <noscript><p>遊ぶにはブラウザーのJavaScriptを有効にしてください。</p></noscript>
 <script src="./engine.js?v=rail4-story"></script>
-<script src="./rail-title.js?v=story1"></script>
+<script src="./rail-title.js?v=finish1"></script>
+<script src="./rail-audio.js?v=finish1"></script>
 <script>
 (() => {
 "use strict";
@@ -192,9 +226,42 @@ const stageNames=["01　はじめて","02　すれ違い","03　交代便","04�
 const compactBrief=["青い01便を、右の星見駅へ届けよう。","2便を反対側の駅へ。片方は待避線へ。","上の待避線と本線を使い、4便を反対側の駅へ。","2便を高架の本線へ。締切は金02便が先。","長い待避線は先発が抜けてから。4便を届ける。","山側の待避線と谷の本線で4便を通す。","6便を指定の線で、締切までに届ける。"];
 let cleared=new Set();
 try{const t=JSON.parse(localStorage.getItem("aobee-star-rail-clears-v1"));if(Array.isArray(t))cleared=new Set(t.filter(x=>Number.isInteger(x)&&x>=0&&x<R.LEVELS.length));}catch{}
-const story=window.RailStory, chapterSize=7, saveKey="aobee-star-rail-journey-v1";
+const audio=window.RailAudio, result=$("rail-result"), story=window.RailStory, chapterSize=7, saveKey="aobee-star-rail-journey-v1";
 let game, previous=0, lastMode, lastQueue, lastDispatch, lastCount, view="title", shownChapter=0;
 const chapterOf=i=>Math.floor(i/chapterSize);
+let arrived=new Set();
+function bindSound(b){
+ b.textContent=audio.label();
+ b.onclick=()=>{audio.cycle();for(const el of document.querySelectorAll(".sound-switch"))el.textContent=audio.label();};
+}
+bindSound($("play-sound"));
+function closeResult(){if(result.open)result.close();}
+result.addEventListener("cancel",e=>e.preventDefault());
+function failTip(reason){
+ if(reason.includes("到着期限"))return "締切が近い便を先に。必要な線路を出発前に確認してみよう。";
+ if(reason.includes("向かい合い"))return "すれ違う2便は別の線に。運行表にボタンがある路線では片方を止めても大丈夫。";
+ if(reason.includes("追いつき"))return "先の列車が線路を抜けてから、次の便を通そう。";
+ if(reason.includes("通る便"))return "運行表の「本線／待避」を見て、手前の分岐を合わせよう。";
+ return "出発前に、行き先の駅と分岐を見比べてみよう。";
+}
+function showResult(s){
+ const won=s.mode==="won", final=s.index===R.LEVELS.length-1, endChapter=(s.index+1)%chapterSize===0;
+ result.dataset.result=s.mode;
+ $("result-kicker").textContent=won?(final?"運行記録 ／ 最終章":endChapter?"運行記録 ／ 第"+(chapterOf(s.index)+1)+"章 完了":"運行記録 ／ 到着報告"):"運行記録 ／ 停止報告";
+ $("result-title").textContent=won?(final?"夜明けの運行完了":endChapter?"章クリア！":"全便、到着！"):"運行を停止しました";
+ $("result-route").textContent="路線 "+String(s.index+1).padStart(2,"0")+" ／ "+s.level.title;
+ $("result-count").textContent="到着 "+s.deliveries+" / "+s.trains.length;
+ $("result-time").textContent="運行時間 "+s.time.toFixed(1)+" 秒";
+ $("result-detail").textContent=won?(final?"最後の連絡便まで、無事に送り届けたよ。":"この路線のクリアを記録したよ。") : s.reason;
+ $("result-tip").textContent=won?"":failTip(s.reason);
+ $("result-tip").hidden=won;
+ $("result-primary").textContent=won?(final?"結末を見る":"次の路線へ"):"もう一度";
+ $("result-other").textContent="路線を選ぶ";
+ result.showModal();
+ $("result-primary").focus({preventScroll:true});
+}
+$("result-primary").onclick=()=>{closeResult();$("go").click();};
+$("result-other").onclick=()=>{closeResult();openPicker(chapterOf(game.index));};
 let fromOld=0;while(cleared.has(fromOld)&&fromOld<R.LEVELS.length-1)fromOld++;
 let progress={next:fromOld,seen:[],started:cleared.size>0,done:false};
 try{
@@ -205,11 +272,14 @@ try{
 }catch{}
 const saveJourney=()=>{try{localStorage.setItem(saveKey,JSON.stringify(progress));}catch{}};
 function show(which){
+ closeResult();
  view=which;
  for(const [id,name] of [["rail-title","title"],["rail-story","story"],["rail-select","select"],["rail-play","game"]])$(id).hidden=which!==name;
+ if(which!=="game")audio.setScene("title");
 }
 function storyView(data,kicker,last,next){
  show("story");
+ $("rail-story").dataset.chapter=Math.max(0,story.chapters.indexOf(data));
  $("story-kicker").textContent=kicker;
  $("story-title").textContent=data.title.replace(/^第\d+章\s*/,"");
  let page=0;
@@ -223,7 +293,7 @@ function storyView(data,kicker,last,next){
  const finish=()=>{
   $("story-next").onclick=null;$("story-skip").onclick=null;next();
  };
- $("story-next").onclick=()=>{if(page+1===data.lines.length)finish();else{page++;render();}};
+ $("story-next").onclick=()=>{if(page+1===data.lines.length)finish();else{audio.play("click");page++;render();}};
  $("story-skip").onclick=finish;
  render();$("story-next").focus({preventScroll:true});
 }
@@ -245,22 +315,37 @@ function openTitle(){
   continueGame:()=>launch(progress.next),
   selectStage:openPicker,
   canContinue:progress.started||cleared.size>0,
+  clearedCount:cleared.size,
+  sound:bindSound,
  });
 }
-function openPicker(){
- const root=$("pick-routes");root.replaceChildren();
- story.chapters.forEach((chapter,ix)=>{
-  const title=document.createElement("h3");title.textContent="第"+(ix+1)+"章　"+chapter.title.replace(/^第\d+章\s*/,"");
-  const grid=document.createElement("div");grid.className="pick-grid";
-  for(let j=ix*chapterSize;j<Math.min((ix+1)*chapterSize,R.LEVELS.length);j++){
-   const button=document.createElement("button");button.type="button";button.dataset.start=j;
-   button.textContent=String(j+1);button.setAttribute("aria-label","路線 "+(j+1)+" "+R.LEVELS[j].title+(cleared.has(j)?" クリア済み":""));
-   if(cleared.has(j)){const mark=document.createElement("span");mark.textContent="✓";mark.setAttribute("aria-hidden","true");button.append(mark);}
-   button.onclick=()=>launch(j,{storyMode:false});grid.append(button);
+const chapterScenery=["","<g fill=\"none\" stroke=\"#c6def1\" stroke-linecap=\"round\" opacity=\".35\"><path d=\"M15 132q22-10 51-11m-35 20 59-16m219 20q30-14 65-16M2 282l40-8m257 18 48-9\"/></g><g transform=\"translate(337 153)\"><path d=\"M-4 3h4v48h-4zm-42 19h4v24h-4z\" fill=\"#23263a\"/><path d=\"M-2 5Q-15 24-44 24m42-14q19 23 51 27\" fill=\"none\" stroke=\"#36324b\" stroke-width=\"1.4\"/><path d=\"M-3 4l-22 3 7 5 15-5z\" fill=\"#ffc68d\"/><rect x=\"-7\" y=\"40\" width=\"11\" height=\"11\" rx=\"2\" fill=\"#513d53\"/><circle cx=\"-1\" cy=\"45\" r=\"2\" fill=\"#ffdb97\"/></g>","<path d=\"M255 186q67-58 165-37v69H255Z\" fill=\"#efab89\" opacity=\".24\"/><g transform=\"translate(363 159)\"><path d=\"M-3 5-59 12l-36 11 89-10Z\" fill=\"#ffeab8\" opacity=\".27\"/><path d=\"M-6 12-10 52H9L5 12Z\" fill=\"#58415a\" stroke=\"#302638\" stroke-width=\"1.5\"/><path d=\"M-7 28 7 24l1 7-16 4Z\" fill=\"#c18387\"/><path d=\"M-7 2 0-4 8 2v11H-7Z\" fill=\"#4b3950\"/><path d=\"M-4 4H5v6h-9z\" fill=\"#ffe39b\"/><path d=\"M-20 53q19-16 41 0Z\" fill=\"#3d3148\"/></g><g transform=\"translate(308 277)\"><path d=\"M-22 5h50l-8 7h-31zM3-18v23\" stroke=\"#262235\" stroke-width=\"2\" fill=\"#422c49\"/><path d=\"M0-16-14 3H0zm5 3v16h12z\" fill=\"#f3bb9d\"/><path d=\"M-33 16q29-2 67 1\" stroke=\"#efb79c\" fill=\"none\" stroke-opacity=\".5\"/></g>"];
+let pickerChapter=0;
+function openPicker(chapter){
+ if(Number.isInteger(chapter))pickerChapter=chapter;
+ const root=$("pick-routes");
+ function render(focus=false){
+  const ch=story.chapters[pickerChapter], start=pickerChapter*chapterSize;
+  const tabs=$("pick-chapters");tabs.replaceChildren();
+  for(let ix=0;ix<story.chapters.length;ix++){
+   const b=document.createElement("button");b.type="button";b.textContent="第"+(ix+1)+"章";
+   b.setAttribute("aria-pressed",ix===pickerChapter);b.dataset.chapter=ix;
+   b.onclick=()=>{audio.play("click");pickerChapter=ix;render(true);};tabs.append(b);
   }
-  root.append(title,grid);
- });
- show("select");root.querySelector("button")?.focus({preventScroll:true});
+  $("pick-chapter-name").textContent=ch.title.replace(/^第\d+章\s*/,"");
+  root.replaceChildren();
+  for(let j=start;j<Math.min(start+chapterSize,R.LEVELS.length);j++){
+   const stage=R.LEVELS[j],button=document.createElement("button"),stamp=document.createElement("span"), name=document.createElement("b");
+   button.type="button";button.dataset.start=j;button.className="route-ticket";
+   const num=String(j+1).padStart(2,"0"), done=cleared.has(j);
+   const badge=document.createElement("small");badge.textContent=done?"✓ クリア":stage.trains.length+"便";
+   stamp.textContent=num;name.textContent=stage.title;
+   button.append(stamp,name,badge);if(done)button.classList.add("cleared");
+   button.onclick=()=>{audio.play("click");launch(j,{storyMode:false});};root.append(button);
+  }
+  if(focus)tabs.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+ }
+ show("select");render(true);
 }
 $("pick-back").onclick=openTitle;
 $("back-title").onclick=openTitle;
@@ -298,7 +383,8 @@ function paintedTrack(e){
 }
 function drawRails(){
  const tracks=R.tracksFor(game.level);
- $("railMap").setAttribute("class","route-"+(game.index+1));
+ $("railMap").setAttribute("class","route-"+(game.index+1)+" chapter-"+chapterOf(game.index));
+ $("chapter-scenery").innerHTML=chapterScenery[chapterOf(game.index)];
  const sections=game.level.edges.map(id=>paintedTrack(tracks[id]));
  $("trackLines").innerHTML=["ballast","ties","rails"].map(layer=>sections.map(v=>v[layer]).join("")).join("");
  $("spurTag").hidden=game.index!==0;
@@ -375,7 +461,11 @@ function hud(){
  if(s.level.signals)$("clock").textContent="経過 "+Math.floor(s.time)+"秒"; else $("clock").textContent="";
  let clock=s.mode==="ready"?"運行前":s.mode==="paused"?"一時停止":s.mode==="lost"?"運行停止":s.mode==="won"?"運行完了":pending&&pending.start>s.time?"次便 "+Math.ceil(pending.start-s.time)+"秒":"運行中";
  if(lastDispatch!==clock){$("dispatch").textContent=clock;lastDispatch=clock}
- if(lastCount!==s.deliveries){$("count").textContent="到着 "+s.deliveries+" / "+s.trains.length;lastCount=s.deliveries}
+ if(lastCount!==s.deliveries){
+  $("count").textContent="到着 "+s.deliveries+" / "+s.trains.length;
+  $("arrival-fill").style.transform="scaleX("+s.deliveries/s.trains.length+")";
+  lastCount=s.deliveries;
+ }
  let queue=s.trains.map(t=>[t.id,t.status,t.held]);
  const q=JSON.stringify([queue,s.mode==="lost"||s.mode==="won"]);
  if(lastQueue!==q){
@@ -384,12 +474,16 @@ function hud(){
    const state=t.status==="arrived"?"✓着":t.status==="moving"?"走行":t.held?"停止":"待機";
    const stop=s.level.signals?'<button class="signal '+(t.held?'red':'')+'" data-signal="'+t.id+'" type="button" '+(t.status!=="waiting"||s.mode==="lost"||s.mode==="won"?'disabled':'')+' aria-label="列車 '+t.id+' '+(t.held?'発車許可':'止める')+'">'+(t.held?'発車':'止める')+'</button>':'';
    const info=(t.from==="east"?"星→西":t.to==="spur"?"西→庫":"西→星")+' '+(t.needs?(t.needs==="side"?"待避":"本線"):"");
-   return '<li class="'+(t.from==="east"?"w ":"")+(t.status==="arrived"?"done":"")+(t.held?' held':'')+'"><div class="train-info"><b>'+t.id+'</b><span>'+info+'</span></div><span class="status">'+state+(t.by?' 締'+t.by+'秒':'')+'</span>'+stop+'</li>';
+   const nowArrived=t.status==="arrived"&&!arrived.has(t.id);
+   if(nowArrived)arrived.add(t.id);
+   return '<li class="'+(nowArrived?"just-arrived ":"")+(t.from==="east"?"w ":"")+(t.status==="arrived"?"done":"")+(t.held?' held':'')+'"><div class="train-info"><b>'+t.id+'</b><span>'+info+'</span></div><span class="status">'+state+(t.by?' 締'+t.by+'秒':'')+'</span>'+stop+'</li>';
   }).join("");
   if(old){const b=$("queue").querySelector('[data-signal="'+old+'"]');if(b&&!b.disabled)b.focus({preventScroll:true});}
   lastQueue=q;
  }
  if(lastMode!==s.mode){
+   $("rail-play").dataset.mode=s.mode;
+   audio.setScene("game",chapterOf(s.index),s.mode!=="paused"&&s.mode!=="won"&&s.mode!=="lost");
    if(s.mode==="won"){
     if(!cleared.has(s.index)){cleared.add(s.index);try{localStorage.setItem("aobee-star-rail-clears-v1",JSON.stringify([...cleared]));}catch{}drawTour();}
     if(s.index===R.LEVELS.length-1)progress.done=true;
@@ -400,9 +494,11 @@ function hud(){
    $("go").textContent=({ready:"出発する",running:"一時停止",paused:"運行を再開",lost:"もう一度",won:s.index<R.LEVELS.length-1?"次の路線へ":"結末を見る"})[s.mode];
    for(const b of Object.values(sw))b.disabled=s.mode==="won"||s.mode==="lost";
    lastMode=s.mode;
+   if(s.mode==="won"||s.mode==="lost"){audio.play(s.mode==="won"?"clear":"fail");showResult(s);}
  }
 }
 function load(i,breakFocus=false){
+ closeResult();arrived=new Set();
  game=R.create(i);lastMode=lastQueue=lastDispatch=lastCount=undefined;
  $("levelName").textContent=game.level.title;
  const purpose=document.createElement("b");purpose.className="mission-kicker";purpose.textContent="目的";
@@ -414,17 +510,18 @@ function drawTrains(){
  const visible=game.trains.filter(t=>t.status==="moving"||(t.status==="waiting"&&t.start===0&&!t.held));
  $("trainSprites").innerHTML=visible.map(sprite).join("");
 }
-function toggle(n){R.toggle(game,n);drawSwitches();if(game.index===0&&game.mode==="ready")$("callout").textContent=hint(game);}
+function toggle(n){const before=game.switches[n];R.toggle(game,n);if(before===game.switches[n])return;
+ audio.play("points");drawSwitches();sw[n].classList.remove("points");void sw[n].offsetWidth;sw[n].classList.add("points");if(game.index===0&&game.mode==="ready")$("callout").textContent=hint(game);}
 for(const [n,b] of Object.entries(sw))b.addEventListener("click",()=>toggle(n));
 $("tour").addEventListener("click",e=>{const b=e.target.closest("[data-stage]");if(b)load(+b.dataset.stage,true)});
-$("queue").addEventListener("click",e=>{const b=e.target.closest("[data-signal]");if(b&&R.hold(game,b.dataset.signal))hud();});
+$("queue").addEventListener("click",e=>{const b=e.target.closest("[data-signal]");if(b&&R.hold(game,b.dataset.signal)){audio.play(game.trains.find(t=>t.id===b.dataset.signal)?.held?"hold":"release");hud();}});
 $("reset").addEventListener("click",()=>load(game.index,true));
 $("go").addEventListener("click",()=>{
  switch(game.mode){
- case "ready":R.start(game);break;
+ case "ready":R.start(game);audio.play("depart");break;
  case "running":game.mode="paused";break;
  case "paused":game.mode="running";break;
- case "lost":load(game.index);break;
+ case "lost":load(game.index,true);break;
  case "won":
    if(game.index===R.LEVELS.length-1)storyView(story.ending,"エピローグ","タイトルへ",openTitle);
    else launch(game.index+1);
@@ -439,7 +536,11 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&view==="game"&&game?.mode==="running"){game.mode="paused";hud();}});
 function frame(now){
  const delta=Math.min(.06,Math.max(0,(now-previous)/1000));previous=now;
- if(view==="game"&&game?.mode==="running"){R.step(game,delta);drawTrains();hud();}
+ if(view==="game"&&game?.mode==="running"){
+  const delivered=game.deliveries;R.step(game,delta);
+  if(game.mode==="running"&&game.deliveries>delivered)audio.play("arrive");
+  drawTrains();hud();
+ }
  requestAnimationFrame(frame);
 }
 openTitle();
