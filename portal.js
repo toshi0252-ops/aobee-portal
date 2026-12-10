@@ -1,9 +1,11 @@
 "use strict";
 /* AOBEE GAMES ポータル（C案デザイン）
    作品データは1作品1オブジェクトに統合（旧 games/details の位置対応は廃止）。
-   作品追加時は GAMES に1件足すだけ。マップ掲載は AREAS の ids へ id を追加。 */
+   作品追加時は GAMES に1件足すだけ。マップ掲載は AREAS の ids へ id を追加。
+   わるびー主演作は hero:"warubee" を付けるだけで、わるびーコーナーと
+   ライブラリの「わるびー主演」絞り込みに自動で入る（コーナーは動的生成）。 */
 const GAMES=[
-{id:"night-workshop", name:"わるびーの夜の工房", alias:"ワルビー わるびー 夜の工房 よるのこうぼう 潜入 ステルス WARUBEE NIGHT WORKSHOP", cat:"アクション", feat:"わるびー初主演 · 全5章30面", desc:"町の灯りが消えた夜。わるびーが、音コマとしのび足を使って、見張りロボのいる工房へ。入門から始めて、歯車を集めて脱出しよう。", controls:"スマホ：方向ボタン・音コマ / PC：矢印・Shift・E", url:"games/night-workshop/", img:"assets/title-covers/warubee-night-workshop.jpg", flag:"NEW"},
+{id:"night-workshop", name:"わるびーの夜の工房", alias:"ワルビー わるびー 夜の工房 よるのこうぼう 潜入 ステルス WARUBEE NIGHT WORKSHOP", cat:"アクション", feat:"わるびー初主演 · 全5章30面", desc:"町の灯りが消えた夜。わるびーが、音コマとしのび足を使って、見張りロボのいる工房へ。入門から始めて、歯車を集めて脱出しよう。", controls:"スマホ：方向ボタン・音コマ / PC：矢印・Shift・E", url:"games/night-workshop/", img:"assets/title-covers/warubee-night-workshop.jpg", flag:"NEW", hero:"warubee"},
 {id:"city", name:"AOBEE CITY", alias:"シティ シティー あおびーシティ", cat:"街づくり", feat:"8シナリオ · 災害・交通・観光", desc:"8つのシナリオから街を選び、道路・住宅・産業・公共施設を整備。火災や地震、沿岸都市では津波への備えも街の未来を左右する。", controls:"スマホ・PC：タップ／クリックで建設・整備", url:"games/aobee_city.html", img:"games/aobee_city_title.webp?v=211", flag:"NEW"},
 {id:"adventure", name:"あおびーの冒険", cat:"アクション", feat:"迷宮探索", desc:"敵も一緒に動くターン制の迷宮探索。食料・装備を使いながら、階段を探して次のフロアへ。", controls:"スマホ：方向ボタン / PC：画面の案内", url:"games/aobee_adventure_v641_portal.html?v=recap1", img:"assets/title-covers/adventure.jpg?v=official20261030"},
 {id:"farm", name:"あおびー牧場", cat:"くらし", feat:"のんびり育成", desc:"畑を耕し、種をまき、水をやって収穫。住人との交流や動物のお世話も楽しめる牧場。", controls:"スマホ：マップをタップ / PC：矢印・WASD", url:"games/aobee_farm_v48_soil_water.html?v=ui49", img:"assets/title-covers/farm.jpg?v=official20261030"},
@@ -31,7 +33,6 @@ const GAMES=[
 const byId={}; GAMES.forEach(g=>byId[g.id]=g);
 
 const FEATURED=[
-{id:"night-workshop",tag:"今夜は、ぼくに任せて。",long:"明かりの消えた町を救うのは、わるびー。音コマで見張りを引きつけ、赤い視界をかわして工房の奥へ。入門付き、全5章・30ステージの潜入アクション。"},
 {id:"city",tag:"この街を、育てよう。",long:"8つのシナリオから街を選び、道路・住宅・産業・公共施設を整備。火災や地震、沿岸都市では津波への備えも街の未来を左右する、ポータルの看板都市開発シム。"},
 {id:"srpg",tag:"世界を、回し直せ！",long:"止まった世界をめぐる戦記。12機の仲間を育て、改造して出撃させるスパロボ風SLG。全36面（1周27面）、分岐ルートと合体攻撃、クリア後の後日談EXも収録。"},
 {id:"grand",tag:"歯車を、取りもどせ！",long:"止まってしまった村の大歯車と、消えた7つの星歯を取りもどす長編RPG。全14章、釣り・レース・星集めのミニゲームや、てき＆なかま図鑑のコレクションも。"}
@@ -105,7 +106,19 @@ document.getElementById("mapBoard").innerHTML=AREAS.map((a,i)=>`<section class="
 
 function libCardHTML(g){const flag=g.flag?`<span class="lib-flag">${g.flag}</span>`:"";return `<a class="lib-card" href="${g.url}" target="_blank" rel="noopener" aria-label="${g.name}を遊ぶ（別タブで開きます）"><div class="lib-cover"><img src="${g.img}" alt="${g.name}のタイトルイラスト" loading="lazy"></div><div class="lib-body"><span class="lib-cat">${g.cat}</span>${flag}<span class="lib-name">${g.name}</span><p class="lib-feat">${g.feat}</p><p class="lib-desc">${g.desc}</p><span class="lib-ctrl">${g.controls}</span><span class="lib-go">あそぶ ↗</span></div></a>`}
 const grid=document.getElementById("grid"),search=document.getElementById("search");
-function renderGrid(){const term=search.value.trim().toLocaleLowerCase();const vis=GAMES.filter(g=>!term||(g.name+" "+g.cat+" "+g.feat+" "+g.desc+" "+g.controls+" "+(g.alias||"")).toLocaleLowerCase().includes(term));grid.innerHTML=vis.map(libCardHTML).join("");document.getElementById("count").textContent=`${vis.length} / ${GAMES.length} 作品`;document.getElementById("empty").hidden=vis.length!==0}
+/* わるびーコーナー: hero:"warubee" の作品だけを動的に並べる。件数もここから出す。 */
+const warubeeGames=GAMES.filter(g=>g.hero==="warubee");
+const warubeeGrid=document.getElementById("warubeeGrid");
+if(warubeeGrid)warubeeGrid.innerHTML=warubeeGames.map(libCardHTML).join("");
+const warubeeCount=document.getElementById("warubeeCount");
+if(warubeeCount)warubeeCount.textContent=`わるびー主演、全${warubeeGames.length}作品`;
+/* ライブラリ絞り込み（主演チップ）。検索語と併用できる。 */
+let heroFilter="all";
+document.querySelectorAll("[data-hero]").forEach(b=>{
+  if(b.dataset.hero==="warubee")b.textContent=`わるびー主演（${warubeeGames.length}）`;
+  b.addEventListener("click",()=>{heroFilter=b.dataset.hero;document.querySelectorAll("[data-hero]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderGrid();});
+});
+function renderGrid(){const term=search.value.trim().toLocaleLowerCase();const vis=GAMES.filter(g=>(heroFilter==="all"||g.hero===heroFilter)&&(!term||(g.name+" "+g.cat+" "+g.feat+" "+g.desc+" "+g.controls+" "+(g.alias||"")).toLocaleLowerCase().includes(term)));grid.innerHTML=vis.map(libCardHTML).join("");document.getElementById("count").textContent=`${vis.length} / ${GAMES.length} 作品`;document.getElementById("empty").hidden=vis.length!==0}
 search.addEventListener("input",renderGrid);renderGrid();
 
 document.getElementById("footCount").textContent=`© 2026 AOBEE GAMES · 全${GAMES.length}作品`;
