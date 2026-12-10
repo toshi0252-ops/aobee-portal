@@ -3,10 +3,10 @@
 const M=globalThis.MoonHeist,$=id=>document.getElementById(id),canvas=$("field"),ctx=canvas.getContext("2d"),dlg=$("modal");
 const U=40,CW=M.W*U,CH=M.H*U,store="aobee-moon-heist-v2";
 const keys=new Set(),fine=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let s, tileArt, pointer=null, joy=[0,0], dash=false,last=0,paused=false,clickAfter=()=>{},sound=true,ac,musicGain,lastBeat=-1, sparks=[],lastHud="",progress=[];
+let s, tileArt, pointer=null, joy=[0,0], dash=false,last=0,paused=false,clickAfter=()=>{},cancelAfter=()=>{},storySeen=false,sound=true,ac,musicGain,lastBeat=-1, sparks=[],lastHud="",progress=[];
 try{const current=localStorage.getItem(store),o=JSON.parse(current||localStorage.getItem("aobee-moon-heist-v1")||"{}");
- if(Array.isArray(o?.progress))progress=o.progress.slice(0,current?M.layouts.length:1);sound=o?.sound!==false;}catch{}
-function save(){try{localStorage.setItem(store,JSON.stringify({progress,sound}));}catch{}}
+ if(Array.isArray(o?.progress))progress=o.progress.slice(0,current?M.layouts.length:1);sound=o?.sound!==false;storySeen=o?.storySeen===true||progress.some(Boolean);}catch{}
+function save(){try{localStorage.setItem(store,JSON.stringify({progress,sound,storySeen}));}catch{}}
 // A sparse four-bar original motif, with the bass changing by stage.
 const melody=[62,-1,69,65,-1,67,60,-1,62,-1,70,69,-1,65,64,-1,58,-1,65,62,-1,67,65,-1,57,-1,64,67,-1,65,61,-1];
 const pulses=[.34,.32,.29,.28,.25], bass=[38,38,34,33];
@@ -122,15 +122,41 @@ function hud(){
  $("det").textContent=s.shadow?"影の中":s.gridLit?"警報床":s.lit?"探照灯":"警戒";$("dash").classList.toggle("cool",cd);$("cool").textContent=cd?s.cool.toFixed(1)+" 秒":"READY";
  $("guide").classList.toggle("shade",s.shadow);$("guide").textContent=n===s.crystals.length?"出口が開いた！ 緑の扉へ。":s.level.hint;
 }
-function dialog({tag,title,body,action,run,list=false,back="タイトル",backRun=showTitle}){
- $("kicker").textContent=tag;$("heading").textContent=title;$("detail").textContent=body;$("accept").hidden=list;$("accept").textContent=action||"進む";$("back").textContent=back;
- const p=$("pick");p.hidden=!list;if(!list)p.replaceChildren();
- clickAfter=run||(()=>{});$("back").onclick=()=>{dlg.close();backRun();};
- if(!dlg.open)dlg.showModal();
- (list?$("back"):$("accept")).focus({preventScroll:true});
+function panelCards(cards){
+ const panel=$("extra");panel.replaceChildren();panel.hidden=!cards?.length;
+ for(const [mark,title,copy] of cards||[]){
+  const card=document.createElement("div"),icon=document.createElement("span"),text=document.createElement("div"),head=document.createElement("b"),body=document.createElement("p");
+  card.className="guide-card";card.dataset.mark=mark;icon.className="guide-icon";icon.textContent=mark;icon.setAttribute("aria-hidden","true");
+  head.textContent=title;body.textContent=copy;text.append(head,body);card.append(icon,text);panel.append(card);
+ }
+}
+function dialog({tag,title,body,action,run,list=false,cards,showHow,back="タイトル",backRun=showTitle,cancelRun=backRun}){
+ $("kicker").textContent=tag;$("heading").textContent=title;$("detail").textContent=body||"";$("detail").hidden=!body;$("accept").hidden=list||!run;$("accept").textContent=action||"進む";$("back").textContent=back;
+ const p=$("pick");p.hidden=!list;if(!list)p.replaceChildren();panelCards(cards);
+ $("modal-how").hidden=!showHow;$("outactions").classList.toggle("with-how",!!showHow);
+ $("modal-how").onclick=showHow?()=>showHow():null;
+ clickAfter=run||(()=>{});cancelAfter=cancelRun;$("back").onclick=()=>{dlg.close();backRun();};
+ if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+ (list||!run?$("back"):$("accept")).focus({preventScroll:true});
 }
 $("accept").onclick=()=>{dlg.close();clickAfter();};
-dlg.addEventListener("cancel",e=>{e.preventDefault();if(paused){dlg.close();paused=false;}else{dlg.close();showTitle();}});
+dlg.addEventListener("cancel",e=>{e.preventDefault();dlg.close();cancelAfter();});
+function story(fromPlay=false){
+ const back=()=>{$(fromPlay?"play":"story").focus({preventScroll:true});};
+ dialog({tag:"PROLOGUE ／ 月のない夜",title:"月を、ひと晩だけ。",cards:[
+  ["☾","月明かりは、だれのもの？","「毎晩タダで空に出てるんだ。ひと晩くらい、ぼくのでもいいよね」わるびーは空っぽのびんを手に取った。"],
+  ["◆","夜の番人の見回り","この町の月は、五つの場所に落ちたかけらで輝いている。夜の番人は庭から鐘楼まで、探照灯でかけらを守っている。"],
+  ["↗","鐘が鳴る前に","かけらをひとつ取るたび、帰り道の明かりが消えていく。わるびーはそれに気づかず、最初の庭へ忍び込んだ。"]
+ ],action:fromPlay?"月光の庭へ":null,run:fromPlay?()=>{storySeen=true;save();start(0);}:null,back:"タイトル",backRun:back});
+}
+function how(fromPause=false){
+ const back=fromPause?pauseDialog:()=>$("how").focus({preventScroll:true});
+ dialog({tag:"HOW TO PLAY",title:"月泥棒の遊び方",cards:[
+  ["◆","かけらを全部集める","スティックで移動して、光るかけらに触れよう。全部集めると扉が緑になる。そこまで逃げたらクリア。"],
+  ["!","光を避けて、影で待つ","黄色の探照灯と赤い警報床は危険。警戒ゲージが満タンになると失敗。紫の「影」で待つと安全に下がる。"],
+  ["↗","短い隙はダッシュ","赤い線が消えたら進む。橙の線は赤に戻る合図。ダッシュが READY なら一気に抜けられる。PC：矢印キー／WASDで移動、Spaceでダッシュ。"]
+ ],back:fromPause?"一時停止に戻る":"タイトル",backRun:back});
+}
 function showTitle(){
  quietMusic(true);clearInput();paused=false;s=undefined;$("title").hidden=false;updateTitle();$("game").hidden=true;$("play").focus({preventScroll:true});
 }
@@ -139,11 +165,11 @@ function start(i){
  $("title").hidden=true;$("game").hidden=false;$("stage").textContent=s.level.name;$("code").textContent=s.level.subtitle;
  frameArt();hud();
  const intros=[
- "庭の奥に、月のかけらが落ちている。探照灯を避けて集めたら、緑に変わった扉から抜けよう。",
- "庭の番人が鐘を鳴らした。回廊の赤い警報床が消えたら前へ。紫の影なら落ち着いて待てる。",
- "屋上には短くしか消えない警報床がある。赤が消える瞬間に、ダッシュで駆け抜けよう。",
- "金庫には二つの警報床。床ごとに赤が消えるタイミングが違う。影から一列ずつ見極めよう。",
- "かけらが集まるたび、月が欠けていく。最後の明かりを追い、夜明けの鐘が鳴る前に屋上へ。"
+ "はじめのびんはまだ空っぽ。わるびーは、庭を横切る黄色い光をやり過ごして、最初のかけらに手を伸ばした。",
+ "庭の奥で、番人の鐘が鳴った。回廊の床が赤く染まる。わるびーは紫の影に滑り込み、赤い線が消えるのを待った。",
+ "屋上に出ると、下の町から明かりがひとつ消えた。「……いまの、ぼくが取ったから？」立ち止まる間にも、床の赤い線が戻ってくる。",
+ "金庫の中で、びんの光が小さくなった。かけらは集めたのに、帰り道の目印だった塔がもう見えない。",
+ "最後のかけらは鐘楼の向こう。これを取れば月はぼくのもの。でも真っ暗な町に、どうやって帰ればいい？"
  ];
  dialog({tag:s.level.subtitle,title:s.level.name,body:intros[i],action:"潜入する",run:()=>{M.start(s);$("pause").focus({preventScroll:true});}});
 }
@@ -154,7 +180,7 @@ function result(){
  const best=progress[s.i],time=+s.time.toFixed(2),perfect=s.peak<.10,personal=!best||time<best.time;
  progress[s.i]={time:personal?time:best.time,perfect:perfect||!!best?.perfect};save();
  const final=s.i===M.layouts.length-1;
- dialog({tag:perfect?"見つからずに脱出 ／ PERFECT":"月のかけら 奪取成功",title:final?"月を、いただいた！":"脱出成功！",body:(final?"月が消えたら、帰り道まで真っ暗だ。わるびーは月を空に返し、光をひと粒だけポケットにしまった。":"次の逃げ道が開いた。")+"　"+time.toFixed(1)+" 秒"+(personal?" ／ 自己ベスト":"")+"。",action:final?"ステージ選択":"次のステージ",run:()=>final?picker():start(s.i+1)});
+ dialog({tag:perfect?"見つからずに脱出 ／ PERFECT":"月のかけら 奪取成功",title:final?"月は、みんなの帰り道。":"脱出成功！",body:(final?"わるびーがびんのふたを開けると、かけらは空で月に戻った。帰り道の石畳がひとつずつ光る。「明日も貸してね。空に置いたままでいいから」":"次の逃げ道が開いた。")+"　"+time.toFixed(1)+" 秒"+(personal?" ／ 自己ベスト":"")+"。",action:final?"ステージ選択":"次のステージ",run:()=>final?picker():start(s.i+1)});
 }
 function picker(){
  const p=$("pick");p.replaceChildren();
@@ -168,7 +194,11 @@ function picker(){
 }
 function pause(){
  if(s?.state!=="running"||paused||dlg.open)return;paused=true;quietMusic(true);clearInput();
- dialog({tag:"PAUSE",title:"一時停止",body:"スティック／矢印キーで移動。ダッシュボタン／Spaceで短く加速。",action:"再開",run:()=>{paused=false;},back:"タイトル"});
+ pauseDialog();
+}
+function resume(){paused=false;$("pause").focus({preventScroll:true});}
+function pauseDialog(){
+ dialog({tag:"PAUSE",title:"一時停止",body:"ここでひと休み。再開するまで、光もタイマーも止まってるよ。",action:"再開",run:resume,back:"タイトル",cancelRun:resume,showHow:()=>how(true)});
 }
 function nextStage(){const i=M.layouts.findIndex((_,idx)=>!progress[idx]);return i<0?0:i;}
 function updateTitle(){
@@ -178,7 +208,7 @@ function updateTitle(){
 }
 function soundLabel(){$("mute").textContent=sound?"音 ON":"音 OFF";$("mute").setAttribute("aria-pressed",sound);}
 $("mute").onclick=()=>{sound=!sound;soundLabel();save();if(sound)cue("dash");else quietMusic(true);};
-soundLabel();$("pause").onclick=pause;updateTitle();$("play").onclick=()=>start(nextStage());$("select").onclick=picker;
+soundLabel();$("pause").onclick=pause;updateTitle();$("play").onclick=()=>!storySeen&&nextStage()===0?story(true):start(nextStage());$("select").onclick=picker;$("story").onclick=()=>story();$("how").onclick=()=>how();
 const map={ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right",ArrowUp:"up",w:"up",ArrowDown:"down",s:"down"};
 function clearInput(){keys.clear();dash=false;if(pointer!==null){const id=pointer;pointer=null;if($("pad").hasPointerCapture(id))$("pad").releasePointerCapture(id);}joy=[0,0];$("knob").style.transform="none";}
 function stick(e){
@@ -215,4 +245,5 @@ function loop(now){
 }
 requestAnimationFrame(loop);
 })();
+
 
