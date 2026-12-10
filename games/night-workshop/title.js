@@ -40,6 +40,48 @@
     if(canContinue)action('つづきから',true,continueGame);
     action(canContinue?'はじめから':'潜入をはじめる',!canContinue,start);
     action('入門をあそぶ',false,training);
+    const guideButton=el('button','nw-title-btn','遊び方');
+    guideButton.type='button';
+    guideButton.setAttribute('aria-haspopup','dialog');
+    actions.append(guideButton);
+    if(canContinue)actions.classList.add('nw-title-actions--resume');
+
+    const guide=el('dialog','nw-guide');
+    guide.setAttribute('aria-labelledby','nw-guide-heading');
+    const guideHead=el('div','nw-guide-head');
+    guideHead.append(el('p','nw-guide-kicker','MIDNIGHT FIELD GUIDE'));
+    const guideHeading=el('h2','nw-guide-heading','遊び方');
+    guideHeading.id='nw-guide-heading';
+    guideHead.append(guideHeading,el('p','nw-guide-summary','星の歯車をすべて取り、緑に変わった出口へ。見張りとは戦わずに進もう。'));
+    const list=el('ol','nw-guide-list');
+    for(const [icon,tint,label,detail] of [
+      ['↔','move','移動','方向ボタンをタップ。長押しで連続移動。PCは矢印キーかWASD。'],
+      ['!','watch','赤い光をよける','赤い範囲は見張りの視界。中にいると見つかり度が上がるので、壁の陰へ。'],
+      ['≋','steel','鉄板はしのび足','青い鉄板を普通に歩くと、足音で見張りを呼んでしまう。「しのび足」をオンにすると静かに通れる。PCはShiftを押しながら移動。'],
+      ['◎','lure','音コマで別の方向へ','「音コマ」を押して離れた床をタップ。音が届くと見張りがそちらへ向かう。使える数は画面のボタンに表示。PCはEで構えて床をクリック。']
+    ]){
+      const item=el('li','nw-guide-row');
+      const badge=el('span','nw-guide-icon nw-guide-icon--'+tint,icon);
+      badge.setAttribute('aria-hidden','true');
+      const copy=el('div','nw-guide-copy');
+      copy.append(el('strong','',label),el('p','',detail));
+      item.append(badge,copy);
+      list.append(item);
+    }
+    const guideActions=el('div','nw-guide-actions');
+    const close=el('button','nw-title-btn','閉じる');
+    close.type='button';
+    close.autofocus=true;
+    close.addEventListener('click',()=>guide.close());
+    guideActions.append(close);
+    if(typeof training==='function'){
+      const lesson=el('button','nw-title-btn nw-title-btn--main','入門をあそぶ');
+      lesson.type='button';
+      lesson.addEventListener('click',()=>{guide.close();training();});
+      guideActions.append(lesson);
+    }
+    guide.append(guideHead,list,guideActions);
+    guideButton.addEventListener('click',()=>{guide.showModal();guide.scrollTop=0;close.focus({preventScroll:true});});
     panel.append(motif,heading,subheading,slogan,genre,actions);
     showcase.append(keyArt,panel);
     const bottom=el('div','nw-title-bottom');
@@ -57,7 +99,7 @@
       });
       render();bottom.append(sound);
     }
-    frame.append(top,showcase,bottom);
+    frame.append(top,showcase,bottom,guide);
     container.classList.add('nw-title');
     container.replaceChildren(frame);
     return frame;
