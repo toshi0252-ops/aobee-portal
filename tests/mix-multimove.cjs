@@ -46,16 +46,26 @@ const sim=new Function(`
 `)();
 const pack={};vm.runInNewContext(readFileSync(folder+"mix/practice-multimove.js","utf8"),pack);
 const specs=JSON.parse(readFileSync(fixture,"utf8"));
+assert.equal(pack.MIX_PRACTICE_MULTIMOVE.length,specs.length);
+assert.equal(new Set(specs.map(s=>s.puzzle.id)).size,specs.length);
+const {canonical}=require("../scripts/generate-mix-practice.cjs");
+assert.equal(new Set(specs.map(({puzzle:p})=>canonical(p.cols,p.queue[0]))).size,specs.length,"No mirrored/recolored duplicates");
+assert(specs.every(({puzzle:p},i)=>i===0||p.tier>=specs[i-1].puzzle.tier));
 for(const {puzzle:p,solution} of specs){
  const published=pack.MIX_PRACTICE_MULTIMOVE.find(t=>t.id===p.id);assert.equal(JSON.stringify(published),JSON.stringify(p));
- let states=[{cols:p.cols,g:[0,0,0,0]}],max=[];
- for(const pair of p.queue){
+ let states=[{cols:p.cols,g:[0,0,0,0]}],max=[];const winningFirst=new Set();
+ for(const [step,pair] of p.queue.entries()){
   let peak=0;const next=new Map();
   for(const s of states)for(const landing of sim.scan(s,pair)){
    const n=sim.finish(s,landing);
    peak=Math.max(peak,n.flow);
    const key=JSON.stringify([n.cols,n.g]);
-   if(!next.has(key))next.set(key,n);
+   const first=step===0?[key]:s.first;
+   if(step===p.queue.length-1&&n.flow>=p.flow) for(const f of first)winningFirst.add(f);
+   if(step+1<p.queue.length){
+    if(!next.has(key))next.set(key,{...n,first:new Set()});
+    for(const f of first)next.get(key).first.add(f);
+   }
   }
   states=[...next.values()];max.push(peak);
  }
@@ -68,5 +78,5 @@ for(const {puzzle:p,solution} of specs){
   assert(place,p.id+": witness move not reachable "+i);
   exact=sim.finish(exact,place);assert.equal(exact.flow,f,p.id+": witness at "+i);
  }
- assert(exact.flow>=p.flow);console.log(p.id,max.join(" → ")+"; checked all reachable landings, rotations and MIX");
+ assert(exact.flow>=p.flow);console.log(p.id,max.join(" → ")+"; valid first states: "+winningFirst.size);
 }
