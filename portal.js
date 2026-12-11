@@ -8,6 +8,9 @@ const GAMES=[
 {id:"night-workshop", name:"わるびーの夜の工房", alias:"ワルビー わるびー 夜の工房 よるのこうぼう 潜入 ステルス WARUBEE NIGHT WORKSHOP", cat:"アクション", feat:"わるびー初主演 · 全5章30面", desc:"町の灯りが消えた夜。わるびーが、音コマとしのび足を使って、見張りロボのいる工房へ。入門から始めて、歯車を集めて脱出しよう。", controls:"スマホ：方向ボタン・音コマ / PC：矢印・Shift・E", url:"games/night-workshop/", img:"assets/title-covers/warubee-night-workshop.jpg", flag:"NEW", hero:"warubee"},
 {"id":"star-rail","name":"わるびー星空鉄道","alias":"ワルビー わるびー ほしぞらてつどう スター レール 鉄道パズル 電車 WARUBEE STAR RAIL","cat":"パズル","feat":"全3章・21路線 · 1路線から遊べる","desc":"分岐を切り替え、夜行便を指定の駅へ。後半はすれ違いと発車の順番も考えよう。","controls":"スマホ・PC：分岐をタップ／クリック","url":"games/star-rail/","img":"assets/title-covers/warubee-star-rail.svg","flag":"NEW","hero":"warubee"},
 {"id":"moon-heist","name":"わるびーの月泥棒","alias":"ワルビー わるびー つきどろぼう 月どろぼう 月泥棒 潜入 ステルス WARUBEE MOON HEIST","cat":"アクション","feat":"全5面 · 光と影の潜入","desc":"月のかけらを集めて脱出。探照灯を避け、赤い警報床が消える瞬間を影で待とう。","controls":"スマホ：スティック・ダッシュ / PC：矢印・Space","url":"games/moon-heist/","img":"assets/title-covers/warubee-moon-heist.svg","flag":"NEW","hero":"warubee"},
+{"id":"warubee-dash","name":"わるびーの逆走ダッシュ","alias":"ワルビー わるびー 逆走ダッシュ ぎゃくそう ダッシュ 逃走 ランナー WARUBEE DASH","cat":"アクション","feat":"75秒・逃走ランナー","desc":"星の歯車を盗んだわるびーが、あおびーから75秒逃げ切る3レーンナー。星を取るほど追手が加速する、欲張り厳禁の逃走劇。","controls":"スマホ：スワイプ・ボタン / PC：矢印キー","url":"games/warubee-dash.html","img":"assets/title-covers/warubee-dash.svg","flag":"NEW","hero":"warubee"},
+{"id":"warubee-sabotage","name":"わるびーのサボタージュ","alias":"ワルビー わるびー サボタージュ 見極め タップ 不良品 WARUBEE SABOTAGE","cat":"アクション","feat":"60秒・見極めタップ","desc":"星まつりの前夜、ベルトコンベアを流れる歯車から不良品だけを弾く60秒の見極めタップ。良品を3回弾くと捕まる。","controls":"スマホ・PC：タップ / クリック","url":"games/warubee-sabotage.html","img":"assets/title-covers/warubee-sabotage.svg","flag":"NEW","hero":"warubee"},
+{"id":"warubee-circuit","name":"わるびーのひみつ回路","alias":"ワルビー わるびー ひみつ回路 かいろ 歯車 パズル WARUBEE CIRCUIT","cat":"パズル","feat":"全12ステージ・歯車回路パズル","desc":"歯車を回して電源から星ランプへ回転を伝える回路パズル。全12ステージ、複数ランプと固定歯車の仕掛けあり。枝道は囮なので全部光らせる必要はない。","controls":"スマホ・PC：タップ / クリック","url":"games/warubee-circuit.html","img":"assets/title-covers/warubee-circuit.svg","flag":"NEW","hero":"warubee"},
 {id:"city", name:"AOBEE CITY", alias:"シティ シティー あおびーシティ", cat:"街づくり", feat:"8シナリオ · 災害・交通・観光", desc:"8つのシナリオから街を選び、道路・住宅・産業・公共施設を整備。火災や地震、沿岸都市では津波への備えも街の未来を左右する。", controls:"スマホ・PC：タップ／クリックで建設・整備", url:"games/aobee_city.html", img:"games/aobee_city_title.webp?v=211", flag:"NEW"},
 {id:"adventure", name:"あおびーの冒険", cat:"アクション", feat:"迷宮探索", desc:"敵も一緒に動くターン制の迷宮探索。食料・装備を使いながら、階段を探して次のフロアへ。", controls:"スマホ：方向ボタン / PC：画面の案内", url:"games/aobee_adventure_v641_portal.html?v=recap1", img:"assets/title-covers/adventure.jpg?v=official20261030"},
 {id:"farm", name:"あおびー牧場", cat:"くらし", feat:"のんびり育成", desc:"畑を耕し、種をまき、水をやって収穫。住人との交流や動物のお世話も楽しめる牧場。", controls:"スマホ：マップをタップ / PC：矢印・WASD", url:"games/aobee_farm_v48_soil_water.html?v=ui49", img:"assets/title-covers/farm.jpg?v=official20261030"},
@@ -43,9 +46,9 @@ const AREAS=[
 {name:"はぐるまタウン",sub:"街づくりと、のんびり暮らしの中心地",ac:"#3a967b",ids:["city","farm","derby"]},
 {name:"森と星の神殿",sub:"探索と冒険の森、その奥の神殿",ac:"#3b7d78",ids:["temple","adventure","gear"]},
 {name:"うみかぜ港",sub:"釣りとレースの港町",ac:"#168db5",ids:["fishing","race"]},
-{name:"歯車工房と戦場",sub:"作って、育てて、戦う場所",ac:"#b3541e",ids:["night-workshop","srpg","yabou","mix","shooter"]},
+{name:"歯車工房と戦場",sub:"作って、育てて、戦う場所",ac:"#b3541e",ids:["night-workshop","srpg","yabou","mix","shooter","warubee-sabotage","warubee-circuit"]},
 {name:"星空の高原",sub:"星をめぐる物語の丘",ac:"#5058a4",ids:["rpg","grand","guard","hoshi","moon-heist"]},
-{name:"あそび広場",sub:"サクッと遊べる、みんなの広場",ac:"#c19333",ids:["runner","quiz","rhythm","rhythm-kobo","puzzle","golf","star","star-rail"]}
+{name:"あそび広場",sub:"サクッと遊べる、みんなの広場",ac:"#c19333",ids:["runner","quiz","rhythm","rhythm-kobo","puzzle","golf","star","star-rail","warubee-dash"]}
 ];
 
 /* あおびーの日替わりひとこと（21日ローテーション）。
