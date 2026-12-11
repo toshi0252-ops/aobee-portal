@@ -39,6 +39,13 @@ const FEATURED=[
 {id:"srpg",tag:"世界を、回し直せ！",long:"止まった世界をめぐる戦記。12機の仲間を育て、改造して出撃させるスパロボ風SLG。全36面（1周27面）、分岐ルートと合体攻撃、クリア後の後日談EXも収録。"},
 {id:"grand",tag:"歯車を、取りもどせ！",long:"止まってしまった村の大歯車と、消えた7つの星歯を取りもどす長編RPG。全14章、釣り・レース・星集めのミニゲームや、てき＆なかま図鑑のコレクションも。"}
 ];
+/* わるびーショーケース用のタグラインと長め説明（idキー）。
+   ここに無い作品は feat / desc で代替表示する。 */
+const WARUBEE_SHOWCASE={
+"night-workshop":{tag:"夜の工房に、しのび足。",long:"町の灯りが消えた夜、わるびーが音コマとしのび足を使って、見張りロボのいる工房へ潜り込む。全5章30面、歯車を集めて脱出する、わるびー初主演のステルスアクション。"},
+"star-rail":{tag:"星空ゆきの、夜行便。",long:"分岐を切り替え、夜行便を指定の駅へ導く鉄道パズル。全3章・21路線、後半はすれ違いと発車の順番まで考える、星空の下の小さな頭脳戦。1路線から気軽に遊べる。"},
+"moon-heist":{tag:"月のかけらを、いただく。",long:"月のかけらを集めて脱出する、光と影の潜入アクション。全5面、探照灯を避け、赤い警報床が消える瞬間を影で待つ。わるびーの怪盗仕事、始まる。"}
+};
 const AREAS=[
 {name:"はぐるまタウン",sub:"街づくりと、のんびり暮らしの中心地",ac:"#3a967b",ids:["city","farm","derby"]},
 {name:"森と星の神殿",sub:"探索と冒険の森、その奥の神殿",ac:"#3b7d78",ids:["temple","adventure","gear"]},
@@ -108,10 +115,16 @@ document.getElementById("mapBoard").innerHTML=AREAS.map((a,i)=>`<section class="
 
 function libCardHTML(g){const flag=g.flag?`<span class="lib-flag">${g.flag}</span>`:"";return `<a class="lib-card" href="${g.url}" target="_blank" rel="noopener" aria-label="${g.name}を遊ぶ（別タブで開きます）"><div class="lib-cover"><img src="${g.img}" alt="${g.name}のタイトルイラスト" loading="lazy"></div><div class="lib-body"><span class="lib-cat">${g.cat}</span>${flag}<span class="lib-name">${g.name}</span><p class="lib-feat">${g.feat}</p><p class="lib-desc">${g.desc}</p><span class="lib-ctrl">${g.controls}</span><span class="lib-go">あそぶ ↗</span></div></a>`}
 const grid=document.getElementById("grid"),search=document.getElementById("search");
-/* わるびーコーナー: hero:"warubee" の作品だけを動的に並べる。件数もここから出す。 */
+/* わるびーコーナー: hero:"warubee" の作品を看板作品と同じショーケース形式で
+   動的に描画する（タブ切替＋7秒自動ローテーション、作法は showFeat に合わせる）。
+   作品が増えたら hero を付けるだけでタブが自動で増える。件数もここから出す。 */
 const warubeeGames=GAMES.filter(g=>g.hero==="warubee");
-const warubeeGrid=document.getElementById("warubeeGrid");
-if(warubeeGrid)warubeeGrid.innerHTML=warubeeGames.map(libCardHTML).join("");
+let waruIdx=0,waruTimer=null;
+const waruTabs=document.getElementById("waruTabs");
+if(waruTabs)warubeeGames.forEach((g,i)=>{const b=document.createElement("button");b.className="wtab";b.type="button";b.setAttribute("role","tab");b.innerHTML=`<b>${g.name}</b><span>${g.feat}</span>`;b.onclick=()=>{showWaru(i);restartWaru()};waruTabs.append(b)});
+function showWaru(i){if(!warubeeGames.length)return;waruIdx=i;const g=warubeeGames[i],s=WARUBEE_SHOWCASE[g.id]||{};const img=document.getElementById("waruImg");img.src=g.img;img.alt=g.name+"のタイトルイラスト";document.getElementById("waruName").textContent=g.name;document.getElementById("waruTag").textContent=s.tag||g.feat;document.getElementById("waruBadge").textContent=g.feat;document.getElementById("waruDesc").textContent=s.long||g.desc;const p=document.getElementById("waruPlay");p.href=g.url;p.firstChild.textContent="あそぶ ";[...waruTabs.children].forEach((b,j)=>{b.setAttribute("aria-selected",String(j===i));b.classList.toggle("wtab-on",j===i)})}
+function restartWaru(){if(waruTimer)clearInterval(waruTimer);if(warubeeGames.length>1)waruTimer=setInterval(()=>showWaru((waruIdx+1)%warubeeGames.length),7000)}
+if(waruTabs){showWaru(0);restartWaru()}
 const warubeeCount=document.getElementById("warubeeCount");
 if(warubeeCount)warubeeCount.textContent=`わるびー主演、全${warubeeGames.length}作品`;
 /* ライブラリ絞り込み（主演チップ）。検索語と併用できる。 */
