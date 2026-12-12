@@ -695,7 +695,7 @@
 
   // --- Puzzle generation ---
   // 区間ごとの深さ優先探索（速い本命）。行き止まりの少ない手から進み、長く蛇行させる
-  function findSegment(w,h,from,to,blocked,budget){
+  function findSegment(w,h,from,to,blocked,budget,preferShort,targetSteps){
     var visited={};
     Object.keys(blocked).forEach(function(k){ visited[k]=true; });
     delete visited[to.x+','+to.y];
@@ -712,14 +712,34 @@
       return c;
     }
     function dfs(x,y){
-      if(x===to.x && y===to.y) return true;
+      if(x===to.x && y===to.y){
+        if(targetSteps==null) return true;
+        return (path.length-1)===targetSteps;
+      }
       if(++budget.steps>budget.limit) return false;
+      if(targetSteps!=null){
+        var remT=targetSteps-(path.length-1);
+        var manhT=Math.abs(x-to.x)+Math.abs(y-to.y);
+        if(manhT>remT || ((remT-manhT)%2)!==0) return false;
+      }
       var opts=[];
       for(var d=0;d<4;d++){
         var nx=x+DX[d], ny=y+DY[d];
         if(nx<0||nx>=w||ny<0||ny>=h) continue;
         if(visited[nx+','+ny]) continue;
-        opts.push({x:nx,y:ny,score:onward(nx,ny)+Math.random()*1.6});
+        var sc1;
+        if(preferShort && targetSteps!=null){
+          // 目標長ちょうどを目指す：余裕があるうちは遠回り気味に、なくなったらゴールへ寄せる
+          var manhN=Math.abs(nx-to.x)+Math.abs(ny-to.y);
+          var wasteN=(targetSteps-path.length)-manhN;
+          sc1=(wasteN>0? -manhN : manhN)*2+onward(nx,ny)*0.2+Math.random()*0.9;
+        } else if(preferShort){
+          var dist1=Math.abs(nx-to.x)+Math.abs(ny-to.y);
+          sc1=dist1*1.6+onward(nx,ny)*0.3+Math.random()*2.0;
+        } else {
+          sc1=onward(nx,ny)+Math.random()*1.6;
+        }
+        opts.push({x:nx,y:ny,score:sc1});
       }
       opts.sort(function(a,b){ return a.score-b.score; });
       for(var i=0;i<opts.length;i++){
@@ -734,7 +754,7 @@
     return dfs(from.x,from.y) ? path.slice() : null;
   }
   // 全区間を通してバックトラックする探索（区間方式で作れなかった時の保険）
-  function findPathOnce(w,h,waypoints,budgetLimit){
+  function findPathOnce(w,h,waypoints,budgetLimit,preferShort){
     var visited={};
     var path=[{x:waypoints[0].x,y:waypoints[0].y}];
     visited[waypoints[0].x+','+waypoints[0].y]=true;
@@ -763,7 +783,15 @@
         var future=false;
         for(var wi=ti+1;wi<waypoints.length;wi++){ if(waypoints[wi].x===nx && waypoints[wi].y===ny){ future=true; break; } }
         if(future) continue;
-        opts.push({x:nx,y:ny,score:onward(nx,ny)+Math.random()*1.6});
+        var sc2;
+        if(preferShort){
+          var tgt2=waypoints[Math.min(ti,waypoints.length-1)];
+          var dist2=Math.abs(nx-tgt2.x)+Math.abs(ny-tgt2.y);
+          sc2=dist2*1.6+onward(nx,ny)*0.3+Math.random()*2.0;
+        } else {
+          sc2=onward(nx,ny)+Math.random()*1.6;
+        }
+        opts.push({x:nx,y:ny,score:sc2});
       }
       // 行き止まりの少ない手から進むと、盤面を蛇行する長い経路になりやすい
       opts.sort(function(a,b){ return a.score-b.score; });
@@ -778,13 +806,19 @@
     }
     return dfs(waypoints[0].x,waypoints[0].y,1) ? path.slice() : null;
   }
-  function findPath(w,h,sy,ey,lamps){
+  function findPath(w,h,sy,ey,lamps,preferShort){
     var waypoints=[{x:0,y:sy}];
     (lamps||[]).forEach(function(l){ waypoints.push({x:l.x,y:l.y}); });
     waypoints.push({x:w-1,y:ey});
     var endCell=waypoints[waypoints.length-1];
     var best=null;
     var targetLen=Math.ceil(w*h*0.5);
+    // 序盤モードでの理論上の最短ルート長（経由地間のマンハッタン距離の合計＋1）
+    var minLen=1;
+    for(var wp=0;wp<waypoints.length-1;wp++){ minLen+=Math.abs(waypoints[wp+1].x-waypoints[wp].x)+Math.abs(waypoints[wp+1].y-waypoints[wp].y); }
+    var slackRaw=Math.max(2,Math.round((w*h-minLen)*0.18));
+    var slack=(slackRaw%2===0)? slackRaw : slackRaw+1;
+    var targetShort=minLen+slack;
     // 本命：区間ごとに作る。先の経由地と、最終セルへの入口（隣接マス）は
     // 最後の区間まで踏まないことで、終端が塞がれて詰むのを防ぐ
     for(var attempt=0; attempt<40; attempt++){
@@ -799,27 +833,32 @@
             if(ex>=0&&ex<w&&ey2>=0&&ey2<h) segBlocked[ex+','+ey2]=true;
           }
         }
-        var seg=findSegment(w,h,waypoints[s],waypoints[s+1],segBlocked,{steps:0,limit:20000});
+        var seg=findSegment(w,h,waypoints[s],waypoints[s+1],segBlocked,{steps:0,limit:20000},preferShort,((preferShort && waypoints.length===2)?(targetShort-1):null));
         if(!seg){ ok=false; break; }
         seg.forEach(function(c,i){ if(s>0 && i===0) return; full.push({x:c.x,y:c.y}); });
         seg.forEach(function(c){ blocked[c.x+','+c.y]=true; });
       }
       if(ok){
-        if(!best || full.length>best.length) best=full;
-        if(full.length>=targetLen) break;
+        if(preferShort){
+          if(!best || Math.abs(full.length-targetShort)<Math.abs(best.length-targetShort)) best=full;
+          if(Math.abs(full.length-targetShort)<=1) break;
+        } else {
+          if(!best || full.length>best.length) best=full;
+          if(full.length>=targetLen) break;
+        }
       }
     }
     // 保険：全区間通しの探索
     for(var a2=0; a2<3 && !best; a2++){
-      var res=findPathOnce(w,h,waypoints,120000);
+      var res=findPathOnce(w,h,waypoints,120000,preferShort);
       if(res) best=res;
     }
     return best || [{x:0,y:sy},{x:w-1,y:ey}];
   }
-  // 盤面タイル一式を生成する（本編・デモ共用）
-  function buildPuzzle(cfg){
+  // 盤面タイル一式を生成する（1回分）
+  function buildPuzzleOnce(cfg,preferShort){
     var w=cfg.w, h=cfg.h;
-    var path=findPath(w,h,cfg.sy,cfg.ey,cfg.lamps);
+    var path=findPath(w,h,cfg.sy,cfg.ey,cfg.lamps,preferShort);
     var onPath={}, pathIndex={};
     path.forEach(function(p,i){ onPath[p.x+','+p.y]=true; pathIndex[p.x+','+p.y]=i; });
     var lampSet={};
@@ -890,6 +929,33 @@
       if(!cands.length) break;
       var pick=cands[Math.floor(Math.random()*cands.length)];
       pick.rot=(pick.rot+1)%4;
+    }
+    return tiles;
+  }
+  // 生成時の自己検査：盤面を出す前に必ず検証する
+  // ①正解の向き（solRot）に揃えた状態で poweredFor がクリア判定になること
+  // ②初期状態ではクリアになっていないこと
+  // 固定歯車は置かれた向きがそのまま正解の向き（正解ルート上の固定歯車は rot===solRot で固定される）
+  function puzzleIsValid(tiles,cfg){
+    var solTiles=tiles.map(function(t){
+      var c={};
+      for(var k in t) c[k]=t[k];
+      if(!t.fixed) c.rot=t.solRot;
+      return c;
+    });
+    if(!poweredFor(solTiles,cfg.w,cfg.h,cfg.sy,cfg.ey).won) return false;
+    if(poweredFor(tiles,cfg.w,cfg.h,cfg.sy,cfg.ey).won) return false;
+    return true;
+  }
+  // 盤面生成（本編・デモ共用）：自己検査を通るまで作り直す（リトライ上限到達時は最後の盤面を受け入れる）
+  // ステージ1〜3は序盤向けに、盤面の一部だけを使う短いルートを採用する
+  function buildPuzzle(cfg){
+    var stageIdx=STAGES.indexOf(cfg);
+    var preferShort=stageIdx>=0 && stageIdx<3;
+    var tiles=null;
+    for(var attempt=0; attempt<40; attempt++){
+      tiles=buildPuzzleOnce(cfg,preferShort);
+      if(puzzleIsValid(tiles,cfg)) return tiles;
     }
     return tiles;
   }
