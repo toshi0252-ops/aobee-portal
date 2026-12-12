@@ -86,6 +86,7 @@ main{max-width:1080px;margin:auto;padding:0 20px 30px}
 .strip-card:hover{transform:translateY(-3px);border-color:var(--gold)}
 .strip-manga{background:linear-gradient(135deg,#e3f3ff,#fffdf4)}
 .strip-goods{background:linear-gradient(135deg,#ffedbe,#fffdf4)}
+.strip-ranking{grid-column:1/-1;background:linear-gradient(135deg,#dbeafe,#fff7d6)}
 .strip img{width:84px;height:84px;object-fit:contain}
 .strip b{font-size:calc(16px*var(--fscale,1))}
 .strip p{font-size:calc(12px*var(--fscale,1));color:var(--muted);line-height:1.75;margin:5px 0 0}

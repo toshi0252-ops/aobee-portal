@@ -158,3 +158,28 @@ document.getElementById("footCount").textContent=`© 2026 AOBEE GAMES · 全${GA
 const mapCount=document.getElementById("mapCount");
 if(mapCount)mapCount.textContent=`場所から選ぶ、全${GAMES.length}作品`;
 
+/* 人気ランキング用：ポータルからの「あそぶ」クリックを作品ごとに計測する。
+   GoatCounter のイベント `play/<id>` として送り、ダッシュボードで集計する。
+   ヒーロー（featPlay/firstPlay/waruPlay）・マップの場所カード・ライブラリ
+   カードはすべて href=g.url のアンカーなので、委譲リスナー1つで全部拾える。
+   ヒーローの「ゲームであそぶ」ボタンは href="#first" で作品URLではないため対象外。
+   GAMES の url には `?v=...` 付きのものがあるので、比較時はクエリとハッシュを除く。
+   計測はベストエフォート：goatcounter 未ロード時もエラーにせず、計測失敗が
+   遷移を絶対に妨げない。ranking.html はデータが数週間溜まってから別PRで作る。 */
+(function(){
+const byUrl={};
+GAMES.forEach(g=>{byUrl[g.url.split("?")[0].split("#")[0]]=g.id;});
+document.addEventListener("click",function(ev){
+  const a=ev.target&&ev.target.closest?ev.target.closest("a"):null;
+  if(!a)return;
+  const href=(a.getAttribute("href")||"").split("?")[0].split("#")[0];
+  const id=byUrl[href];
+  if(!id)return;
+  try{
+    if(typeof window!=="undefined"&&window.goatcounter&&typeof window.goatcounter.count==="function"){
+      window.goatcounter.count({event:true,path:"play/"+id});
+    }
+  }catch(e){/* 計測失敗は無視し、遷移を妨げない */}
+});
+})();
+
