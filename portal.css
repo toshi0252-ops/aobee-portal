@@ -32,6 +32,7 @@ main{max-width:1080px;margin:auto;padding:0 20px 30px}
 .sec-head h2{font-size:calc(23px*var(--fscale,1));margin:0}
 .sec-head p{margin:0;font-size:calc(12px*var(--fscale,1));color:var(--muted)}
 .feat-panel{margin-top:14px;background:linear-gradient(135deg,var(--navy2),var(--navy));border:1px solid #274264;border-radius:26px;overflow:hidden;box-shadow:0 22px 44px #23405c40;color:#eef4fb}
+.first-panel{border:2px solid var(--goldline);box-shadow:0 22px 44px #b8860b33}
 .feat-main{display:grid;grid-template-columns:1.25fr 1fr;min-height:320px}
 .feat-art{position:relative;min-height:240px}
 .feat-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
