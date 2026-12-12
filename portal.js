@@ -20,7 +20,7 @@ const GAMES=[
 {id:"gear", name:"あおびーと消えた星の歯車", alias:"アドベンチャー 消えた星の歯車", cat:"アドベンチャー", feat:"全5章 · コマンド選択式ADV", desc:"灯りの消えた港町から、歯車工房、星読みの丘、海辺の洞窟、そして星の神殿へ。消えた星の歯車を追う、ファミコン時代風のコマンド選択式アドベンチャー。エンディングは3種類。", controls:"スマホ・PC：タップ／クリックでコマンド選択", url:"games/aobee_gear_adventure.html", img:"assets/title-covers/gear.jpg?v=gear1", flag:"NEW"},
 {id:"srpg", name:"あおびー大戦 〜星の歯車〜", alias:"エスアールピージー 戦略シミュレーション スパロボ", cat:"シミュレーション", feat:"全36面（1周27面）＋EX · 育成SLG", desc:"止まった世界をめぐる戦記。12機の仲間を育て、改造して出撃させるスパロボ風SLG。分岐ルートと合体攻撃、クリア後の後日談EXも収録。", controls:"スマホ・PC：タップ／クリックで移動と攻撃", url:"games/srpg/index.html?v=enemy-range1", img:"assets/title-covers/srpg.jpg?v=official20261030"},
 {id:"race", name:"あおびー GRAND PRIX", alias:"グランプリ レーシング", cat:"レース", feat:"草原1周の練習・オンラインVS", desc:"アイテムとドリフトで競うレース。草原1周の練習や、2台でのオンライン対戦も。", controls:"スマホ：左右＋アクセル / PC：矢印", url:"games/aobee_grand_prix_v41_portal.html?v=race47e", img:"assets/title-covers/race-v2.jpg?v=official20261030"},
-{id:"mix", name:"AOBEE MIX POWER", alias:"ミックスパワー ミックス パワー", cat:"バラエティ", feat:"連鎖問題43問・落ちものパズル", desc:"同じブロックを4つつなげて消す、落ちものパズル。わるびー戦のほか、1手で解く連鎖問題43問も。", controls:"スマホ：移動・回転ボタン / PC：遊び方参照", url:"games/AOBEE_MIX_POWER_v2.32_4GAUGE.html?v=chainfall1", img:"assets/title-covers/mix.jpg?v=official20261030"},
+{id:"mix", name:"AOBEE MIX POWER", alias:"ミックスパワー ミックス パワー", cat:"バラエティ", feat:"連鎖問題71問・落ちものパズル", desc:"同じブロックを4つつなげて消す、落ちものパズル。わるびー戦のほか、連鎖問題は全71問。2手・3手詰めが14問ずつ。", controls:"スマホ：移動・回転ボタン / PC：遊び方参照", url:"games/AOBEE_MIX_POWER_v2.32_4GAUGE.html?v=plan2", img:"assets/title-covers/mix.jpg?v=official20261030"},
 {id:"quiz", name:"あおびーの雑学クイズ！", cat:"クイズ", feat:"知識で挑戦", desc:"9ジャンルの雑学に挑戦。問題数・難易度・制限時間を選んで、自分に合ったクイズを。", controls:"スマホ・PC：答えを選択", url:"games/aobee_quiz_v126_timer_gauge_motion_fix.html?v=review1", img:"assets/title-covers/quiz.jpg?v=official20261030"},
 {id:"rhythm", name:"あおびーのリズムパーティ！", cat:"リズム", feat:"6つのリズム", desc:"星キャッチ、ホームラン、お寿司など6つのリズム遊び。好きなステージからも遊べる。", controls:"スマホ：タップ / PC：Space", url:"games/aobee_rhythm_game_v300_complete.html", img:"assets/title-covers/rhythm.jpg?v=official20261030"},
 {id:"rhythm-kobo", name:"あおびー リズム工房！", cat:"リズム", feat:"全6ステージ＋途中再開できるツアー", desc:"リズム天国風のリズムゲーム。星キャッチ、ねじ巻き、郵便配達、イカ釣り、ベルのまねっこ、歌いきるLIVE！まで、遊び方の違う6ステージと、全ステージを通して遊ぶツアーモードを収録。市販クオリティを目指して磨き中の試作版。", controls:"スマホ：タップ・長押し / PC：クリック・Space", url:"games/aobee_rhythm_kobo.html?v=tour-resume1", img:"assets/title-covers/rhythm-kobo.jpg?v=rhythm-kobo1", flag:"試作"},
@@ -47,7 +47,7 @@ const FEATURED=[
 const FIRST=[
 {id:"runner",tag:"タップひとつで、走り出せ！",long:"タップでジャンプ、長押しで高く跳ぶランゲーム。操作はそれだけ。アイテムを集めて自己ベストに挑戦する、まず最初に走ってほしい1本。"},
 {id:"puzzle",tag:"押して考えて、星へ届け。",long:"箱は押せるけれど引けない倉庫番パズル。すべての歯車ブロックを星へ運ぼう。一手戻すとヒントもあるから、初めてでも詰まらずに考えられる。"},
-{id:"mix",tag:"つないで消す、連鎖の快感！",long:"同じブロックを4つつなげて消す落ちものパズル。わるびー戦のほか、1手で解く連鎖問題43問も収録。つないで消す連鎖の気持ちよさが味わえる、入口の1本。"}
+{id:"mix",tag:"つないで消す、連鎖の快感！",long:"同じブロックを4つつなげて消す落ちものパズル。わるびー戦のほか、連鎖問題は全71問。1手から、2手・3手先を読む問題まで。つないで消す連鎖の気持ちよさが味わえる、入口の1本。"}
 ];
 /* わるびーショーケース用のタグラインと長め説明（idキー）。
    ここに無い作品は feat / desc で代替表示する。 */
