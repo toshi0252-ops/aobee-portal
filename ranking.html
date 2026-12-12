@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AOBEE GAMESの人気ランキング。ポータルから「あそぶ」が押された回数を作品ごとに集計しています。">
+<meta name="theme-color" content="#8ecdf0">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AOBEE GAMES">
+<meta property="og:title" content="人気ランキング｜あおびーポータル">
+<meta property="og:description" content="みんなが遊んでいる作品はどれ？ポータルから「あそぶ」が押された回数で集計した人気ランキングです。">
+<meta property="og:url" content="https://aobeegames.com/ranking.html">
+<meta property="og:image" content="https://aobeegames.com/assets/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>人気ランキング｜あおびーポータル</title>
+<link rel="icon" href="assets/characters/aobee-front-v1.png">
+<script>try{var fs=localStorage.getItem("aobee-fontsize");if(fs==="large"||fs==="xlarge")document.documentElement.dataset.fontsize=fs;}catch(e){}</script>
+<link rel="stylesheet" href="portal.css?v=fontscale1-warubee2-first1-ranking1">
+<script data-goatcounter="https://aobee-portal.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<style>
+.rank-toggle{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.rank-toggle button{border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:900;border-radius:999px;padding:9px 18px;font-size:calc(13px*var(--fscale,1));cursor:pointer}
+.rank-toggle button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.rank-note{margin-top:10px;font-size:calc(12px*var(--fscale,1));color:var(--muted)}
+.rank-list{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.rank-row{display:flex;gap:14px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;text-decoration:none;color:inherit;transition:transform 0.15s ease,border-color 0.15s ease}
+.rank-row:hover{transform:translateY(-2px);border-color:var(--gold)}
+.rank-no{flex:0 0 44px;text-align:center;font-weight:900;font-size:calc(20px*var(--fscale,1));color:var(--ink)}
+.rank-no.top1{color:#b8860b}.rank-no.top2{color:#6b7a8d}.rank-no.top3{color:#a05a2c}
+.rank-cover{flex:0 0 96px;height:64px;border-radius:10px;overflow:hidden;background:#eef4fb}
+.rank-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.rank-body{flex:1;min-width:0}
+.rank-name{font-weight:900;font-size:calc(15px*var(--fscale,1));line-height:1.4}
+.rank-feat{font-size:calc(12px*var(--fscale,1));color:var(--muted);margin-top:2px}
+.rank-count{flex:0 0 auto;text-align:right}
+.rank-count b{display:block;font-size:calc(19px*var(--fscale,1));color:var(--ink)}
+.rank-count span{font-size:calc(11px*var(--fscale,1));color:var(--muted)}
+.rank-count .pending{font-size:calc(12px*var(--fscale,1));color:var(--muted);font-weight:700}
+@media(max-width:560px){.rank-cover{flex-basis:72px;height:52px}.rank-no{flex-basis:34px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#ranking">ランキングへ移動</a>
+<header>
+<a class="brand" href="./" aria-label="あおびーポータル トップ"><img src="assets/characters/aobee-front-v1.png" alt="">あおびー<span>PORTAL</span></a>
+<nav class="topnav" aria-label="サイト内メニュー"><a href="./#first">はじめて</a><a href="ranking.html">ランキング</a><a href="./#pickup">看板作品</a><a href="./#map">マップ</a><a href="./#warubee">わるびー</a><a href="./#games">全作品</a><a href="manga.html">漫画</a><a href="https://suzuri.jp/aobee_games" target="_blank" rel="noopener">グッズ ↗</a></nav>
+<div class="fontsize-switch" role="group" aria-label="文字サイズの切り替え"><span>文字サイズ</span><button type="button" data-fs="normal" aria-pressed="true">ふつう</button><button type="button" data-fs="large" aria-pressed="false">大きく</button><button type="button" data-fs="xlarge" aria-pressed="false">特大</button></div>
+</header>
+<main>
+<div class="sec-head" id="ranking"><h2>人気ランキング</h2><p id="rankUpdated">ポータルから遊ばれた回数のランキング</p></div>
+<p class="rank-note">ポータルで「あそぶ」が押された回数を、作品ごとに集計しています（計測開始：2026年12月12日）。ゲーム本体への直接アクセスは含まれません。</p>
+<div class="rank-toggle" role="group" aria-label="集計期間の切り替え">
+<button type="button" data-period="total" aria-pressed="true">総合ランキング</button>
+<button type="button" data-period="d30" aria-pressed="false">直近30日</button>
+</div>
+<p class="rank-note" id="rankStatus">読み込み中…</p>
+<div class="rank-list" id="rankList"></div>
+
+<section class="guide-box" aria-label="集計について">
+<h2>集計について</h2>
+<p>アクセス解析ツール「GoatCounter」（Cookie不使用・個人を特定する情報は収集しません）で、ポータル上の各ゲームへのリンクがクリックされた回数を数えています。ランキングは定期的に集計して更新します。くわしくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+<p style="margin-top:10px"><a href="./">← ポータルトップへもどる</a></p>
+</section>
+</main>
+<footer><span>© 2026 AOBEE GAMES</span><span><a href="./">ポータルトップ</a> · <a href="manga.html">漫画『あおびーの日常』</a> · <a href="privacy.html">プライバシーポリシー</a></span></footer>
+<script src="ranking-data.js?v=ranking1" defer></script>
+<script src="ranking.js?v=ranking1" defer></script>
+</body></html>
