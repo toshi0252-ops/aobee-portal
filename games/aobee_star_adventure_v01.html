@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>あおびー 星降る大冒険 v0.30.2</title>
+<title>あおびー 星降る大冒険 v0.30.3</title>
 <style>
   :root{color-scheme:dark;--sky:#73cef2;--navy:#173b68;--gold:#ffd84a;--panel:rgba(12,35,68,.82)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -94,6 +94,30 @@
     #storyOverlay.art-unavailable.open{grid-template-columns:minmax(210px,540px);justify-content:center}
     #storyOverlay.art-unavailable .story-art{display:none}
   }
+  /* Short, optional guide. Keep it reachable without crowding the title art. */
+  #adventureGuide{width:min(720px,calc(100vw - max(16px,env(safe-area-inset-left)) - max(16px,env(safe-area-inset-right))));
+    max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
+    padding:0;border:2px solid #8fd8f6;border-radius:20px;background:#102747;color:#f4f9ff;
+    box-shadow:0 16px 48px #001b;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+  #adventureGuide::backdrop{background:#031022dc}
+  .guide-header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;
+    z-index:1;padding:10px 16px;background:#14335b;border-bottom:1px solid #8fd8f64f}
+  .guide-header h2{margin:0;font-size:clamp(20px,4vw,28px);color:#ffe383}
+  .guide-header button{min-width:82px;min-height:44px;border-radius:12px;font-size:14px;opacity:1;touch-action:manipulation}
+  .guide-body{padding:14px 16px 16px;font-size:14px;line-height:1.5}
+  .guide-goal{margin:0 0 10px;font-weight:800}
+  .guide-controls{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .guide-controls div{padding:7px 10px;border:1px solid #8fd8f640;border-radius:10px;background:#1a395e;min-width:0}
+  .guide-controls dt{font-weight:900;color:#ffe383}
+  .guide-controls dd{margin:2px 0 0}
+  .guide-note{margin:10px 0 0;color:#cbe7ff}
+  @media(max-width:440px){.guide-controls{grid-template-columns:1fr}}
+  @media(max-height:330px) and (orientation:landscape){
+    .title-panel h1{font-size:clamp(30px,5vw,38px)}
+    .title-panel .title-kicker{font-size:10px}
+    .title-panel .start-button{min-height:44px;margin-top:8px}
+    #pausedLevels{left:4%;right:4%;bottom:24%}
+  }
 </style>
 </head>
 <body>
@@ -110,11 +134,26 @@
   <div id="rotate">端末を横向きにしてね<br><small>「あおびーに任せてよ！」</small></div>
   <section id="titleScreen" aria-label="タイトル画面">
     <img class="title-hero" src="../assets/characters/adventure-title-landscape-v2.webp" alt="八つの世界と星の城を望む、あおびー 星降る大冒険 キービジュアル">
-    <div class="title-panel"><p class="title-kicker">AOBEE STAR ADVENTURE</p><h1 id="titleMark">あおびー<span>星降る大冒険</span></h1><p>八つに砕けた星の光を取り戻す、<br>小さな勇者の大冒険。</p><button class="start-button" id="startGame">冒険をはじめる<small>音が鳴ります</small></button><div class="progress-menu"><button class="progress-button primary" id="resumeGame" type="button" hidden>続きから</button><button class="progress-button" id="titleLevels" type="button">ステージ選択</button></div></div>
+    <div class="title-panel"><p class="title-kicker">AOBEE STAR ADVENTURE</p><h1 id="titleMark">あおびー<span>星降る大冒険</span></h1><p>八つに砕けた星の光を取り戻す、<br>小さな勇者の大冒険。</p><button class="start-button" id="startGame">冒険をはじめる<small>音が鳴ります</small></button><div class="progress-menu"><button class="progress-button primary" id="resumeGame" type="button" hidden>続きから</button><button class="progress-button" id="titleLevels" type="button">ステージ選択</button><button class="progress-button" id="titleGuide" type="button" aria-haspopup="dialog">遊び方</button></div></div>
   </section>
   <section id="storyOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="storyTitle"><img class="story-art" id="storyArt" alt=""><div class="story-card"><p class="story-kicker" id="storyKicker"></p><h2 id="storyTitle"></h2><p id="storyText"></p><button class="story-next" id="storyNext">冒険を続ける<small>JUMP / GEAR / タップ</small></button></div></section>
   <section id="clearActions" aria-label="クリア後の操作" hidden><button id="clearNext" type="button">次のステージへ</button><button id="clearLevels" type="button">ステージ選択</button><button id="clearTitle" type="button">タイトルへ</button></section>
-  <section id="pausedLevels" aria-label="ポーズメニュー" hidden><button id="playResume" type="button">冒険に戻る</button><button id="pauseLevels" type="button">ステージ選択</button></section>
+  <section id="pausedLevels" aria-label="ポーズメニュー" hidden><button id="playResume" type="button">冒険に戻る</button><button id="pauseLevels" type="button">ステージ選択</button><button id="pauseGuide" type="button" aria-haspopup="dialog">遊び方</button></section>
+  <dialog id="adventureGuide" aria-labelledby="guideTitle">
+    <header class="guide-header"><h2 id="guideTitle">遊び方</h2><form method="dialog"><button type="submit" autofocus>閉じる</button></form></header>
+    <div class="guide-body">
+      <p class="guide-goal">右へ進んでゴールへ。まずは移動とジャンプだけで大丈夫！</p>
+      <dl class="guide-controls">
+        <div><dt>◀ ▶ ／ A・D：移動</dt><dd>行きたい方向を長押し。</dd></div>
+        <div><dt>JUMP ／ Z：ジャンプ</dt><dd>段差を越えたり、敵を上から踏んだりできるよ。</dd></div>
+        <div><dt>DASH ／ X：ダッシュ</dt><dd>押しながら走ると加速。ジャンプも高くなるよ。</dd></div>
+        <div><dt>GEAR ／ V：ギアリンク</dt><dd>大きな歯車のそばで押すと、橋などの仕掛けが動くよ。</dd></div>
+        <div><dt>STAR ／ C：スターの力</dt><dd>星を集めてチャージ。たまったら周りの敵に一撃！</dd></div>
+        <div><dt>旗：チェックポイント</dt><dd>通るとハートが回復。ミスしても旗から再開できるよ。</dd></div>
+      </dl>
+      <p class="guide-note">面をクリアすると、このブラウザに記録されるよ。クリア済みの面はステージ選択からまた遊べるよ。</p>
+    </div>
+  </dialog>
   <div id="levelPicker" hidden><section class="debug-window" role="dialog" aria-modal="true" aria-labelledby="levelTitle"><header class="debug-head"><div><strong id="levelTitle">ステージ選択</strong><small id="levelCount"></small></div><button class="debug-close" id="levelClose" type="button" aria-label="閉じる">×</button></header><div id="levelList" class="debug-stages"></div><footer class="debug-foot">クリア済みは何度でも遊べます。進行はこのブラウザに保存されます。</footer></section></div>
   <div id="debugOverlay" aria-hidden="true"><section class="debug-window" role="dialog" aria-modal="true" aria-labelledby="debugTitle"><header class="debug-head"><div><strong id="debugTitle">DEBUG STAGE SELECT</strong><small>開発用ステージジャンプ</small></div><button class="debug-close" id="debugClose" aria-label="閉じる">×</button></header><div class="debug-stages" id="debugStages"><button data-stage="1">1-1</button><button data-stage="2">1-2</button><button data-stage="3">1-3</button><button data-stage="4">1-4</button><button data-stage="5">1-5</button><button data-stage="6">2-1</button><button data-stage="7">2-2</button><button data-stage="8">2-3</button><button data-stage="9">2-4</button><button data-stage="10">2-5</button><button data-stage="11">3-1</button><button data-stage="12">3-2</button><button data-stage="13">3-3</button><button data-stage="14">3-4</button><button data-stage="15">3-5</button><button data-stage="16">4-1</button><button data-stage="17">4-2</button><button data-stage="18">4-3</button><button data-stage="19">4-4</button><button data-stage="20">4-5</button><button data-stage="21">5-1</button><button data-stage="22">5-2</button><button data-stage="23">5-3</button><button data-stage="24">5-4</button><button data-stage="25">5-5</button><button data-stage="26">6-1</button><button data-stage="27">6-2</button><button data-stage="28">6-3</button><button data-stage="29">6-4</button><button data-stage="30">6-5</button><button data-stage="31">7-1</button><button data-stage="32">7-2</button><button data-stage="33">7-3</button><button data-stage="34">7-4</button><button data-stage="35">7-5</button><button data-stage="36">8-1</button><button data-stage="37">8-2</button><button data-stage="38">8-3</button><button data-stage="39">8-4</button><button data-stage="40">8-5</button></div><footer class="debug-foot">タイトルを7回タップ / PCで AOBEE と入力　Escで閉じる</footer></section></div>
 </main>
@@ -122,7 +161,7 @@
 (()=>{'use strict';
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),msg=document.querySelector('#message');
 const params=new URLSearchParams(location.search),hashParams=new URLSearchParams(location.hash.slice(1)),requestedStage=params.get('stage')||hashParams.get('stage'),stageId=requestedStage||'1';
-const titleScreen=document.querySelector('#titleScreen'),debugOverlay=document.querySelector('#debugOverlay'),debugStages=document.querySelector('#debugStages'),storyOverlay=document.querySelector('#storyOverlay'),storyArt=document.querySelector('#storyArt'),storyKicker=document.querySelector('#storyKicker'),storyTitle=document.querySelector('#storyTitle'),storyText=document.querySelector('#storyText'),storyNext=document.querySelector('#storyNext');titleScreen.hidden=Boolean(requestedStage);const stageUrl=stage=>location.pathname+'?stage='+stage+'&v=0300';debugStages.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{location.href=stageUrl(button.dataset.stage)});const setDebug=open=>{debugOverlay.classList.toggle('open',open);debugOverlay.setAttribute('aria-hidden',String(!open));if(open)document.querySelector('#debugClose').focus()};document.querySelector('#debugClose').onclick=()=>setDebug(false);debugOverlay.addEventListener('pointerdown',e=>{if(e.target===debugOverlay)setDebug(false)});
+const titleScreen=document.querySelector('#titleScreen'),debugOverlay=document.querySelector('#debugOverlay'),debugStages=document.querySelector('#debugStages'),storyOverlay=document.querySelector('#storyOverlay'),storyArt=document.querySelector('#storyArt'),storyKicker=document.querySelector('#storyKicker'),storyTitle=document.querySelector('#storyTitle'),storyText=document.querySelector('#storyText'),storyNext=document.querySelector('#storyNext');titleScreen.hidden=Boolean(requestedStage);const stageUrl=stage=>location.pathname+'?stage='+stage+'&v=0303';debugStages.querySelectorAll('[data-stage]').forEach(button=>button.onclick=()=>{location.href=stageUrl(button.dataset.stage)});const setDebug=open=>{debugOverlay.classList.toggle('open',open);debugOverlay.setAttribute('aria-hidden',String(!open));if(open)document.querySelector('#debugClose').focus()};document.querySelector('#debugClose').onclick=()=>setDebug(false);debugOverlay.addEventListener('pointerdown',e=>{if(e.target===debugOverlay)setDebug(false)});
 const progressKey='aobee-star-adventure.progress.v1';
 function readProgress(){
  try{
@@ -168,11 +207,16 @@ function updateClearMenu(){
  clearNext.textContent=epilogue?'エピローグへ':'次のステージへ';
  clearActions.hidden=false;
 }
+const adventureGuide=document.querySelector('#adventureGuide');
+for(const id of ['titleGuide','pauseGuide']){
+ const trigger=document.querySelector("#"+id);
+ trigger.onclick=()=>{if(!adventureGuide.open)adventureGuide.showModal()};
+}
 document.querySelector('#titleLevels').onclick=()=>setLevelMenu(true);
 document.querySelector('#clearLevels').onclick=()=>setLevelMenu(true);
 document.querySelector('#pauseLevels').onclick=()=>setLevelMenu(true);
 document.querySelector('#playResume').onclick=()=>togglePause();
-document.querySelector('#clearTitle').onclick=()=>{location.href=location.pathname+'?v=0301'};
+document.querySelector('#clearTitle').onclick=()=>{location.href=location.pathname+'?v=0303'};
 resumeGame.onclick=()=>{const next=nextUncleared();if(next!==null)location.href=stageUrl(next)};
 levelClose.onclick=()=>setLevelMenu(false);
 clearNext.onclick=()=>{if(stage40){if(endingPage===0){endingPage=1;updateClearMenu()}return}location.href=stageUrl(stageIndex+1)};
@@ -2615,7 +2659,7 @@ function resize(){const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingCl
 addEventListener('resize',resize);resize();
 function say(text,time=2.2){msg.textContent=text;msg.classList.add('show');messageTimer=time}
 function setKey(code,on){if(['ArrowLeft','KeyA'].includes(code))keys.left=on;if(['ArrowRight','KeyD'].includes(code))keys.right=on;if(['KeyX','ShiftLeft','ShiftRight'].includes(code))keys.dash=on;if(code==='KeyC'){if(on&&!keys.star)pressed.star=true;keys.star=on}if(code==='KeyV'){if(on&&!keys.gear)pressed.gear=true;keys.gear=on}if(['KeyZ','Space','ArrowUp','KeyW'].includes(code)){if(on&&!keys.jump)pressed.jump=true;keys.jump=on}}
-addEventListener('keydown',e=>{if(levelMenuOpen){if(e.code==='Escape'){setLevelMenu(false);e.preventDefault()}return}if(storyOverlay.classList.contains('open')){if(['Enter','Space','KeyZ','KeyC','KeyV'].includes(e.code))closeStory();e.preventDefault();return}if(finished){if(['ArrowUp','Space','KeyZ','KeyW','KeyV'].includes(e.code)&&!clearActions.contains(document.activeElement))e.preventDefault();return}if(e.code==='Escape'){togglePause();e.preventDefault();return}if(!titleScreen.hidden||paused)return;setKey(e.code,true);if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code))e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{if(adventureGuide.open)return;if(levelMenuOpen){if(e.code==='Escape'){setLevelMenu(false);e.preventDefault()}return}if(storyOverlay.classList.contains('open')){if(['Enter','Space','KeyZ','KeyC','KeyV'].includes(e.code))closeStory();e.preventDefault();return}if(finished){if(['ArrowUp','Space','KeyZ','KeyW','KeyV'].includes(e.code)&&!clearActions.contains(document.activeElement))e.preventDefault();return}if(e.code==='Escape'){togglePause();e.preventDefault();return}if(!titleScreen.hidden||paused)return;setKey(e.code,true);if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code))e.preventDefault()},{passive:false});
 addEventListener('keyup',e=>setKey(e.code,false));
 const pointerControls=new Map(),controlElements={};
 function refreshControl(name){keys[name]=[...pointerControls.values()].includes(name);controlElements[name]?.classList.toggle('active',keys[name])}
