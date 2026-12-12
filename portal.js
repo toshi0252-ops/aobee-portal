@@ -42,6 +42,13 @@ const FEATURED=[
 {id:"srpg",tag:"世界を、回し直せ！",long:"止まった世界をめぐる戦記。12機の仲間を育て、改造して出撃させるスパロボ風SLG。全36面（1周27面）、分岐ルートと合体攻撃、クリア後の後日談EXも収録。"},
 {id:"grand",tag:"歯車を、取りもどせ！",long:"止まってしまった村の大歯車と、消えた7つの星歯を取りもどす長編RPG。全14章、釣り・レース・星集めのミニゲームや、てき＆なかま図鑑のコレクションも。"}
 ];
+/* はじめての人へ（初見向けの入口3作）。看板作品（FEATURED）とは別枠で、
+   トップ最上部に表示する。並びは とし指定：走れ！／押して！／MIX POWER。 */
+const FIRST=[
+{id:"runner",tag:"タップひとつで、走り出せ！",long:"タップでジャンプ、長押しで高く跳ぶランゲーム。操作はそれだけ。アイテムを集めて自己ベストに挑戦する、まず最初に走ってほしい1本。"},
+{id:"puzzle",tag:"押して考えて、星へ届け。",long:"箱は押せるけれど引けない倉庫番パズル。すべての歯車ブロックを星へ運ぼう。一手戻すとヒントもあるから、初めてでも詰まらずに考えられる。"},
+{id:"mix",tag:"つないで消す、連鎖の快感！",long:"同じブロックを4つつなげて消す落ちものパズル。わるびー戦のほか、1手で解く連鎖問題43問も収録。つないで消す連鎖の気持ちよさが味わえる、入口の1本。"}
+];
 /* わるびーショーケース用のタグラインと長め説明（idキー）。
    ここに無い作品は feat / desc で代替表示する。 */
 const WARUBEE_SHOWCASE={
@@ -112,6 +119,13 @@ FEATURED.forEach((f,i)=>{const g=byId[f.id];const b=document.createElement("butt
 function showFeat(i){featIdx=i;const f=FEATURED[i],g=byId[f.id];const img=document.getElementById("featImg");img.src=g.img;img.alt=g.name+"のタイトルイラスト";document.getElementById("featName").textContent=g.name;document.getElementById("featTag").textContent=f.tag;document.getElementById("featBadge").textContent=g.feat;document.getElementById("featDesc").textContent=f.long;const p=document.getElementById("featPlay");p.href=g.url;p.firstChild.textContent="あそぶ ";[...featTabs.children].forEach((b,j)=>{b.setAttribute("aria-selected",String(j===i));b.classList.toggle("ftab-on",j===i)})}
 function restartFeat(){if(featTimer)clearInterval(featTimer);featTimer=setInterval(()=>showFeat((featIdx+1)%FEATURED.length),7000)}
 showFeat(0);restartFeat();
+
+let firstIdx=0,firstTimer=null;
+const firstTabs=document.getElementById("firstTabs");
+if(firstTabs){FIRST.forEach((f,i)=>{const g=byId[f.id];const b=document.createElement("button");b.className="ftab";b.type="button";b.setAttribute("role","tab");b.innerHTML=`<b>${g.name}</b><span>${g.feat}</span>`;b.onclick=()=>{showFirst(i);restartFirst()};firstTabs.append(b)});
+function showFirst(i){firstIdx=i;const f=FIRST[i],g=byId[f.id];const img=document.getElementById("firstImg");img.src=g.img;img.alt=g.name+"のタイトルイラスト";document.getElementById("firstName").textContent=g.name;document.getElementById("firstTag").textContent=f.tag;document.getElementById("firstBadge").textContent=g.feat;document.getElementById("firstDesc").textContent=f.long;const p=document.getElementById("firstPlay");p.href=g.url;p.firstChild.textContent="あそぶ ";[...firstTabs.children].forEach((b,j)=>{b.setAttribute("aria-selected",String(j===i));b.classList.toggle("ftab-on",j===i)})}
+function restartFirst(){if(firstTimer)clearInterval(firstTimer);firstTimer=setInterval(()=>showFirst((firstIdx+1)%FIRST.length),7000)}
+showFirst(0);restartFirst();}
 
 function placeHTML(g){const flag=g.flag?`<span class="place-flag">${g.flag}</span>`:"";return `<a class="place" href="${g.url}" target="_blank" rel="noopener" aria-label="${g.name}を遊ぶ（別タブで開きます）"><img src="${g.img}" alt="${g.name}のタイトルイラスト" loading="lazy"><span class="place-txt"><span class="place-name">${g.name}</span>${flag}<br><span class="place-feat">${g.feat}</span><br><span class="place-desc">${g.desc}</span></span></a>`}
 document.getElementById("mapBoard").innerHTML=AREAS.map((a,i)=>`<section class="area" style="--ac:${a.ac}"><div class="area-head"><span class="area-pin"><span>${i+1}</span></span><h3 class="area-name">${a.name}</h3></div><p class="area-sub">${a.sub}</p>${a.ids.map(id=>placeHTML(byId[id])).join("")}</section>`).join("");
