@@ -349,7 +349,7 @@
     return tiles;
   }
   function chooseStance(st, atk, def) {
-    // 敵の防御側: 反撃できる武器があるなら基本は反撃する（スパロボ系の標準挙動）。
+    // 敵の防御側: 反撃できる武器があるなら基本は反撃する（このジャンルの標準挙動）。
     // ただし、この一撃の期待被害で落ちる見込みの時だけ、下の期待値計算で守りの手を選ぶ。
     const counterWeapon = def.weapons.filter(cw => canUseWeapon(st, def, atk, cw, true))[0];
     if (def.side === "enemy" && counterWeapon) {
