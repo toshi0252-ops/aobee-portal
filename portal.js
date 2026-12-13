@@ -128,7 +128,15 @@ function restartFirst(){if(firstTimer)clearInterval(firstTimer);firstTimer=setIn
 showFirst(0);restartFirst();}
 
 function placeHTML(g){const flag=g.flag?`<span class="place-flag">${g.flag}</span>`:"";return `<a class="place" href="${g.url}" target="_blank" rel="noopener" aria-label="${g.name}を遊ぶ（別タブで開きます）"><img src="${g.img}" alt="${g.name}のタイトルイラスト" loading="lazy"><span class="place-txt"><span class="place-name">${g.name}</span>${flag}<br><span class="place-feat">${g.feat}</span><br><span class="place-desc">${g.desc}</span></span></a>`}
-document.getElementById("mapBoard").innerHTML=AREAS.map((a,i)=>`<section class="area" style="--ac:${a.ac}"><div class="area-head"><span class="area-pin"><span>${i+1}</span></span><h3 class="area-name">${a.name}</h3></div><p class="area-sub">${a.sub}</p>${a.ids.map(id=>placeHTML(byId[id])).join("")}</section>`).join("");
+/* あそびの星マップ：エリアごとのタブ切り替え（自動ローテーションなし。
+   ユーザーが場所を選ぶためのUIなので、作法は看板作品パネルに合わせつつ
+   表示は選択中エリアのみ）。AREAS の ids の作品は全てタブ経由で辿れる。 */
+function areaHTML(a,i){return `<section class="area" style="--ac:${a.ac}"><div class="area-head"><span class="area-pin"><span>${i+1}</span></span><h3 class="area-name">${a.name}</h3></div><p class="area-sub">${a.sub}</p>${a.ids.map(id=>placeHTML(byId[id])).join("")}</section>`}
+let mapIdx=0;
+const mapTabs=document.getElementById("mapTabs"),mapBoard=document.getElementById("mapBoard");
+AREAS.forEach((a,i)=>{const b=document.createElement("button");b.className="mtab";b.type="button";b.setAttribute("role","tab");b.innerHTML=`<b>${i+1}. ${a.name}</b><span>${a.ids.length}作品</span>`;b.onclick=()=>showArea(i);mapTabs.append(b)});
+function showArea(i){mapIdx=i;mapBoard.innerHTML=areaHTML(AREAS[i],i);[...mapTabs.children].forEach((b,j)=>{b.setAttribute("aria-selected",String(j===i));b.classList.toggle("mtab-on",j===i)})}
+showArea(0);
 
 function libCardHTML(g){const flag=g.flag?`<span class="lib-flag">${g.flag}</span>`:"";return `<a class="lib-card" href="${g.url}" target="_blank" rel="noopener" aria-label="${g.name}を遊ぶ（別タブで開きます）"><div class="lib-cover"><img src="${g.img}" alt="${g.name}のタイトルイラスト" loading="lazy"></div><div class="lib-body"><span class="lib-cat">${g.cat}</span>${flag}<span class="lib-name">${g.name}</span><p class="lib-feat">${g.feat}</p><p class="lib-desc">${g.desc}</p><span class="lib-ctrl">${g.controls}</span><span class="lib-go">あそぶ ↗</span></div></a>`}
 const grid=document.getElementById("grid"),search=document.getElementById("search");
