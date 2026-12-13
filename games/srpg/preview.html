@@ -220,7 +220,7 @@ body.landscape.panel-hidden #panel{display:none}
 <div id="title-screen">
   <h1>あおびー大戦 〜星の歯車〜</h1>
   <img src="assets/events/keyvisual.jpg" alt="あおびー隊集合" style="max-width:520px;width:100%;border-radius:12px;border:2px solid #b45309;box-shadow:0 0 0 1px rgba(251,191,36,.5),0 12px 32px rgba(0,0,0,.6)">
-  <div class="sub">スパロボ風SLG・全33面＋隠しEX面3面／プレビュー単一ファイル版（第8面クリア後にルート分岐あり／EX面は本編クリア後に解放）<br>縦画面：下部パネル＋簡略戦闘 ／ 横画面：右パネル＋戦闘アニメ<br>セーブは自動です（インターミッションでは手動スロットにも保存できます）。面の途中で閉じても、タイトルの「つづきから」でその面の途中から再開できます</div>
+  <div class="sub">ロボット戦略SLG・全33面＋隠しEX面3面／プレビュー単一ファイル版（第8面クリア後にルート分岐あり／EX面は本編クリア後に解放）<br>縦画面：下部パネル＋簡略戦闘 ／ 横画面：右パネル＋戦闘アニメ<br>セーブは自動です（インターミッションでは手動スロットにも保存できます）。面の途中で閉じても、タイトルの「つづきから」でその面の途中から再開できます</div>
   <button id="btn-new">はじめから</button>
   <button id="btn-continue" class="sub">つづきから</button>
   <button id="btn-resume" class="sub hidden">つづきから</button>
@@ -1389,7 +1389,7 @@ body.landscape.panel-hidden #panel{display:none}
     return tiles;
   }
   function chooseStance(st, atk, def) {
-    // 敵の防御側: 反撃できる武器があるなら基本は反撃する（スパロボ系の標準挙動）。
+    // 敵の防御側: 反撃できる武器があるなら基本は反撃する（このジャンルの標準挙動）。
     // ただし、この一撃の期待被害で落ちる見込みの時だけ、下の期待値計算で守りの手を選ぶ。
     const counterWeapon = def.weapons.filter(cw => canUseWeapon(st, def, atk, cw, true))[0];
     if (def.side === "enemy" && counterWeapon) {
