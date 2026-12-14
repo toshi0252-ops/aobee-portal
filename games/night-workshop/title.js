@@ -72,7 +72,8 @@
     const close=el('button','nw-title-btn','閉じる');
     close.type='button';
     close.autofocus=true;
-    close.addEventListener('click',()=>guide.close());
+    close.addEventListener('click',()=>{guide.close();guideButton.focus({preventScroll:true});});
+    guide.addEventListener('cancel',event=>{event.preventDefault();guide.close();guideButton.focus({preventScroll:true});});
     guideActions.append(close);
     if(typeof training==='function'){
       const lesson=el('button','nw-title-btn nw-title-btn--main','入門をあそぶ');
