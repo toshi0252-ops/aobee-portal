@@ -84,7 +84,7 @@ body{background:
 .actions button{background:#362a3b;border-color:#9a746d;color:#f6dfcb}
 .actions .go{background:linear-gradient(155deg,#ffe5a2,#f1b67d 85%);border-color:#ffe6b0;color:#352338;box-shadow:inset 0 -3px #a8616763}
 
-.brief .mission-kicker{display:inline-block;color:#ffdda1;font-weight:850;margin-right:.42em}.station.destination{color:#26192e;background:#ffdf9a;border-color:#fff0b9;box-shadow:0 0 10px #ffd98e96}.station.destination::before{content:"★ ";font-size:.85em}
+.brief .mission-kicker{display:inline-block;color:#ffdda1;font-weight:850;margin-right:.42em}.brief-desc{margin:1px 0 2px;font-size:12px}.brief-desc summary{cursor:pointer;font-weight:800;color:#ffdda1;padding:3px 0}.brief-desc p{margin:1px 0 0;line-height:1.5;min-height:0;color:#f3e2d2}.station.destination{color:#26192e;background:#ffdf9a;border-color:#fff0b9;box-shadow:0 0 10px #ffd98e96}.station.destination::before{content:"★ ";font-size:.85em}
 #railMap.route-3 #routeScenery{filter:hue-rotate(19deg) saturate(.93)}
 #railMap.route-4 #routeScenery{filter:hue-rotate(-28deg) brightness(.96)}
 #railMap.route-5 #routeScenery{filter:hue-rotate(44deg) saturate(.85)}
@@ -155,7 +155,7 @@ body{background:
 </header>
 <nav class="tour" aria-label="路線の選択"><select id="chapter-pick" class="chapter-pick" aria-label="章を選ぶ"></select><div id="tour"></div></nav>
 <section class="board">
-<header class="brief"><h2 id="levelName"></h2><p id="brief"></p></header>
+<header class="brief"><h2 id="levelName"></h2><p id="brief"></p><details class="brief-desc" id="briefDesc" hidden><summary>くわしい説明</summary><p id="briefDescText"></p></details></header>
 <div class="map">
 <svg id="railMap" viewBox="0 108 420 220" preserveAspectRatio="none" role="img" aria-label="左右の駅をつなぐ鉄道。分岐ボタンで進路を変更できます">
 <defs>
@@ -202,16 +202,16 @@ body{background:
 <div class="actions"><button id="go" class="go" type="button">出発する</button><button id="reset" type="button">最初から</button><button id="play-help" type="button" aria-haspopup="dialog">遊び方</button></div>
 </div>
 </section>
-<footer class="legend"><span><b>操作：</b>分岐／後半は運行表で出発を調整</span><span>PC：<kbd>1</kbd> 左 ／ <kbd>2</kbd> 右</span></footer>
+<footer class="legend"><span><b>操作：</b>分岐／4面からは運行表で出発も調整</span><span>PC：<kbd>1</kbd> 左 ／ <kbd>2</kbd> 右</span></footer>
 </main>
 <dialog id="rail-help" aria-labelledby="rail-help-title" aria-describedby="rail-help-goal">
  <header class="result-cap"><p>運行係の手引き</p><h2 id="rail-help-title">遊び方</h2></header>
  <div class="rail-help-body">
   <p id="rail-help-goal">分岐を切り替えて、全便を行き先まで届けよう。</p>
   <ol class="rail-help-steps">
-   <li><b>① 運行表を読む</b><p>「西→星」は西の駅から星見駅へ。「庫」は車庫。指定があれば、本線・待避線と締切も守ろう。</p></li>
+   <li><b>① 運行表を読む</b><p>「西→星」は西の駅から星見駅へ。指定があれば、本線・待避線と締切も守ろう。</p></li>
    <li><b>② 分岐を切り替える</b><p>地図の分岐ボタンをタップ。<span class="rail-main-key">水色＝本線</span>、<span class="rail-side-key">紫＝待避線（1面は車庫）</span>。1面は左の分岐を本線にしてから「出発する」。</p></li>
-   <li><b>③ 全便を届ける</b><p>列車は自動で走るよ。後半は運行表の「止める／発車」で出る順番も調整。衝突・行き先違い・締切超過はやり直し。</p></li>
+   <li><b>③ 全便を届ける</b><p>列車は自動で走るよ。4面からは運行表の「止める／発車」で出る順番も調整。衝突・行き先違い・締切超過はやり直し。</p></li>
   </ol>
   <div class="rail-help-foot"><small id="rail-help-note">PC：<kbd>1</kbd> 左の分岐 ／ <kbd>2</kbd> 右の分岐</small><button type="button" id="rail-help-close" autofocus>閉じる</button></div>
  </div>
@@ -287,7 +287,7 @@ function showResult(s){
  $("result-count").textContent="到着 "+s.deliveries+" / "+s.trains.length;
  $("result-time").textContent="運行時間 "+s.time.toFixed(1)+" 秒";
  $("result-detail").textContent=won?(final?"最後の連絡便まで、無事に送り届けたよ。":"この路線のクリアを記録したよ。") : s.reason;
- $("result-tip").textContent=won?"":failTip(s.reason);
+ $("result-tip").textContent=won?"":(s.level.fail||failTip(s.reason));
  $("result-tip").hidden=won;
  $("result-primary").textContent=won?(final?"結末を見る":"次の路線へ"):"もう一度";
  $("result-other").textContent="路線を選ぶ";
@@ -509,9 +509,10 @@ function hud(){
    const state=t.status==="arrived"?"✓着":t.status==="moving"?"走行":t.held?"停止":"待機";
    const stop=s.level.signals?'<button class="signal '+(t.held?'red':'')+'" data-signal="'+t.id+'" type="button" '+(t.status!=="waiting"||s.mode==="lost"||s.mode==="won"?'disabled':'')+' aria-label="列車 '+t.id+' '+(t.held?'発車許可':'止める')+'">'+(t.held?'発車':'止める')+'</button>':'';
    const info=(t.from==="east"?"星→西":t.to==="spur"?"西→庫":"西→星")+' '+(t.needs?(t.needs==="side"?"待避":"本線"):"");
+   const dep=t.status==="waiting"?' '+t.start+'秒発':'';
    const nowArrived=t.status==="arrived"&&!arrived.has(t.id);
    if(nowArrived)arrived.add(t.id);
-   return '<li class="'+(nowArrived?"just-arrived ":"")+(t.from==="east"?"w ":"")+(t.status==="arrived"?"done":"")+(t.held?' held':'')+'"><div class="train-info"><b>'+t.id+'</b><span>'+info+'</span></div><span class="status">'+state+(t.by?' 締'+t.by+'秒':'')+'</span>'+stop+'</li>';
+   return '<li class="'+(nowArrived?"just-arrived ":"")+(t.from==="east"?"w ":"")+(t.status==="arrived"?"done":"")+(t.held?' held':'')+'"><div class="train-info"><b>'+t.id+'</b><span>'+info+'</span></div><span class="status">'+state+dep+(t.by?' 締'+t.by+'秒':'')+'</span>'+stop+'</li>';
   }).join("");
   if(old){const b=$("queue").querySelector('[data-signal="'+old+'"]');if(b&&!b.disabled)b.focus({preventScroll:true});}
   lastQueue=q;
@@ -538,18 +539,21 @@ function load(i,breakFocus=false){
  $("levelName").textContent=game.level.title;
  const purpose=document.createElement("b");purpose.className="mission-kicker";purpose.textContent="目的";
  $("brief").replaceChildren(purpose,document.createTextNode(compactBrief[i]||game.level.brief||"指定の線と締切を守って、全便を届けよう。"));
+ const descBox=$("briefDesc");
+ if(game.level.desc){$("briefDescText").textContent=game.level.desc;descBox.hidden=false;descBox.open=false;}
+ else descBox.hidden=true;
  drawTour();drawRails();drawSwitches();hud();drawTrains();
  if(breakFocus)$("go").focus({preventScroll:true});
 }
 function drawTrains(){
- const visible=game.trains.filter(t=>t.status==="moving"||(t.status==="waiting"&&t.start===0&&!t.held));
- $("trainSprites").innerHTML=visible.map(sprite).join("");
+ const visible=game.trains.filter(t=>t.status==="moving"||(t.status==="waiting"&&(t.start===0||t.held)));
+ $("trainSprites").innerHTML=visible.map(t=>t.status==="waiting"&&t.held?'<g opacity=".42">'+sprite(t)+"</g>":sprite(t)).join("");
 }
 function toggle(n){const before=game.switches[n];R.toggle(game,n);if(before===game.switches[n])return;
  audio.play("points");drawSwitches();sw[n].classList.remove("points");void sw[n].offsetWidth;sw[n].classList.add("points");if(game.index===0&&game.mode==="ready")$("callout").textContent=hint(game);}
 for(const [n,b] of Object.entries(sw))b.addEventListener("click",()=>toggle(n));
 $("tour").addEventListener("click",e=>{const b=e.target.closest("[data-stage]");if(b)load(+b.dataset.stage,true)});
-$("queue").addEventListener("click",e=>{const b=e.target.closest("[data-signal]");if(b&&R.hold(game,b.dataset.signal)){audio.play(game.trains.find(t=>t.id===b.dataset.signal)?.held?"hold":"release");hud();}});
+$("queue").addEventListener("click",e=>{const b=e.target.closest("[data-signal]");if(b&&R.hold(game,b.dataset.signal)){audio.play(game.trains.find(t=>t.id===b.dataset.signal)?.held?"hold":"release");hud();drawTrains();}});
 $("reset").addEventListener("click",()=>load(game.index,true));
 $("go").addEventListener("click",()=>{
  switch(game.mode){
