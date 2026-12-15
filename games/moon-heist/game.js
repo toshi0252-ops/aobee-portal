@@ -3,7 +3,7 @@
 const M=globalThis.MoonHeist,$=id=>document.getElementById(id),canvas=$("field"),ctx=canvas.getContext("2d"),dlg=$("modal");
 const U=40,CW=M.W*U,CH=M.H*U,store="aobee-moon-heist-v2";
 const keys=new Set(),fine=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let s, tileArt, pointer=null, joy=[0,0], dash=false,last=0,paused=false,clickAfter=()=>{},cancelAfter=()=>{},storySeen=false,sound=true,ac,musicGain,lastBeat=-1, sparks=[],lastHud="",progress=[];
+let s, tileArt, pointer=null, joy=[0,0], dash=false,dashAim=null,last=0,paused=false,clickAfter=()=>{},cancelAfter=()=>{},storySeen=false,sound=true,ac,musicGain,lastBeat=-1, sparks=[],lastHud="",progress=[];
 try{const current=localStorage.getItem(store),o=JSON.parse(current||localStorage.getItem("aobee-moon-heist-v1")||"{}");
  if(Array.isArray(o?.progress))progress=o.progress.slice(0,current?M.layouts.length:1);sound=o?.sound!==false;storySeen=o?.storySeen===true||progress.some(Boolean);}catch{}
 function save(){try{localStorage.setItem(store,JSON.stringify({progress,sound,storySeen}));}catch{}}
@@ -120,7 +120,7 @@ function hud(){
  const next=[n,f,cd,kind,Math.floor(s.time*10)].join("|");if(lastHud===next)return;lastHud=next;
  $("game").dataset.status=kind;$("loot").textContent="◆ "+n+" / "+s.crystals.length;$("meter").style.transform="scaleX("+s.alert+")";$("meter").parentNode.setAttribute("aria-valuenow",f);$("time").textContent=(Math.floor(s.time*10)/10).toFixed(1)+"s";
  $("det").textContent=s.shadow?"影の中":s.gridLit?"警報床":s.lit?"探照灯":"警戒";$("dash").classList.toggle("cool",cd);$("cool").textContent=cd?s.cool.toFixed(1)+" 秒":"READY";
- $("guide").classList.toggle("shade",s.shadow);$("guide").textContent=n===s.crystals.length?"出口が開いた！ 緑の扉へ。":s.level.hint;
+ $("guide").classList.toggle("shade",s.shadow);$("guide").textContent=n===s.crystals.length?"出口が開いた！ 緑の扉へ。":s.i===0?"かけらを全部集めて緑の扉へ。スティックで移動、ダッシュボタンでダッシュ。":s.level.hint;
 }
 function panelCards(cards){
  const panel=$("extra");panel.replaceChildren();panel.hidden=!cards?.length;
@@ -210,7 +210,7 @@ function soundLabel(){$("mute").textContent=sound?"音 ON":"音 OFF";$("mute").s
 $("mute").onclick=()=>{sound=!sound;soundLabel();save();if(sound)cue("dash");else quietMusic(true);};
 soundLabel();$("pause").onclick=pause;updateTitle();$("play").onclick=()=>!storySeen&&nextStage()===0?story(true):start(nextStage());$("select").onclick=picker;$("story").onclick=()=>story();$("how").onclick=()=>how();
 const map={ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right",ArrowUp:"up",w:"up",ArrowDown:"down",s:"down"};
-function clearInput(){keys.clear();dash=false;if(pointer!==null){const id=pointer;pointer=null;if($("pad").hasPointerCapture(id))$("pad").releasePointerCapture(id);}joy=[0,0];$("knob").style.transform="none";}
+function clearInput(){keys.clear();dash=false;dashAim=null;if(pointer!==null){const id=pointer;pointer=null;if($("pad").hasPointerCapture(id))$("pad").releasePointerCapture(id);}joy=[0,0];$("knob").style.transform="none";}
 function stick(e){
  const r=$("pad").getBoundingClientRect(),x=e.clientX-r.x-r.width*.5,y=e.clientY-r.y-r.height*.5,d=Math.hypot(x,y),radius=r.width*.29,k=Math.min(d,radius);
  joy=d>r.width*.075?[x/d*Math.min(1,d/radius),y/d*Math.min(1,d/radius)]:[0,0];
@@ -219,12 +219,15 @@ function stick(e){
 $("pad").onpointerdown=e=>{if(s?.state!=="running"||paused||pointer!==null)return;e.preventDefault();pointer=e.pointerId;$("pad").setPointerCapture(pointer);stick(e);};
 $("pad").onpointermove=e=>{if(e.pointerId===pointer)stick(e);};
 for(const type of ["pointerup","pointercancel","lostpointercapture"]){$("pad").addEventListener(type,e=>{if(e.pointerId===pointer){pointer=null;joy=[0,0];$("knob").style.transform="none";}});}
-$("dash").onclick=()=>{if(s?.state==="running"&&!paused)dash=true;};
+function currentInput(){return [joy[0]+(+keys.has("right"))-(+keys.has("left")),joy[1]+(+keys.has("down"))-(+keys.has("up"))];}
+function pressDash(){if(s?.state!=="running"||paused)return;const aim=currentInput();dashAim=Math.hypot(aim[0],aim[1])>.1?aim:null;dash=true;}
+$("dash").onpointerdown=e=>{e.preventDefault();pressDash();};
 document.addEventListener("keydown",e=>{
  if(!s||dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;
  const k=map[e.key.length===1?e.key.toLowerCase():e.key];
  if(k){e.preventDefault();keys.add(k);}
- else if(e.code==="Space"&&e.target!==$("dash")){e.preventDefault();if(!e.repeat)dash=true;}
+ else if(e.code==="Space"){e.preventDefault();if(!e.repeat)pressDash();}
+ else if(e.key==="Enter"&&e.target===$("dash")){e.preventDefault();if(!e.repeat)pressDash();}
  else if(e.key==="Escape"||e.key==="p"){e.preventDefault();if(!e.repeat)pause();}
 });
 document.addEventListener("keyup",e=>keys.delete(map[e.key.length===1?e.key.toLowerCase():e.key]));
@@ -234,8 +237,8 @@ function loop(now){
  const dt=last?(now-last)/1000:0;last=now;
  if(s&&!$("game").hidden){
   if(!paused&&!dlg.open&&s.state==="running"){
-   const x=joy[0]+(+keys.has("right"))-(+keys.has("left")),y=joy[1]+(+keys.has("down"))-(+keys.has("up"));
-   M.step(s,dt,x,y,dash);dash=false;
+   const [ix,iy]=currentInput(),aim=dash&&dashAim?dashAim:null,x=aim?aim[0]:ix,y=aim?aim[1]:iy;
+   M.step(s,dt,x,y,dash);dash=false;dashAim=null;
    for(const event of s.events.splice(0)){cue(event);if(event==="crystal")sparks.push({x:s.p.x*U,y:s.p.y*U,t:s.time});}
    if(s.state==="caught"||s.state==="clear")result();else tickMusic();
   }
