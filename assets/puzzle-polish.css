@@ -25,3 +25,7 @@ html.aobee-puzzle .modal .card{max-height:calc(100dvh - 80px)}
   font-weight:800;
 }
 #aobeeWorkshop[hidden]{display:none}
+
+/* 2026-12-15 初見向け磨き: かんたん1〜2面の間だけ盤面下のルール1行
+   (「箱は押せるけど引けない」) を表示する。本体JSが html のクラスで切替。 */
+html.aobee-puzzle.polish-show-hint .hint{display:block!important}
