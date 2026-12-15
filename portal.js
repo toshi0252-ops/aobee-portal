@@ -6,7 +6,7 @@
    ライブラリの「わるびー主演」絞り込みに自動で入る（コーナーは動的生成）。 */
 const GAMES=[
 {id:"night-workshop", name:"わるびーの夜の工房", alias:"ワルビー わるびー 夜の工房 よるのこうぼう 潜入 ステルス WARUBEE NIGHT WORKSHOP", cat:"アクション", feat:"わるびー初主演 · 全5章30面", desc:"町の灯りが消えた夜。わるびーが、音コマとしのび足を使って、見張りロボのいる工房へ。入門から始めて、歯車を集めて脱出しよう。", controls:"スマホ：方向ボタン・音コマ / PC：矢印・Shift・E", url:"games/night-workshop/", img:"assets/title-covers/warubee-night-workshop.jpg", flag:"NEW", hero:"warubee"},
-{"id":"star-rail","name":"わるびー星空鉄道","alias":"ワルビー わるびー ほしぞらてつどう スター レール 鉄道パズル 電車 WARUBEE STAR RAIL","cat":"パズル","feat":"全3章・21路線 · 1路線から遊べる","desc":"分岐を切り替え、夜行便を指定の駅へ。後半はすれ違いと発車の順番も考えよう。","controls":"スマホ・PC：分岐をタップ／クリック","url":"games/star-rail/","img":"assets/title-covers/warubee-star-rail.svg","flag":"NEW","hero":"warubee"},
+{"id":"star-rail","name":"わるびー星空鉄道","alias":"ワルビー わるびー ほしぞらてつどう スター レール 鉄道パズル 電車 WARUBEE STAR RAIL","cat":"パズル","feat":"全3章・21路線 · 1路線から遊べる","desc":"分岐を切り替え、夜行便を指定の駅へ。2面からすれ違い、4面からは発車の順番も考えよう。","controls":"スマホ・PC：分岐と運行表の「止める／発車」をタップ／クリック（PCは1・2キーでも分岐切替）","url":"games/star-rail/","img":"assets/title-covers/warubee-star-rail.svg","flag":"NEW","hero":"warubee"},
 {"id":"moon-heist","name":"わるびーの月泥棒","alias":"ワルビー わるびー つきどろぼう 月どろぼう 月泥棒 潜入 ステルス WARUBEE MOON HEIST","cat":"アクション","feat":"全5面 · 光と影の潜入","desc":"月のかけらを集めて脱出。探照灯を避け、赤い警報床が消える瞬間を影で待とう。","controls":"スマホ：スティック・ダッシュ / PC：矢印・Space","url":"games/moon-heist/","img":"assets/title-covers/warubee-moon-heist.svg","flag":"NEW","hero":"warubee"},
 {"id":"warubee-dash","name":"わるびーの逆走ダッシュ","alias":"ワルビー わるびー 逆走ダッシュ ぎゃくそう ダッシュ 逃走 ランナー WARUBEE DASH","cat":"アクション","feat":"75秒・逃走ランナー","desc":"星の歯車を盗んだわるびーが、あおびーから75秒逃げ切る3レーンナー。星を取るほど追手が加速する、欲張り厳禁の逃走劇。","controls":"スマホ：スワイプ・ボタン / PC：矢印キー","url":"games/warubee-dash.html","img":"assets/title-covers/warubee-dash.svg","flag":"NEW","hero":"warubee"},
 {"id":"warubee-sabotage","name":"わるびーのサボタージュ","alias":"ワルビー わるびー サボタージュ 見極め タップ 不良品 WARUBEE SABOTAGE","cat":"アクション","feat":"60秒・見極めタップ","desc":"星まつりの前夜、ベルトコンベアを流れる歯車から不良品だけを弾く60秒の見極めタップ。良品を3回弾くと捕まる。","controls":"スマホ・PC：タップ / クリック","url":"games/warubee-sabotage.html","img":"assets/title-covers/warubee-sabotage.svg","flag":"NEW","hero":"warubee"},
@@ -53,7 +53,7 @@ const FIRST=[
    ここに無い作品は feat / desc で代替表示する。 */
 const WARUBEE_SHOWCASE={
 "night-workshop":{tag:"夜の工房に、しのび足。",long:"町の灯りが消えた夜、わるびーが音コマとしのび足を使って、見張りロボのいる工房へ潜り込む。全5章30面、歯車を集めて脱出する、わるびー初主演のステルスアクション。"},
-"star-rail":{tag:"星空ゆきの、夜行便。",long:"分岐を切り替え、夜行便を指定の駅へ導く鉄道パズル。全3章・21路線、後半はすれ違いと発車の順番まで考える、星空の下の小さな頭脳戦。1路線から気軽に遊べる。"},
+"star-rail":{tag:"星空ゆきの、夜行便。",long:"分岐を切り替え、夜行便を指定の駅へ導く鉄道パズル。全3章・21路線、2面からすれ違い、4面からは発車の順番まで考える、星空の下の小さな頭脳戦。1路線から気軽に遊べる。"},
 "moon-heist":{tag:"月のかけらを、いただく。",long:"月のかけらを集めて脱出する、光と影の潜入アクション。全5面、探照灯を避け、赤い警報床が消える瞬間を影で待つ。わるびーの怪盗仕事、始まる。"}
 };
 const AREAS=[
