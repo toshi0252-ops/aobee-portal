@@ -6,7 +6,7 @@ try{best=Number(localStorage.getItem("aobeeBest")||0)||0}catch(e){}
 const p={x:70,y:0,w:46,h:46,vy:0,g:.72,j:-11.2,ground:1,jumps:0,hold:0,hf:0,spin:0,rescues:0},GY=()=>Math.max(200,window.innerHeight-48)-88,FY=()=>GY()-p.h,r=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(r(a,b+1)),spd=()=>Math.max(3,Math.min(9.5,5.2+eff));
 function reset(){score=f=0;openingGate=0;obs=[];its=[];ens=[];pop=[];eff=timer=0;combo=0;comboT=0;ready=55;inv=150;newBest=0;shake=0;starInv=boots=wing=enemyChain=0;shield=0;nextPower=ri(600,900);nextO=ri(75,130);nextI=ri(80,140);nextE=ri(150,240);p.y=FY();p.vy=0;p.ground=1;p.jumps=0;p.rescues=0;p.hold=0;p.spin=0;over=0;start=1}
 function msg(a,b,s,l=55){pop.push({x:a,y:b,s,l})}
-function down(){if(over||!start){reset();return}if(p.ground){p.vy=p.j;p.ground=0;p.jumps=1;p.hold=1;p.hf=0}else if(p.jumps<2||(p.vy>0&&p.rescues<2)){if(p.vy>0){p.rescues++;p.vy=p.rescues===1?-8.2:-6.2;}else p.vy=-10.2;p.jumps++;p.hold=1;p.hf=0;p.spin=6.28;msg(p.x+35,p.y,p.jumps<=2?"2段ジャンプ!":"レスキュージャンプ!",38)}}function up(){p.hold=0}
+function down(){if(over||!start){reset();return}if(p.ground){p.vy=p.j;p.ground=0;p.jumps=1;p.hold=1;p.hf=0;SFX.jump()}else if(p.jumps<2||(p.vy>0&&p.rescues<2)){if(p.vy>0){p.rescues++;p.vy=p.rescues===1?-8.2:-6.2;}else p.vy=-10.2;p.jumps++;p.hold=1;p.hf=0;p.spin=6.28;msg(p.x+35,p.y,p.jumps<=2?"2段ジャンプ!":"レスキュージャンプ!",38);SFX.double()}}function up(){p.hold=0}
 c.addEventListener("pointerdown",e=>{if(paused)return;audioReady();titleAobeeVoice();e.preventDefault();down()});c.addEventListener("pointerup",e=>{e.preventDefault();up()});c.addEventListener("pointercancel",up);
 const gameSprites={};
 function loadSprite(name,src){const im=new Image();im.src=src;gameSprites[name]=im}
@@ -81,8 +81,8 @@ const SFX={
 const soundBtn=document.createElement("button");
 soundBtn.id="soundBtn"; soundBtn.type="button"; soundBtn.setAttribute("aria-label","効果音");
 Object.assign(soundBtn.style,{position:"fixed",right:"14px",top:"14px",zIndex:"9999",width:"48px",height:"48px",border:"2px solid rgba(255,255,255,.9)",borderRadius:"50%",background:"rgba(10,45,75,.58)",color:"#fff",fontSize:"23px",lineHeight:"42px",padding:"0",boxShadow:"0 2px 8px rgba(0,0,0,.22)",touchAction:"manipulation",userSelect:"none"});
-function syncSoundBtn(){soundBtn.textContent=sfxOn?"🔊":"🔇";soundBtn.title=sfxOn?"効果音 ON（タップでミュート）":"効果音 OFF（タップでON）";}
-soundBtn.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();sfxOn=!sfxOn;try{localStorage.setItem("aobee_sfx",sfxOn?"on":"off")}catch(err){}if(sfxOn){audioReady();tone(740,.07,"sine",.035,160)}syncSoundBtn();});
+function syncSoundBtn(){aobeeVoiceOn=sfxOn;soundBtn.textContent=sfxOn?"🔊":"🔇";soundBtn.title=sfxOn?"効果音 ON（タップでミュート）":"効果音 OFF（タップでON）";}
+soundBtn.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();sfxOn=!sfxOn;if(!sfxOn&&"speechSynthesis" in window){try{speechSynthesis.cancel()}catch(err){}}try{localStorage.setItem("aobee_sfx",sfxOn?"on":"off")}catch(err){}if(sfxOn){audioReady();tone(740,.07,"sine",.035,160)}syncSoundBtn();});
 document.body.appendChild(soundBtn); syncSoundBtn();
 // A fixed 15-second route at 60 simulation steps/sec. Arrival frames are measured at
 // the player's front rather than the viewport edge, so the gaps work at every width.
@@ -149,13 +149,14 @@ function enemyPattern(){
 
 function hit(a,b,z=5){return a.x+z<b.x+b.w-z&&a.x+a.w-z>b.x+z&&a.y+z<b.y+b.h-z&&a.y+a.h-z>b.y+z}
 function ih(it){let yy=it.y+Math.sin(it.b)*5,cx=Math.max(p.x,Math.min(it.x,p.x+p.w)),cy=Math.max(p.y,Math.min(yy,p.y+p.h)),dx=it.x-cx,dy=yy-cy;return dx*dx+dy*dy<it.r*it.r}
-function die(){if(!over){over=1;best=Math.max(best,Math.floor(score));p.hold=0;
+function die(){if(!over){over=1;if(Math.floor(score)>best)newBest=1;best=Math.max(best,Math.floor(score));p.hold=0;SFX.hit();SFX.gameover();
 try{localStorage.setItem("aobeeBest",String(best))}catch(e){}
 if(navigator.vibrate)navigator.vibrate(80)}}
+function blockedHit(){if(shield){shield=0;inv=Math.max(inv,50);SFX.hit();msg(p.x+45,p.y-14,"🛡 ガード!",55);return 1}die();return 0}
 function update(){if(!start||over||paused)return;if(ready>0){ready--;if(ready==20)SFX.go();return}f++;if(p.hold&&p.vy<0&&p.hf<14){p.vy-=.36;p.hf++}p.vy+=p.g;if(wing>0&&p.vy>4.2)p.vy=4.2;p.y+=p.vy;if(p.y>=FY()){const wasAir=!p.ground;if(wasAir&&p.vy>3)msg(p.x+18,FY()+38,"✦",16);p.y=FY();p.vy=0;p.ground=1;p.jumps=0;p.rescues=0;p.hold=0}else p.ground=0;if(p.spin>0)p.spin=Math.max(0,p.spin-.24);if(timer>0&&!--timer)eff=0;let s=spd();
 if(f<=OPENING_END)updateOpening(s);else{if(--nextO<=0){obstacle();nextO=ri(72,145)}if(--nextI<=0){item();nextI=ri(85,155)}if(--nextPower<=0){powerItem();nextPower=ri(900,1500)}if(--nextE<=0){let d=Math.min(1,f/3600);if(dangerClear(f<1200?250:190))enemyPattern();nextE=ri(Math.round(225-45*d),Math.round(335-55*d))}}
-for(let i=obs.length-1;i>=0;i--){let o=obs[i];o.x-=s;if(o.lesson)o.y=GY()-o.h;if(hit(p,o))die();if(o.x+o.w<0)obs.splice(i,1)}
-for(let i=ens.length-1;i>=0;i--){let e=ens[i];e.t+=.08;if(e.type=="run"){e.x-=s+1;e.y=GY()-e.h}else if(e.type=="hop"){e.x-=s+.4;e.y=GY()-e.h-Math.abs(Math.sin(e.t))*58}else{e.x-=s+.7;e.y=GY()-125+Math.sin(e.t)*45}if(hit(p,e,6))die();if(e.x+e.w<0)ens.splice(i,1)}
+for(let i=obs.length-1;i>=0;i--){let o=obs[i];o.x-=s;if(o.lesson)o.y=GY()-o.h;if(hit(p,o)&&starInv<=0&&inv<=0)blockedHit();if(o.x+o.w<0)obs.splice(i,1)}
+for(let i=ens.length-1;i>=0;i--){let e=ens[i];e.t+=.08;if(e.type=="run"){e.x-=s+1;e.y=GY()-e.h}else if(e.type=="hop"){e.x-=s+.4;e.y=GY()-e.h-Math.abs(Math.sin(e.t))*58}else{e.x-=s+.7;e.y=GY()-125+Math.sin(e.t)*45}let gone=0;if(hit(p,e,6)){if(starInv>0||inv>0){enemyChain++;let cb=100+enemyChain*20;score+=cb;msg(e.x,e.y-10,"💥 "+cb,50);SFX.star();ens.splice(i,1);gone=1}else if(boots>0&&p.vy>0&&p.y+p.h-6<e.y+e.h*.45){enemyChain++;let cb=100+enemyChain*20;score+=cb;msg(e.x,e.y-10,"👟 ふみつけ! "+cb,55);SFX.jump();p.vy=-7.5;p.ground=0;ens.splice(i,1);gone=1}else blockedHit()}if(!gone&&e.x+e.w<0)ens.splice(i,1)}
 for(let i=its.length-1;i>=0;i--){let a=its[i];a.x-=s;a.b+=.08;if(a.openingHeight)a.y=GY()-a.openingHeight;if(ih(a)){if(a.type=="up")SFX.up();else if(a.type=="down")SFX.down();else if(a.type=="gear")SFX.gear();else SFX.star();
 if(a.type=="starinv"){starInv=300;enemyChain=0;msg(p.x+45,p.y,"★ 無敵!",80)}
 else if(a.type=="boots"){boots=600;msg(p.x+45,p.y,"👟 ふみつけ!",80)}
@@ -417,7 +418,7 @@ function draw(){
     x.strokeText("BEST "+best,innerWidth/2,Math.max(200,window.innerHeight-48)/2+20);
     x.fillText("BEST "+best,innerWidth/2,Math.max(200,window.innerHeight-48)/2+20);
     x.font="18px sans-serif";
-    if(newBest){x.font="bold 27px sans-serif";x.fillStyle="#fff36b";x.strokeStyle="#8b4a00";x.lineWidth=6;x.strokeText("★ NEW BEST! ★",innerWidth/2,Math.max(200,window.innerHeight-48)/2+34);x.fillText("★ NEW BEST! ★",innerWidth/2,Math.max(200,window.innerHeight-48)/2+34);}
+    if(newBest){x.font="bold 27px sans-serif";x.fillStyle="#fff36b";x.strokeStyle="#8b4a00";x.lineWidth=6;x.strokeText("★ NEW BEST! ★",innerWidth/2,Math.max(200,window.innerHeight-48)/2+52);x.fillText("★ NEW BEST! ★",innerWidth/2,Math.max(200,window.innerHeight-48)/2+52);}
       x.font="bold 22px sans-serif";x.fillStyle="#fff";x.strokeStyle="#173f68";x.lineWidth=5;
       x.strokeText("タップでもう一回！",innerWidth/2,Math.max(200,window.innerHeight-48)/2+75);
     x.fillText("タップでもう一回！",innerWidth/2,Math.max(200,window.innerHeight-48)/2+75);
@@ -532,11 +533,11 @@ document.body.appendChild(pauseLayer);document.body.appendChild(pauseBtn);
 </div>
 <script>
 const aMenu=document.getElementById("aobeeMenu"),mh=document.getElementById("menuHome"),
-cp=document.getElementById("charPage"),ip=document.getElementById("itemPage");
-function menuPage(p){mh.style.display=p==="home"?"block":"none";cp.style.display=p==="chars"?"block":"none";ip.style.display=p==="items"?"block":"none";}
+cp=document.getElementById("charPage"),ip=document.getElementById("itemPage"),hp=document.getElementById("howPage");
+function menuPage(p){mh.style.display=p==="home"?"block":"none";cp.style.display=p==="chars"?"block":"none";ip.style.display=p==="items"?"block":"none";hp.style.display=p==="how"?"block":"none";}
 document.getElementById("menuChars").onclick=e=>{e.stopPropagation();menuPage("chars")};
-document.getElementById("menuItems").onclick=e=>{e.stopPropagation();
-document.getElementById("menuHow").onclick=e=>{e.stopPropagation();menuPage("how")};menuPage("items")};
+document.getElementById("menuItems").onclick=e=>{e.stopPropagation();menuPage("items")};
+document.getElementById("menuHow").onclick=e=>{e.stopPropagation();menuPage("how")};
 document.querySelectorAll("#aobeeMenu .back").forEach(b=>b.onclick=e=>{e.stopPropagation();menuPage("home")});
 
 const titleBtn=document.createElement("button");
