@@ -264,3 +264,88 @@
     }
   };
 })();
+
+// ===== 2026-12-15 初見向け磨き 第2弾: 難易度カーブ平滑化 + 「最初から」の安全化 =====
+// 監査 (first3-polish/puzzle-AUDIT.md) の #7 / #6 への対応。
+// 第1弾 (上のブロック) と同じく polish レイヤーで実行時に当てる。
+// このブロックは第1弾ブロックより後ろに置くこと: 並べ替えと移行v2は
+// 「第1弾適用後 (post-v1) の面番号・記録番号」を前提に定義してある。
+// 第1弾をまだ読み込んでいない端末でも、上のブロックが先に実行されて
+// v1移行が済んでから、こちらが動くため、どちらの端末でも結果は同じになる。
+(() => {
+  const CLASSIC = 4; // 対象は通常4難易度のみ。挑戦状 (index 4) は並べ替えない。
+  const MIGRATION_KEY_V2 = 'oshite-aobee-polish-migration-v2';
+  // ORDER[d][newPos] = post-v1 番号での旧位置。
+  // 実測 (最少PUSH, 最少移動) の昇順に並べ替えたもの:
+  //   かんたん   post-v1: 2P/3 3P/9 3P/7 2P/5 5P/12 2P/6 5P/15 4P/8 3P/8 4P/9
+  //   ふつう     post-v1: 5P/16 4P/11 8P/16 7P/12 5P/14 4P/9 4P/12 8P/14 4P/10 3P/13
+  //   むずかしい post-v1: 6P/22 5P/17 6P/15 8P/19 6P/20 8P/25 5P/19 7P/19 6P/19 7P/16
+  //   超むず     post-v1: 12P/32 13P/40 10P/31 14P/37 11P/29 12P/44 12P/35 10P/31 11P/30 13P/35
+  const ORDER = [
+    [0, 3, 5, 2, 8, 1, 7, 9, 4, 6],
+    [9, 5, 8, 1, 6, 4, 0, 3, 7, 2],
+    [1, 6, 2, 8, 4, 0, 9, 7, 3, 5],
+    [2, 7, 4, 8, 0, 6, 5, 9, 1, 3],
+  ];
+
+  // --- #7a 面と最少PUSH表を同じ置換で並べ替え ---
+  for (let d = 0; d < CLASSIC; d++) {
+    if (!LEVELS[d] || LEVELS[d].length !== ORDER[d].length) continue;
+    LEVELS[d] = ORDER[d].map(old => LEVELS[d][old]);
+    if (optimalPushes[d] && optimalPushes[d].length === ORDER[d].length) {
+      optimalPushes[d] = ORDER[d].map(old => optimalPushes[d][old]);
+    }
+  }
+
+  // --- #7b 保存記録の移行 v2 (1回だけ) ---
+  // 記録は面番号キー ("d-l") のため、並べ替えに合わせて付け替える。
+  // v1移行済みの番号を前提にする (上ブロックが先に v1 を適用する)。
+  try {
+    if (!localStorage.getItem(MIGRATION_KEY_V2)) {
+      const p = loadProgress();
+      const next = {};
+      for (const k of Object.keys(p.records)) next[k] = p.records[k];
+      for (let d = 0; d < CLASSIC; d++) {
+        ORDER[d].forEach((old, newPos) => {
+          const ok = recordKey(d, old), nk = recordKey(d, newPos);
+          if (p.records[ok]) next[nk] = p.records[ok]; else delete next[nk];
+        });
+        // 解放済み面数 (unlocked) は減らさない。記録のある面が解放範囲の
+        // 外へ移っていたら、その面と次の面まで届くよう広げる
+        // (クリア済みの面が締め出されないため)。
+        let maxCleared = -1;
+        for (let i = 0; i < ORDER[d].length; i++) if (next[recordKey(d, i)]) maxCleared = i;
+        const cur = p.unlocked[d] ?? 1;
+        p.unlocked[d] = Math.min(ORDER[d].length, Math.max(cur, maxCleared + 2));
+      }
+      p.records = next;
+      localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+      localStorage.setItem(MIGRATION_KEY_V2, 'stages-sorted-by-pushes-then-moves');
+      progress = p;
+    }
+  } catch (e) {
+    console.warn('押して！あおびー: 記録の移行v2に失敗しました', e);
+  }
+
+  // --- #6 「最初から」を押しても、一手戻すで直前の途中経過に戻れるようにする ---
+  // 「最初から」は load(L) を呼ぶだけ (本編 #reset の onclick) で、load が
+  // 履歴 (hist) を空にするため従来は復帰できなかった。同じ面の再読み込み
+  // (=リセット) のときだけ、読み込み直前の状態を履歴の先頭に1件残す。
+  // 別の面への移動では残さない。通常のアンドゥの挙動は変えない。
+  const loadBeforeResetGuard = load;
+  load = i => {
+    let stash = null;
+    try {
+      if (!cleared && +i === L && moves > 0 && player && boxes) {
+        stash = { p: [...player], b: [...boxes], m: moves, pushes };
+      }
+    } catch (e) {
+      stash = null;
+    }
+    loadBeforeResetGuard(i);
+    if (stash) {
+      hist = [stash];
+      msg.innerHTML = msg.textContent + '<br>「最初から」の直前の途中経過は「一手戻す」で1回だけ戻せるよ';
+    }
+  };
+})();
