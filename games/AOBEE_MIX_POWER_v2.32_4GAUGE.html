@@ -341,6 +341,20 @@ if(Array.isArray(window.MIX_PRACTICE_EXTRA))PRACTICE.push(...window.MIX_PRACTICE
 if(Array.isArray(window.MIX_PRACTICE_MULTIMOVE))PRACTICE.push(...window.MIX_PRACTICE_MULTIMOVE);
 const practiceStoreKey='aobee-mix-practice-clear-v1';
 const bestScoreKey='aobee-mix-best-score-v1';let bestScore=0;try{bestScore=+localStorage.getItem(bestScoreKey)||0}catch{}
+const soundKey='aobee-mix-sound-v1';let soundOn=true;try{soundOn=localStorage.getItem(soundKey)!=='0'}catch{}
+let audioCtx=null,audioUnlocked=false;
+function ensureAudio(){if(!soundOn||!audioUnlocked)return null;try{if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;audioCtx=new AC()}if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}catch{return null}}
+function tone(freq,dur,type,vol,delay,slideTo){const ctx=ensureAudio();if(!ctx)return;type=type||'sine';vol=vol||.05;delay=delay||0;try{const t0=ctx.currentTime+delay;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t0);if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+dur+.05)}catch{}}
+function seLock(){tone(196,.07,'triangle',.045)}
+function seClear(){tone(523,.09,'sine',.05);tone(784,.12,'sine',.045,.05)}
+function seFlow(flow){const base=440*Math.pow(2,Math.min(flow,8)*2/12);tone(base,.12,'sine',.055);tone(base*1.5,.16,'sine',.05,.06)}
+function seMix(){tone(392,.1,'square',.035);tone(587,.12,'square',.035,.07);tone(880,.2,'sine',.05,.14)}
+function sePower(){tone(659,.09,'sine',.05);tone(988,.18,'sine',.055,.07)}
+function seGameOver(){tone(392,.22,'sawtooth',.03,0,196)}
+function unlockAudio(){audioUnlocked=true;ensureAudio()}
+function setSound(on){soundOn=!!on;try{localStorage.setItem(soundKey,soundOn?'1':'0')}catch{}if(!soundOn&&audioCtx){try{audioCtx.close()}catch{}audioCtx=null}return soundOn}
+window.MixSound={isOn:()=>soundOn,toggle:()=>setSound(!soundOn),unlock:()=>unlockAudio()};
+function fallInterval(){return Math.max(450,900-40*Math.floor(pieces/20))}
 const practiceTiers=['お手本','やさしい','ふつう','むずかしい','超むず','２手詰め','３手詰め'];
 const practicePicker=document.getElementById('practicePicker');
 const practiceTabs=document.getElementById('practiceTiers'),practiceChoices=document.getElementById('practiceList');
@@ -604,7 +618,7 @@ function resolveBoard(){
     const matches=findMatches();
     if(matches.length===0){
       landing=false;
-      if(!training&&!powerAwarded&&flow>=2){powerAwarded=true;powerStocks++;updateBattleHud();showFx('POWER +1！');}
+      if(!training&&!powerAwarded&&flow>=2){powerAwarded=true;powerStocks++;updateBattleHud();showFx('POWER +1！');sePower();}
       render();
       if(training)nextPracticeAfterLanding(flow,firedMixes);else spawn();
       return;
@@ -615,16 +629,18 @@ function resolveBoard(){
     const removed=cleared.removed;
     if(!removed){
       landing=false;
-      if(!training&&!powerAwarded&&flow>=2){powerAwarded=true;powerStocks++;updateBattleHud();showFx('POWER +1！');}
+      if(!training&&!powerAwarded&&flow>=2){powerAwarded=true;powerStocks++;updateBattleHud();showFx('POWER +1！');sePower();}
       render();
       if(training)nextPracticeAfterLanding(flow,firedMixes);else spawn();
       return;
     }
 
     score+=removed*10*flow;
+    seClear();seFlow(flow);
     addElementPower(cleared.types,removed,flow);
     for(const t of cleared.types)flowTypes.add(t);
     const mixResult=applyMix(flowTypes,flow,firedMixes);
+    if(mixResult.names.length)seMix();
     maxFlow=Math.max(maxFlow,flow);
     maxFlowEl.textContent=maxFlow;
     scoreEl.textContent=score;
@@ -640,7 +656,7 @@ function resolveBoard(){
   settleVisual();
 }
 function showFx(text){fxLayer.innerHTML='';const d=document.createElement('div');d.className='fx-text';d.textContent=text;fxLayer.appendChild(d);setTimeout(()=>{if(d.parentNode)d.remove()},700)}
-function showGameOver(){if(score>bestScore){bestScore=score;try{localStorage.setItem(bestScoreKey,String(bestScore))}catch{}}finalScore.textContent=score;const fb=document.getElementById('finalBest');if(fb)fb.textContent=bestScore;gameOverCard.classList.add('show')}
+function showGameOver(){seGameOver();if(score>bestScore){bestScore=score;try{localStorage.setItem(bestScoreKey,String(bestScore))}catch{}}finalScore.textContent=score;const fb=document.getElementById('finalBest');if(fb)fb.textContent=bestScore;gameOverCard.classList.add('show')}
 function syncPower(){
   for(let i=0;i<4;i++){
     mixPower[i]=Math.max(0,Math.min(100,mixPower[i]));
@@ -699,6 +715,7 @@ function lock(){
   const lockedCells=cells();
   if(!lockedCells.every(c=>c.x>=0&&c.x<W&&c.y>=0&&c.y<H&&grid[c.y][c.x]===null))return;
   for(const c of lockedCells)grid[c.y][c.x]=c.t;
+  seLock();
   pair=null;
   pieces++;
   score+=10;
@@ -758,7 +775,7 @@ function loop(t){
   const dt=Math.min(100,t-last);last=t;
   if(training&&practicePicker.open){acc=0;raf=requestAnimationFrame(loop);return}
   if(!training)battleTick(dt);
-  if(!paused&&!landing){acc+=dt;if(acc>=interval){acc-=interval;move(0,1)}}else if(landing){acc=0}
+  if(!paused&&!landing){const iv=training?interval:fallInterval();acc+=dt;if(acc>=iv){acc-=iv;move(0,1)}}else if(landing){acc=0}
   raf=requestAnimationFrame(loop);
 }
 function hintCells(){const visited=new Set(),hint=new Set();for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=grid[y][x];if(t===null||t===GARBAGE||visited.has(x+','+y))continue;const g=collectGroup(x,y,visited);if(g.length===3)for(const [gx,gy] of g)hint.add(gx+','+gy)}return hint}
@@ -774,13 +791,15 @@ function replayPractice(index){startTraining(index);root.focus({preventScroll:tr
 document.getElementById('trainingRetry').onclick=()=>{if(training)replayPractice(training.index)};
 trainingNext.onclick=()=>{if(training&&!trainingNext.hidden)replayPractice(training.index+1)};
 document.getElementById('trainingTitle').onclick=()=>openTitle();
-titleBtn.addEventListener('click',()=>{boardEpoch++;leaveTraining();battleFx.classList.remove('show');running=false;pair=null;cancelAnimationFrame(raf);gameOverCard.classList.remove('show');overlay.style.display='grid';msg.textContent='STARTを押してね';fallState.textContent='待機';render()});powerBtn.addEventListener('pointerup',e=>{e.preventDefault();usePower()});root.querySelectorAll('[data-act]').forEach(b=>{b.addEventListener('pointerup',e=>{e.preventDefault();act(b.dataset.act)});b.addEventListener('pointerdown',()=>b.classList.add('pressed'));['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove('pressed')))});root.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(e.target.tagName)||e.key===' '&&e.target.tagName==='BUTTON')return;const m={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',z:'ccw',x:'cw',' ':'drop',p:'pause'};if(m[e.key]){e.preventDefault();act(m[e.key])}});resetGrid();nextPair=makePair();syncPower();updateBattleHud();render()})();
+titleBtn.addEventListener('click',()=>{boardEpoch++;leaveTraining();battleFx.classList.remove('show');running=false;pair=null;cancelAnimationFrame(raf);gameOverCard.classList.remove('show');overlay.style.display='grid';msg.textContent='STARTを押してね';fallState.textContent='待機';render()});powerBtn.addEventListener('pointerdown',e=>{e.preventDefault();usePower()});['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev,()=>unlockAudio(),{passive:true}));const REPEATABLE=new Set(['left','right','down']);root.querySelectorAll('[data-act]').forEach(b=>{const a=b.dataset.act;let repDelay=0,repTimer=0;const stopRepeat=()=>{if(repDelay){clearTimeout(repDelay);repDelay=0}if(repTimer){clearInterval(repTimer);repTimer=0}};b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('pressed');stopRepeat();act(a);if(REPEATABLE.has(a)&&e.isTrusted){repDelay=setTimeout(()=>{repDelay=0;repTimer=setInterval(()=>act(a),60)},170)}});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{b.classList.remove('pressed');stopRepeat()}))});root.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(e.target.tagName)||e.key===' '&&e.target.tagName==='BUTTON')return;const m={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',z:'ccw',x:'cw',' ':'drop',p:'pause'};if(m[e.key]){e.preventDefault();act(m[e.key])}});resetGrid();nextPair=makePair();syncPower();updateBattleHud();render()})();
 const titleScreen=document.getElementById('titleScreen');
 const titleModal=document.getElementById('titleModal');
 const titleModalBody=document.getElementById('titleModalBody');
 function openTitle(){document.getElementById('titleBtn').click();titleScreen.style.display='flex';titleScreen.scrollTop=0;titleModal.classList.remove('show');}
 function closeTitle(){titleScreen.style.display='none';}
-document.getElementById('titleStart').onclick=()=>{closeTitle();document.getElementById('start').click();document.getElementById('app').focus({preventScroll:true});};
+const mixHowtoKey='aobee-mix-seen-howto';
+function startFromTitle(){closeTitle();document.getElementById('start').click();document.getElementById('app').focus({preventScroll:true});}
+document.getElementById('titleStart').onclick=()=>{let seen=false;try{seen=!!localStorage.getItem(mixHowtoKey)}catch{}if(seen){startFromTitle();return}try{localStorage.setItem(mixHowtoKey,'1')}catch{}titleModalBody.innerHTML='<h2>あそびかた</h2><p>← →：移動　↶ ↷：回転　↓：早く落とす<br>「一気に落とす」でそのまま落下（距離ボーナス）<br><br>同じマークを<b>4つ</b>つなげると消えるよ。<br>消えたあと落ちて、またつながればFLOW（連鎖）！<br><br>2 FLOW以上の連鎖で撃退POWERが1つ貯まるよ。<br>貯まったらボタンでわるびーを撃退！</p><p><button id="firstHowtoStart" type="button" style="padding:12px 26px;border:0;border-radius:10px;font-weight:800;font-size:16px;background:#ffd84d;color:#123;cursor:pointer">▶ ゲームスタート</button></p>';titleModal.classList.add('show');const fb=document.getElementById('firstHowtoStart');if(fb)fb.onclick=()=>{titleModal.classList.remove('show');startFromTitle();};};
 document.getElementById('titleModalClose').onclick=()=>titleModal.classList.remove('show');
 document.querySelectorAll('[data-title-panel]').forEach(btn=>btn.onclick=()=>{
  const k=btn.dataset.titlePanel;
@@ -788,9 +807,10 @@ document.querySelectorAll('[data-title-panel]').forEach(btn=>btn.onclick=()=>{
   howto:'<h2>遊び方</h2><p>同じマークを4個以上つなげると消えるよ。消えたあとに落ちて、また4個以上つながればFLOW（連鎖）！<br><br>同じFLOW中に2色を消すとMIX技が発動。<br>⭐＋💧 STAR SPLASH<br>⚙＋❤️ GEAR HEART（中央の列を消す）<br>💧＋❤️ HEAL RAIN<br>ゲージが2種とも100%になるとMIX技が発動するよ。<br><br>2 FLOW以上の連鎖で撃退POWERが1つ貯まるよ。貯まったらボタンでわるびーを撃退！<br><br>← →：移動　↶ ↷：回転<br>↓：落下　一気に落とす：距離ボーナス</p>',
   blocks:'<h2>ブロック紹介</h2><p>⭐　⚙　💧　❤️　⚡<br><br>4個以上で消去。異なる2色を同じFLOWで消すと、3種類のMIX技が盤面やわるびーの攻撃に干渉するよ。</p>',
   gallery:'<h2>ギャラリー</h2><p>COMING SOON<br><br>スコアであおびー画像を解放できるギャラリーを追加予定。</p>',
-  settings:'<h2>設定</h2><p>COMING SOON<br><br>効果音やゲーム設定をここから変更できるようにする予定。</p>'
+  settings:'<h2>設定</h2><p>効果音のオン／オフを切り替えられます。</p><p><button id="soundToggleBtn" type="button" style="padding:10px 22px;border:0;border-radius:10px;font-weight:800;font-size:15px;background:#ffd84d;color:#123;cursor:pointer">効果音：'+(window.MixSound&&window.MixSound.isOn()?'ON':'OFF')+'</button></p>'
  }[k];
  titleModalBody.innerHTML=html;titleModal.classList.add('show');
+ const stb=document.getElementById('soundToggleBtn');if(stb)stb.onclick=()=>{if(!window.MixSound)return;const on=window.MixSound.toggle();stb.textContent='効果音：'+(on?'ON':'OFF');if(on&&window.MixSound.unlock)window.MixSound.unlock();};
 });
 
 
@@ -823,7 +843,7 @@ if(oldTitleButton)oldTitleButton.onclick=()=>openTitle();
   }
   function pressByText(parts){
     const b=controlButtons().find(el=>parts.some(p=>el.textContent.trim().includes(p)));
-    if(b){ b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1,pointerType:'touch'})); return true; }
+    if(b){ b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,pointerType:'touch'})); return true; }
     return false;
   }
   function pressZone(q,x,y){
@@ -832,7 +852,7 @@ if(oldTitleButton)oldTitleButton.onclick=()=>openTitle();
     const candidates=[buttons[0],buttons[1],buttons[3],buttons[4]];
     const b=candidates[q];
     if(b){
-      b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1,pointerType:'touch'}));
+      b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,pointerType:'touch'}));
       flash(x,y,['←','↺','↻','→'][q]);
     }
   }
