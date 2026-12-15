@@ -316,12 +316,13 @@ html,body{margin:0;padding:0;overflow-x:hidden}
     <div><b>わるびー襲来！</b><span id="waruTimer">次のお邪魔 25</span></div>
     <div><small>撃退POWER</small><strong id="powerStock">☆</strong><span id="waruNeed">0 / 1</span></div>
   </div>
-</div><div class="game"><div class="boardWrap"><div class="board" id="board"></div><div id="flowFxLayer"></div><div id="battleFx" class="battle-fx"><div id="battleFxText"></div></div><div id="pauseCard" class="pause-card"><b>PAUSE</b><span>停止中</span></div><div id="fxLayer" class="fx-layer" aria-live="polite"></div><div id="gameOverCard" class="gameover-card"><h2>GAME OVER</h2><div>SCORE <b id="finalScore">0</b></div><button id="retryBtn" type="button">もう一度</button><button id="titleBtn" type="button">タイトルへ</button></div><div id="trainingEnd" class="gameover-card" role="status"><h2 id="trainingEndTitle"></h2><p id="trainingFeedback"></p><button id="trainingNext" type="button">次のお題</button><button id="trainingRetry" type="button">同じ盤面で再挑戦</button><button id="trainingList" type="button">問題一覧</button><button id="trainingTitle" type="button">タイトルへ</button></div><div class="overlay" id="overlay"><div class="panel"><b>AOBEE MIX POWER</b><p>同じマークを4つつなげると消えるよ！<br>消えたあとの連鎖がFLOW！</p><button id="start" type="button">START</button></div></div></div><div class="side"><div class="card"><b>NEXT</b><div class="next" id="next"></div></div><div class="card">自動落下<br><b id="fallState">停止中</b></div><div class="card">4個つなげて消去<br>FLOW：ON</div>
+</div><div class="game"><div class="boardWrap"><div class="board" id="board"></div><div id="flowFxLayer"></div><div id="battleFx" class="battle-fx"><div id="battleFxText"></div></div><div id="pauseCard" class="pause-card"><b>PAUSE</b><span>停止中</span></div><div id="fxLayer" class="fx-layer" aria-live="polite"></div><div id="gameOverCard" class="gameover-card"><h2>GAME OVER</h2><div>SCORE <b id="finalScore">0</b></div><div>BEST <b id="finalBest">0</b></div><button id="retryBtn" type="button">もう一度</button><button id="titleBtn" type="button">タイトルへ</button></div><div id="trainingEnd" class="gameover-card" role="status"><h2 id="trainingEndTitle"></h2><p id="trainingFeedback"></p><button id="trainingNext" type="button">次のお題</button><button id="trainingRetry" type="button">同じ盤面で再挑戦</button><button id="trainingList" type="button">問題一覧</button><button id="trainingTitle" type="button">タイトルへ</button></div><div class="overlay" id="overlay"><div class="panel"><b>AOBEE MIX POWER</b><p>同じマークを4つつなげると消えるよ！<br>消えたあとの連鎖がFLOW！</p><button id="start" type="button">START</button></div></div></div><div class="side"><div class="card"><b>NEXT</b><div class="next" id="next"></div></div><div class="card">自動落下<br><b id="fallState">停止中</b></div><div class="card">4個つなげて消去<br>FLOW：ON</div>
 <div class="card mix-power-card"><b>MIX POWER</b>
   <div class="mix-gauge"><span>⭐</span><div class="mix-track"><i id="mixFill0"></i></div><small id="mixText0">0%</small></div>
   <div class="mix-gauge"><span>⚙</span><div class="mix-track"><i id="mixFill1"></i></div><small id="mixText1">0%</small></div>
   <div class="mix-gauge"><span>💧</span><div class="mix-track"><i id="mixFill2"></i></div><small id="mixText2">0%</small></div>
   <div class="mix-gauge"><span>❤️</span><div class="mix-track"><i id="mixFill3"></i></div><small id="mixText3">0%</small></div>
+  <div style="font-size:9px;color:#456;margin-top:2px">2種のゲージが100%でMIX発動</div>
   <button id="powerBtn" type="button" style="width:100%;margin-top:6px;padding:7px 2px;border:0;border-radius:9px;font-weight:800">まだ使えない</button>
 </div>
 <div class="card">MAX FLOW<br><b id="maxFlow">0</b></div><button id="sidePauseBtn" type="button" data-act="pause" class="side-pause">Ⅱ PAUSE</button><button id="gameTitleBtn" type="button" class="side-title">タイトルに戻る</button></div></div><div class="controls"><button data-act="left">←</button><button data-act="ccw">↶</button><button data-act="down">↓</button><button data-act="cw">↷</button><button data-act="right">→</button></div><div class="row2"><button data-act="drop">一気に落とす</button></div></div><script src="./mix/practice-puzzles.js?v=pack2"></script><script src="./mix/practice-multimove.js?v=plan3"></script><script>(()=>{const root=document.getElementById('app');if(root.dataset.ready)return;root.dataset.ready='1';const W=6,H=12,icons=['⭐','⚙️','💧','❤️','⚡'];const boardEl=document.getElementById('board'),overlay=document.getElementById('overlay'),msg=document.getElementById('msg'),scoreEl=document.getElementById('score'),piecesEl=document.getElementById('pieces'),nextEl=document.getElementById('next'),fallState=document.getElementById('fallState'),powerFill=null,powerText=null,powerBtn=document.getElementById('powerBtn'),maxFlowEl=document.getElementById('maxFlow');const fxLayer=document.getElementById('fxLayer'),gameOverCard=document.getElementById('gameOverCard'),finalScore=document.getElementById('finalScore'),retryBtn=document.getElementById('retryBtn'),titleBtn=document.getElementById('titleBtn');let grid=[],pair=null,nextPair=null,running=false,paused=false,landing=false,last=0,acc=0,interval=900,score=0,pieces=0,raf=0,power=0,maxFlow=0;let mixPower=[0,0,0,0];const rnd=()=>Math.floor(Math.random()*icons.length);const pauseCard=document.getElementById('pauseCard');
@@ -339,11 +340,12 @@ PRACTICE.forEach((p,i)=>Object.assign(p,{id:'classic-'+(i+1),tier:0}));
 if(Array.isArray(window.MIX_PRACTICE_EXTRA))PRACTICE.push(...window.MIX_PRACTICE_EXTRA);
 if(Array.isArray(window.MIX_PRACTICE_MULTIMOVE))PRACTICE.push(...window.MIX_PRACTICE_MULTIMOVE);
 const practiceStoreKey='aobee-mix-practice-clear-v1';
+const bestScoreKey='aobee-mix-best-score-v1';let bestScore=0;try{bestScore=+localStorage.getItem(bestScoreKey)||0}catch{}
 const practiceTiers=['お手本','やさしい','ふつう','むずかしい','超むず','２手詰め','３手詰め'];
 const practicePicker=document.getElementById('practicePicker');
 const practiceTabs=document.getElementById('practiceTiers'),practiceChoices=document.getElementById('practiceList');
 const trainingName=document.getElementById('trainingName');
-let practiceTier=0;
+let practiceTier=1;
 let trained=new Set();
 try{
  const ids=JSON.parse(localStorage.getItem(practiceStoreKey)||'[]');
@@ -585,6 +587,7 @@ function resolveBoard(){
   const epoch=boardEpoch;
   landing=true;
   let flow=0;
+  let powerAwarded=false;
   const flowTypes=new Set();
   const firedMixes=new Set();
 
@@ -601,6 +604,7 @@ function resolveBoard(){
     const matches=findMatches();
     if(matches.length===0){
       landing=false;
+      if(!training&&!powerAwarded&&flow>=2){powerAwarded=true;powerStocks++;updateBattleHud();showFx('POWER +1！');}
       render();
       if(training)nextPracticeAfterLanding(flow,firedMixes);else spawn();
       return;
@@ -611,6 +615,7 @@ function resolveBoard(){
     const removed=cleared.removed;
     if(!removed){
       landing=false;
+      if(!training&&!powerAwarded&&flow>=2){powerAwarded=true;powerStocks++;updateBattleHud();showFx('POWER +1！');}
       render();
       if(training)nextPracticeAfterLanding(flow,firedMixes);else spawn();
       return;
@@ -635,7 +640,7 @@ function resolveBoard(){
   settleVisual();
 }
 function showFx(text){fxLayer.innerHTML='';const d=document.createElement('div');d.className='fx-text';d.textContent=text;fxLayer.appendChild(d);setTimeout(()=>{if(d.parentNode)d.remove()},700)}
-function showGameOver(){finalScore.textContent=score;gameOverCard.classList.add('show')}
+function showGameOver(){if(score>bestScore){bestScore=score;try{localStorage.setItem(bestScoreKey,String(bestScore))}catch{}}finalScore.textContent=score;const fb=document.getElementById('finalBest');if(fb)fb.textContent=bestScore;gameOverCard.classList.add('show')}
 function syncPower(){
   for(let i=0;i<4;i++){
     mixPower[i]=Math.max(0,Math.min(100,mixPower[i]));
@@ -728,7 +733,7 @@ function hardDrop(){
   const epoch=boardEpoch;
   requestAnimationFrame(()=>{if(epoch===boardEpoch&&pair&&running&&!paused&&!landing)lock()});
 }
-function resetSession(){boardEpoch++;trainingEnd.classList.remove('show');battleFx.classList.remove('show');document.getElementById('flowFxLayer').replaceChildren();powerStocks=0;waruLevel=1;waruNeed=1;waruCountdown=25;waruClock=0;landing=false;pauseCard.classList.remove('show');if(pauseButton)pauseButton.textContent='Ⅱ PAUSE';gameOverCard.classList.remove('show');fxLayer.innerHTML='';cancelAnimationFrame(raf);resetGrid();score=0;pieces=0;power=0;maxFlow=0;scoreEl.textContent='0';piecesEl.textContent='0';maxFlowEl.textContent='0';syncPower();running=true;paused=false;overlay.style.display='none';last=performance.now();acc=0;}
+function resetSession(){boardEpoch++;trainingEnd.classList.remove('show');battleFx.classList.remove('show');document.getElementById('flowFxLayer').replaceChildren();powerStocks=0;waruLevel=1;waruNeed=1;waruCountdown=25;waruClock=0;landing=false;pauseCard.classList.remove('show');if(pauseButton)pauseButton.textContent='Ⅱ PAUSE';gameOverCard.classList.remove('show');fxLayer.innerHTML='';cancelAnimationFrame(raf);resetGrid();score=0;pieces=0;power=0;maxFlow=0;scoreEl.textContent='0';piecesEl.textContent='0';maxFlowEl.textContent='0';mixPower=[0,0,0,0];syncPower();running=true;paused=false;overlay.style.display='none';last=performance.now();acc=0;}
 function start(){leaveTraining();resetSession();nextPair=makePair();msg.textContent='あおびーと5つの力！';fallState.textContent='動作中';spawn();updateBattleHud();raf=requestAnimationFrame(loop)}
 function togglePause(){
   if(!running||training)return;
@@ -780,7 +785,7 @@ document.getElementById('titleModalClose').onclick=()=>titleModal.classList.remo
 document.querySelectorAll('[data-title-panel]').forEach(btn=>btn.onclick=()=>{
  const k=btn.dataset.titlePanel;
  const html={
-  howto:'<h2>遊び方</h2><p>同じマークを4個以上つなげると消えるよ。消えたあとに落ちて、また4個以上つながればFLOW（連鎖）！<br><br>同じFLOW中に2色を消すとMIX技が発動。<br>⭐＋💧 STAR SPLASH<br>⚙＋⚡ GEAR VOLT<br>💧＋❤️ HEAL RAIN<br><br>← →：移動　↶ ↷：回転<br>↓：落下　一気に落とす：距離ボーナス</p>',
+  howto:'<h2>遊び方</h2><p>同じマークを4個以上つなげると消えるよ。消えたあとに落ちて、また4個以上つながればFLOW（連鎖）！<br><br>同じFLOW中に2色を消すとMIX技が発動。<br>⭐＋💧 STAR SPLASH<br>⚙＋❤️ GEAR HEART（中央の列を消す）<br>💧＋❤️ HEAL RAIN<br>ゲージが2種とも100%になるとMIX技が発動するよ。<br><br>2 FLOW以上の連鎖で撃退POWERが1つ貯まるよ。貯まったらボタンでわるびーを撃退！<br><br>← →：移動　↶ ↷：回転<br>↓：落下　一気に落とす：距離ボーナス</p>',
   blocks:'<h2>ブロック紹介</h2><p>⭐　⚙　💧　❤️　⚡<br><br>4個以上で消去。異なる2色を同じFLOWで消すと、3種類のMIX技が盤面やわるびーの攻撃に干渉するよ。</p>',
   gallery:'<h2>ギャラリー</h2><p>COMING SOON<br><br>スコアであおびー画像を解放できるギャラリーを追加予定。</p>',
   settings:'<h2>設定</h2><p>COMING SOON<br><br>効果音やゲーム設定をここから変更できるようにする予定。</p>'
