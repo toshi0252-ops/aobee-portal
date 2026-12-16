@@ -2890,6 +2890,8 @@
     function judgeAvoided(cue) {
       cue.judged = true; cue.result = 'PERFECT';
       session.counts.perfect++;
+      session.caught += 1;
+      $('catchCount').textContent = String(session.caught);
       comboUp(session, $('hCombo'));
       sndPoof();
       for (var i = 0; i < cue.els.length; i++) cue.els[i].classList.add('gone');
@@ -3626,6 +3628,8 @@
     function gJudgeAvoided(cue) {
       cue.judged = true; cue.result = 'PERFECT';
       gSession.counts.perfect++;
+      gSession.caught += 1;
+      $('gCatchCount').textContent = String(gSession.caught);
       comboUp(gSession, $('gCombo'));
       sndPoof();
       if (gSession.mode === 'practice') gShowFeedback('よけた！', 'fb-good');
@@ -4117,6 +4121,8 @@
     function pJudgeAvoided(cue) {
       cue.judged = true; cue.result = 'PERFECT';
       pSession.counts.perfect++;
+      pSession.caught += 1;
+      $('pCatchCount').textContent = String(pSession.caught);
       comboUp(pSession, $('pCombo'));
       sndPoof();
       if (pSession.mode === 'practice') cShowFb($('pFeedback'), '見送った！', 'fb-good');
@@ -6092,6 +6098,33 @@
     $('btnTourQuit').addEventListener('click', function () { tour = null; goTitle(); });
     $('btnTourAgain').addEventListener('click', function () { startTour(); });
     $('btnTourResultTitle').addEventListener('click', function () { goTitle(); });
+
+    /* ================= バックグラウンド自動ポーズ（F4） =================
+       全6エンジンの時計は AC.currentTime 基準（判定・描画・音楽スケジューラ共通）。
+       画面が裏に回ったら AudioContext ごと suspend して時計の進行自体を凍結し、
+       戻ったら resume する。合図時刻は AC 時計上の絶対時刻なので平行移動は不要で、
+       裏にいた時間ぶんの合図が一括MISSになることもない。
+       タイトルテーマ用の visibilitychange ハンドラ（最初の script）とは独立で、
+       そちらはタイトル画面表示中だけテーマを止める／再開するため競合しない。 */
+    var bgAutoPaused = false;
+    function anyPlaySessionActive() {
+      var ss = [session, gSession, pSession, iSession, bSession, lSession];
+      for (var i = 0; i < ss.length; i++) if (ss[i] && !ss[i].finished) return true;
+      if (calib && !calib.done) return true;
+      return false;
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!AC) return;
+      if (document.hidden) {
+        if (!bgAutoPaused && AC.state === 'running' && anyPlaySessionActive()) {
+          bgAutoPaused = true;
+          AC.suspend();
+        }
+      } else if (bgAutoPaused) {
+        bgAutoPaused = false;
+        if (AC.state === 'suspended') AC.resume();
+      }
+    });
 
     applyOptions();
     refreshTitleMeta();
