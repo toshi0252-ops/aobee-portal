@@ -244,7 +244,10 @@
         text-align: center; padding: 9px 14px calc(10px + env(safe-area-inset-bottom));
         color: var(--ink-dim); font-weight: 800; font-size: .98rem;
         background: rgba(5,8,29,.45);
+        transition: opacity .8s ease;
       }
+      /* F6: プレイに慣れたらヒントバーを薄くする（共通クラス、全6ステージ共用） */
+      .hintbar.hint-dim { opacity: .35; }
       /* ---------- パネル（説明・練習おわり） ---------- */
       .panel-wrap {
         position: absolute; inset: 0; z-index: 10;
@@ -1313,7 +1316,7 @@
 
       <!-- ===== モード／ステージ選択 ===== -->
       <section id="scr-menu" class="screen hidden">
-        <span class="title-badge">リズム試作 ・ 全6ステージ</span>
+        <span class="title-badge">全6ステージ</span>
         <h2 class="menu-heading">モードをえらぶ</h2>
         <p class="title-sub">ツアーで通して遊ぶか、ステージを選んで遊ぼう</p>
         <div class="tour-entry">
@@ -1620,7 +1623,7 @@
             <div class="panel">
               <h3>れんしゅう おわり！</h3>
               <p class="aobee-line" id="gDoneLine">合図は覚えたかな？</p>
-              <p class="explain">ほんばんはゲージの目印なし。合図と音楽の拍だけが頼りだよ。</p>
+              <p class="explain">ほんばんは、最初の3回だけ離す目印が薄く出るよ。巻き中はゲージの緑の帯が目印だよ。</p>
               <div class="btns">
                 <button class="btn" id="btnGearToMain" type="button">ほんばんへ</button>
                 <button class="btn sub" id="btnGearPracticeAgain" type="button">もういちど れんしゅう</button>
@@ -1927,7 +1930,7 @@
             <div class="panel">
               <h3>れんしゅう おわり！</h3>
               <p class="aobee-line" id="bDoneLine">耳は覚えたかな？</p>
-              <p class="explain">ほんばんはマーカーなし。音だけを頼りに、パターンを再現してね。</p>
+              <p class="explain">ほんばんは、最初の3パターンだけ番号マーカーが薄く出るよ。そのあとは音だけを頼りに、パターンを再現してね。</p>
               <div class="btns">
                 <button class="btn" id="btnBellToMain" type="button">ほんばんへ</button>
                 <button class="btn sub" id="btnBellPracticeAgain" type="button">もういちど れんしゅう</button>
@@ -2020,7 +2023,7 @@
             <div class="panel">
               <h3>れんしゅう おわり！</h3>
               <p class="aobee-line" id="lDoneLine">メロディは覚えたかな？</p>
-              <p class="explain">ほんばんはガイドなしで、曲を最初から最後まで通して歌いきるよ。ミスしても曲は止まらないから、最後まで歌いきってね！</p>
+              <p class="explain">ほんばんは、ガイドは最初の4音だけ薄く出るよ。曲を最初から最後まで通して歌いきるよ。ミスしても曲は止まらないから、最後まで歌いきってね！</p>
               <div class="btns">
                 <button class="btn" id="btnLiveToMain" type="button">ほんばんへ</button>
                 <button class="btn sub" id="btnLivePracticeAgain" type="button">もういちど れんしゅう</button>
@@ -2890,6 +2893,8 @@
     function judgeAvoided(cue) {
       cue.judged = true; cue.result = 'PERFECT';
       session.counts.perfect++;
+      session.caught += 1;
+      $('catchCount').textContent = String(session.caught);
       comboUp(session, $('hCombo'));
       sndPoof();
       for (var i = 0; i < cue.els.length; i++) cue.els[i].classList.add('gone');
@@ -3626,6 +3631,8 @@
     function gJudgeAvoided(cue) {
       cue.judged = true; cue.result = 'PERFECT';
       gSession.counts.perfect++;
+      gSession.caught += 1;
+      $('gCatchCount').textContent = String(gSession.caught);
       comboUp(gSession, $('gCombo'));
       sndPoof();
       if (gSession.mode === 'practice') gShowFeedback('よけた！', 'fb-good');
@@ -4117,6 +4124,8 @@
     function pJudgeAvoided(cue) {
       cue.judged = true; cue.result = 'PERFECT';
       pSession.counts.perfect++;
+      pSession.caught += 1;
+      $('pCatchCount').textContent = String(pSession.caught);
       comboUp(pSession, $('pCombo'));
       sndPoof();
       if (pSession.mode === 'practice') cShowFb($('pFeedback'), '見送った！', 'fb-good');
@@ -6092,6 +6101,62 @@
     $('btnTourQuit').addEventListener('click', function () { tour = null; goTitle(); });
     $('btnTourAgain').addEventListener('click', function () { startTour(); });
     $('btnTourResultTitle').addEventListener('click', function () { goTitle(); });
+
+    /* ================= バックグラウンド自動ポーズ（F4） =================
+       全6エンジンの時計は AC.currentTime 基準（判定・描画・音楽スケジューラ共通）。
+       画面が裏に回ったら AudioContext ごと suspend して時計の進行自体を凍結し、
+       戻ったら resume する。合図時刻は AC 時計上の絶対時刻なので平行移動は不要で、
+       裏にいた時間ぶんの合図が一括MISSになることもない。
+       タイトルテーマ用の visibilitychange ハンドラ（最初の script）とは独立で、
+       そちらはタイトル画面表示中だけテーマを止める／再開するため競合しない。 */
+    var bgAutoPaused = false;
+    function anyPlaySessionActive() {
+      var ss = [session, gSession, pSession, iSession, bSession, lSession];
+      for (var i = 0; i < ss.length; i++) if (ss[i] && !ss[i].finished) return true;
+      if (calib && !calib.done) return true;
+      return false;
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!AC) return;
+      if (document.hidden) {
+        if (!bgAutoPaused && AC.state === 'running' && anyPlaySessionActive()) {
+          bgAutoPaused = true;
+          AC.suspend();
+        }
+      } else if (bgAutoPaused) {
+        bgAutoPaused = false;
+        if (AC.state === 'suspended') AC.resume();
+      }
+    });
+
+    /* ================= ヒントバーの減衰（F6） =================
+       全6ステージのヒントバー（共通クラス .hintbar）への共通仕組み。
+       セッション中、最初の入力があった時か、曲が始まって3秒たった時の
+       早い方で .hint-dim を付けて opacity を .35 まで滑らかに落とす
+       （消しはせず、操作リファレンスとして薄く残す）。
+       セッションが無い間はクラスを外すので、新しいセッションは
+       必ず通常表示から始まる。文言・内容には触らない。 */
+    var HINT_BAR_IDS = ['hintBar', 'gHintBar', 'pHintBar', 'iHintBar', 'bHintBar', 'lHintBar'];
+    var hintInputSeen = false;
+    function activePlaySession() {
+      var ss = [session, gSession, pSession, iSession, bSession, lSession];
+      for (var i = 0; i < ss.length; i++) if (ss[i] && !ss[i].finished) return ss[i];
+      return null;
+    }
+    function setHintDim(dim) {
+      for (var i = 0; i < HINT_BAR_IDS.length; i++) {
+        var el = $(HINT_BAR_IDS[i]);
+        if (el) el.classList.toggle('hint-dim', dim);
+      }
+    }
+    document.addEventListener('pointerdown', function () { if (activePlaySession()) hintInputSeen = true; }, true);
+    document.addEventListener('keydown', function () { if (activePlaySession()) hintInputSeen = true; }, true);
+    setInterval(function () {
+      var sess = activePlaySession();
+      if (!sess) { hintInputSeen = false; setHintDim(false); return; }
+      var elapsed = (AC && sess.musicStart) ? AC.currentTime - sess.musicStart : 0;
+      if (hintInputSeen || elapsed >= 3) setHintDim(true);
+    }, 400);
 
     applyOptions();
     refreshTitleMeta();
