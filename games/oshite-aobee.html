@@ -19,12 +19,17 @@ main{text-align:center;padding:24px}a{color:#165e9c}button{font:inherit;padding:
 </main>
 <script>
 (async () => {
-  // Reuse the original board and embedded illustrations, but never reuse the
-  // previous workshop asset URLs cached by the browser or a hosting edge.
+  // Reuse the original board and embedded illustrations.
+  // puzzle-polish.js/css are strict supersets of the old workshop18 files
+  // (same board-fit + challenge stages, plus the 2026-12-15/16 polish:
+  // stage reordering, save-record migrations v1/v2 and reset-undo safety).
+  // Loading workshop18 here instead silently dropped that polish on the
+  // portal route, so load polish itself, with a fresh query to bust the
+  // wrapper-era cache.
   const source = 'oshite_aobee_superhard_reina_v15_hint.html?v=workshop18-source';
   const assets = [
-    ['../assets/puzzle-polish.js','../assets/puzzle-workshop18.js'],
-    ['../assets/puzzle-polish.css','../assets/puzzle-workshop18.css']
+    ['../assets/puzzle-polish.js','../assets/puzzle-polish.js?v=menu20-polish'],
+    ['../assets/puzzle-polish.css','../assets/puzzle-polish.css?v=menu20-polish']
   ];
   try {
     const response = await fetch(source,{mode:'same-origin'});
