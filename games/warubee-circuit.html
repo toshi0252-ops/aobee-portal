@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>わるびーのひみつ回路 試作</title>
+<title>わるびーのひみつ回路</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
@@ -400,7 +400,7 @@
       <button class="menu-btn" id="menuHowto">あそびかた</button>
       <button class="menu-btn" id="menuDemo">デモプレイ</button>
     </nav>
-    <p class="title-foot">わるびーのわるだくみ ・ 試作版 ／ 全12ステージ</p>
+    <p class="title-foot">わるびーのわるだくみ ／ 全12ステージ</p>
   </section>
 
   <!-- ストーリー画面 -->
@@ -425,7 +425,7 @@
         <li><b>4</b><span>面によっては盤面の中にも<strong>星ランプ</strong>があるよ。その面は<strong>全部のランプ</strong>に回転を届けないとクリアにならない。</span></li>
         <li><b>5</b><span><strong>ロックマークの歯車は固定</strong>されていて回せない。向きは変えられないから、周りの歯車を合わせて迂回しよう。</span></li>
         <li><b>6</b><span><strong>枝道や繋がってない並びは囮。</strong>電源から星ランプまで回転を繋げばクリアで、全部の歯車を光らせる必要はないよ。</span></li>
-        <li><b>7</b><span>クリア時の<strong>手数</strong>で★1〜★3の評価が付くよ（「めやす」の最短手数に近いほど高評価）。<strong>ヒントは1つの回路につき3回まで</strong>。詰まった時だけ使ってね。</span></li>
+        <li><b>7</b><span>クリア時の<strong>手数</strong>で★1〜★3の評価が付くよ（「めやす」の手数に近いほど高評価）。<strong>ヒントは1つの回路につき3回まで</strong>。詰まった時だけ使ってね。</span></li>
       </ul>
       <div class="legend">
         <span><i class="sw" style="background:linear-gradient(180deg,#c6c6d8,#5d5d74)"></i>止まっている</span>
@@ -525,7 +525,7 @@
       <li><b>4</b><span>面によっては盤面の中にも<strong>星ランプ</strong>があるよ。その面は<strong>全部のランプ</strong>に回転を届けないとクリアにならない。</span></li>
       <li><b>5</b><span><strong>ロックマークの歯車は固定</strong>されていて回せない。向きは変えられないから、周りの歯車を合わせて迂回しよう。</span></li>
       <li><b>6</b><span><strong>枝道や繋がってない並びは囮。</strong>電源から星ランプまで回転を繋げばクリアで、全部の歯車を光らせる必要はないよ。</span></li>
-      <li><b>7</b><span>クリア時の<strong>手数</strong>で★1〜★3の評価が付くよ（「めやす」の最短手数に近いほど高評価）。<strong>ヒントは1つの回路につき3回まで</strong>。詰まった時だけ使ってね。</span></li>
+      <li><b>7</b><span>クリア時の<strong>手数</strong>で★1〜★3の評価が付くよ（「めやす」の手数に近いほど高評価）。<strong>ヒントは1つの回路につき3回まで</strong>。詰まった時だけ使ってね。</span></li>
     </ul>
     <div class="legend">
       <span><i class="sw" style="background:linear-gradient(180deg,#c6c6d8,#5d5d74)"></i>止まっている</span>
@@ -537,7 +537,8 @@
   <div class="bottom-bar">
     <button class="howto-btn" id="titleBtn">タイトル</button>
     <button class="howto-btn" id="howtoBtn" aria-expanded="false" aria-controls="howtoPanel">遊び方</button>
-    <p class="footer-note">わるびーのわるだくみ ・ 試作版 ／ 全12ステージ</p>
+    <button class="howto-btn" id="soundBtn">音 ON</button>
+    <p class="footer-note">わるびーのわるだくみ ／ 全12ステージ</p>
   </div>
   </div><!-- /screenGame -->
 </div>
@@ -664,6 +665,7 @@
     return state.audio;
   }
   function beep(freq,dur,type,vol,when){
+    if(!state.soundOn) return;
     var ctx=ensureAudio(); if(!ctx) return;
     var t=ctx.currentTime+(when||0);
     var o=ctx.createOscillator(), g=ctx.createGain();
@@ -1169,9 +1171,9 @@
     var starsHtml='';
     for(var si=0;si<3;si++){ starsHtml+='<span class="'+(si<state.lastStars?'on':'off')+'">★</span>'; }
     document.getElementById('winStars').innerHTML=starsHtml;
-    var ratingNote = state.lastStars===3 ? '最短級の腕前！' : (state.lastStars===2 ? 'あと少しで最短だった。' : 'つながれば勝ち！');
+    var ratingNote = state.lastStars===3 ? 'めやす以内の腕前！' : (state.lastStars===2 ? 'あと少しでめやす以内だった。' : 'つながれば勝ち！');
     var lampNote = (STAGES[state.stage].lamps||[]).length ? '盤面の星ランプも全部点いた！ ' : '';
-    winText.textContent='「ふ、ふっ…当然だよ」 '+state.moves+'手でクリア！（最短 '+state.par+'手）'+ratingNote+' '+lampNote+'星ランプが光って、工房じゅうの歯車が回り出した。';
+    winText.textContent='「ふ、ふっ…当然だよ」 '+state.moves+'手でクリア！（めやす '+state.par+'手）'+ratingNote+' '+lampNote+'星ランプが光って、工房じゅうの歯車が回り出した。';
     document.getElementById('nextBtn').textContent = (state.stage<STAGES.length-1) ? '次のステージへ →' : 'エンディングを見る →';
     winBox.classList.add('show');
     msgEl.innerHTML='<strong>クリア！</strong> 最後の1個が噛み合った瞬間がいちばん気持ちいい。';
@@ -1246,6 +1248,13 @@
     var open=howtoPanel.classList.toggle('open');
     howtoBtn.setAttribute('aria-expanded',open?'true':'false');
     howtoBtn.textContent=open?'遊び方を閉じる':'遊び方';
+  });
+  // 音ON/OFF切替（全ての効果音は beep() 経由で、入口で soundOn を見る）
+  var soundBtn=document.getElementById('soundBtn');
+  soundBtn.addEventListener('click',function(){
+    state.soundOn=!state.soundOn;
+    soundBtn.textContent=state.soundOn?'音 ON':'音 OFF';
+    if(state.soundOn){ ensureAudio(); clickSound(); }
   });
 
   document.getElementById('replayBtn').addEventListener('click',function(){
