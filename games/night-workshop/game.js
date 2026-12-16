@@ -65,14 +65,14 @@ function playEnding(){
  sound.setScene('ending');
  showStory(story.ending,'エピローグ','タイトルへ',showTitle);
 }
-let n=0,g,playing=false,aim=false,held=null,next=0,previous=0,total=0,lastNote,phrase='';
+let n=0,g,playing=false,aim=false,held=null,next=0,previous=0,total=0,lastNote,phrase='',sneakToggle=false;
 const pad=[...document.querySelectorAll('[data-dir]')];
 function card(tag,title,copy,cta,cb){$('tag').textContent=tag;$('heading').textContent=title;$('copy').textContent=copy;$('begin').textContent=cta;$('begin').onclick=cb;$('cover').hidden=false;held=null;pad.forEach(b=>b.classList.remove('pressed'));}
 const guideText=['① ↑ で、光っている床まで進もう。','② 「音コマ」を押して、水色の◎をタップ。','見張りが音の方へ向かってる…','③ 今だ！ 通路に出て、右の星の歯車を拾おう。','④ 緑に光った扉へ。右に進めば脱出！'];
 const inGuide=()=>n===TRAINING;
 const target={x:2,y:4};
 function go(i,show=true){
- n=i;guide=0;playing=false;aim=false;lastNote=null;held=null;next=0;
+ n=i;guide=0;playing=false;aim=false;lastNote=null;held=null;next=0;sneakToggle=false;
  display('game');sound.setScene('stage',inGuide()?0:chapterOf(n));soundStatus();
  c.height=inGuide()?360:540;c.parentElement.classList.toggle('intro',inGuide());
  g=new Game(n);total=g.gears.size;phrase=levels[n].hint;
@@ -228,11 +228,11 @@ function claim(d){if(!playing)return;held=d;move(d);next=g.time+(g.stealth?.38:.
 function toggleAim(){if(playing&&g.lures&&(!inGuide()||guide===1)){aim=!aim;resetHeld();}}
 function resetHeld(){held=null;pad.forEach(b=>b.classList.remove('pressed'));}
 pad.forEach(b=>{let d=+b.dataset.dir;b.addEventListener('pointerdown',e=>{if(!playing)return;e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('pressed');claim(d);});for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{b.classList.remove('pressed');if(held===d)held=null;});b.addEventListener('click',e=>{if(e.detail===0&&playing)move(d);});});
-$('sneak').onclick=()=>{if(playing&&!inGuide())g.stealth=!g.stealth;};$('toss').onclick=toggleAim;$('reset').onclick=()=>go(n,false);
+$('sneak').onclick=()=>{if(playing&&!inGuide()){sneakToggle=!sneakToggle;g.stealth=sneakToggle;}};$('toss').onclick=toggleAim;$('reset').onclick=()=>go(n,false);
 c.addEventListener('pointerdown',e=>{if(!playing||!aim)return;e.preventDefault();const r=c.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*9),y=Math.floor((e.clientY-r.top)/r.height*(inGuide()?6:9))+(inGuide()?3:0);if(inGuide()&&(x!==target.x||y!==target.y))return;if(g.toss(x,y)){sound.cue('toss');aim=false;if(inGuide())guide=2;}});
 const keys={ArrowRight:0,ArrowDown:1,ArrowLeft:2,ArrowUp:3,d:0,s:1,a:2,w:3};
 addEventListener('keydown',e=>{if(!playing||e.target?.tagName==='SELECT')return;const k=e.key;if(k in keys){e.preventDefault();if(!e.repeat)claim(keys[k]);}else if(k==='Shift'&&!e.repeat&&!inGuide())g.stealth=true;else if(k.toLowerCase()==='e'&&!e.repeat)toggleAim();else if(k==='Escape')aim=false;});
-addEventListener('keyup',e=>{if(e.key in keys&&held===keys[e.key])resetHeld();if(e.key==='Shift'&&g)g.stealth=false;});
+addEventListener('keyup',e=>{if(e.key in keys&&held===keys[e.key])resetHeld();if(e.key==='Shift'&&g)g.stealth=sneakToggle;});
 addEventListener('blur',resetHeld);document.addEventListener('visibilitychange',resetHeld);
 function frame(t){
  const dt=Math.min(.05,Math.max(0,(t-previous)/1000));previous=t;
