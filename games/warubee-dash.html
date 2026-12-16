@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>わるびーの逆走ダッシュ 試作</title>
+<title>わるびーの逆走ダッシュ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
@@ -246,7 +246,7 @@
 <div class="wrap">
 
   <header class="top">
-    <div class="kicker">WARUBEE GAME — PROTOTYPE</div>
+    <div class="kicker">WARUBEE GAME</div>
     <h1>わるびーの<span class="rev">逆走</span>ダッシュ</h1>
     <p class="lead">星を盗んで逃げるのは、わるびー。今度は後ろから<b>あおびー</b>が追ってくる。
     星を取るほどスコアは伸びるけど、そのたび<span class="danger">あおびーが本気で加速する</span>。
@@ -306,6 +306,7 @@
       <p>わるびーが息を整えてる…。</p>
       <div class="btnrow">
         <button class="btn" id="btnResume">▶ つづける</button>
+        <button class="btn sub" id="btnSound">🔊 音：ON</button>
         <button class="btn sub" id="btnTitlePause">タイトルへ</button>
       </div>
     </div>
@@ -317,7 +318,7 @@
     <button class="ctl-btn pause" id="btnPause">⏸ 休止</button>
   </div>
 
-  <footer>わるびー主演ミニゲーム試作 ／ あおびーの歯車ダッシュの裏版として制作</footer>
+  <footer>わるびー主演ミニゲーム ／ あおびーの歯車ダッシュの裏版として制作</footer>
 </div>
 
 <div class="screen" id="titleScreen">
@@ -332,7 +333,7 @@
     <button class="menu-btn" id="btnMenuHowto">あそびかた</button>
     <button class="menu-btn" id="btnMenuDemo">デモプレイ</button>
   </div>
-  <div class="screen-foot">わるびー主演ミニゲーム試作</div>
+  <div class="screen-foot">わるびー主演ミニゲーム</div>
 </div>
 
 <div class="screen hidden" id="howtoScreen">
@@ -1352,6 +1353,10 @@ document.getElementById('btnUp').addEventListener('click',function(){ if(demo){ 
 document.getElementById('btnDown').addEventListener('click',function(){ if(demo){ backToTitle(); return; } moveLane(1); });
 document.getElementById('btnPause').addEventListener('click',togglePause);
 document.getElementById('btnResume').addEventListener('click',togglePause);
+var btnSound=document.getElementById('btnSound');
+function syncSoundLabel(){ btnSound.textContent = muted ? '🔇 音：OFF' : '🔊 音：ON'; }
+btnSound.addEventListener('click',function(){ muted=!muted; syncSoundLabel(); if(!muted) sfx.move(); });
+syncSoundLabel();
 function togglePause(){
   if(demo){ backToTitle(); return; }
   if(S.mode==='play'){ S.mode='pause'; el.ovPause.classList.remove('hidden'); }
@@ -1370,12 +1375,12 @@ window.addEventListener('keydown',function(e){
   else if(e.key==='p'||e.key==='P'||e.key==='Escape'){ togglePause(); }
 });
 /* スワイプ */
-var stage=document.getElementById('stage'), touchY=null;
+var stage=document.getElementById('stage'), touchY=null, lastSwipeTs=0;
 stage.addEventListener('touchstart',function(e){ if(demo){ backToTitle(); return; } touchY=e.touches[0].clientY; },{passive:true});
 stage.addEventListener('touchmove',function(e){
   if(touchY===null)return;
   var y=e.touches[0].clientY, dy=y-touchY;
-  if(Math.abs(dy)>34){ moveLane(dy>0?1:-1); touchY=y; }
+  if(Math.abs(dy)>34){ moveLane(dy>0?1:-1); touchY=y; lastSwipeTs=Date.now(); }
   e.preventDefault();
 },{passive:false});
 stage.addEventListener('touchend',function(){ touchY=null; });
@@ -1384,6 +1389,7 @@ stage.addEventListener('click',function(e){
   if(demo){ backToTitle(); return; }
   if(S.mode!=='play')return;
   if(e.target!==cv)return;
+  if(Date.now()-lastSwipeTs<700)return; // スワイプ直後にブラウザが合成するclickでは動かさない
   var r=cv.getBoundingClientRect();
   var y=(e.clientY-r.top)/r.height;
   moveLane(y<0.5?-1:1);
