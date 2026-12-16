@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>あおびーゴルフ · 青空カップ</title>
 <link rel="preload" href="../assets/golf-short-putt11.js" as="script">
+<link rel="preload" href="../assets/golf-polish1.js" as="script">
 <style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#123e37;color:#fff6dc;font:16px system-ui,sans-serif}
 main{padding:20px;text-align:center}
@@ -72,9 +73,20 @@ iframe[data-ready]{visibility:visible}
       const patch = game.createElement('script');
       patch.src = '../assets/golf-short-putt11.js';
       // A failed enhancement must never block the underlying game.
-      const giveUp = setTimeout(() => { patch.remove(); reveal(); }, 2000);
-      patch.onload = patch.onerror = () => { clearTimeout(giveUp); reveal(); };
+      const giveUp = setTimeout(() => { patch.remove(); loadPolish(); }, 2000);
+      patch.onload = patch.onerror = () => { clearTimeout(giveUp); loadPolish(); };
       game.head.append(patch);
+
+      let polishStarted = false;
+      function loadPolish() {
+        if (polishStarted) return;
+        polishStarted = true;
+        const polish = game.createElement('script');
+        polish.src = '../assets/golf-polish1.js';
+        const giveUpPolish = setTimeout(() => { polish.remove(); reveal(); }, 2000);
+        polish.onload = polish.onerror = () => { clearTimeout(giveUpPolish); reveal(); };
+        game.head.append(polish);
+      }
     } catch {
       failed();
     }
