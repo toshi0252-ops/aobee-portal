@@ -403,7 +403,7 @@ var GOAL_TIME = 75;            // 逃げ切りまでの秒数
 var S = {
   mode:'title', // title | story | play | pause | end | demoWait
   t:0, lastTs:0,
-  stars:0, score:0,
+  stars:0, score:0, scoreFrac:0,
   gap:60,          // 0..100 あおびーとの距離
   lane:1, laneF:1, // 現在レーン（laneFは滑らか補間用）
   stumble:0,       // 転び演出タイマー
@@ -843,7 +843,7 @@ function spawnPattern(){
   } else if(r<0.85){
     // 障害物（1〜2レーン）
     objs.push({type:'obs',x:W+50,lane:lane,spin:Math.random()*6});
-    if(Math.random()<0.4 && S.t>18){
+    if(Math.random()<0.15 && S.t>18){
       var l2=(lane+1+Math.floor(Math.random()*(LANES-1)))%LANES;
       objs.push({type:'obs',x:W+50,lane:l2,spin:Math.random()*6});
     }
@@ -859,7 +859,7 @@ function spawnPattern(){
 
 /* ===== ゲーム進行 ===== */
 function reset(){
-  S.t=0; S.stars=0; S.score=0; S.gap=60; S.lane=1; S.laneF=1;
+  S.t=0; S.stars=0; S.score=0; S.scoreFrac=0; S.gap=60; S.lane=1; S.laneF=1;
   S.stumble=0; S.invuln=0; S.shake=0; S.spawnT=0.5; S.gearT=5; S.bubble=null;
   objs.length=0; parts.length=0; lowWarned=false; recoverSaid=true;
   syncHUD();
@@ -938,10 +938,10 @@ function update(dt){
 
   /* --- スポーン --- */
   S.spawnT-=dt;
-  if(S.spawnT<=0) S.spawnT=spawnPattern() * Math.max(0.55, 1 - S.t*0.006);
+  if(S.spawnT<=0) S.spawnT=spawnPattern() * Math.max(0.7, 1 - S.t*0.004);
   S.gearT-=dt;
   if(S.gearT<=0){
-    S.gearT=7+Math.random()*6;
+    S.gearT=4+Math.random()*4;
     objs.push({type:'gear',x:W+50,lane:Math.floor(Math.random()*LANES),spin:0});
   }
 
@@ -957,7 +957,7 @@ function update(dt){
       if(o.type==='star'){
         objs.splice(i,1);
         S.stars++; S.score+=100;
-        S.gap-=3.5;                       // ★核心：星を取るほどあおびーが速くなる（2.7→3.5へ控えめに強化）
+        S.gap-=2.0;                       // ★核心：星を取るほどあおびーが速くなる（F2到達性調整で3.5→2.0に緩和）
         sfx.star(S.stars);
         burst(px,py-34*US,['#ffd23e','#fff3b0','#ff3d9a'],10,240*US);
         if(S.stars===5)say(LINES.star5[0]);
@@ -966,13 +966,13 @@ function update(dt){
         syncHUD();
       }else if(o.type==='gear'){
         objs.splice(i,1);
-        S.gap=Math.min(100,S.gap+15); S.score+=30;
+        S.gap=Math.min(100,S.gap+20); S.score+=30;
         sfx.gear(); say(LINES.gear[Math.floor(Math.random()*LINES.gear.length)]);
         burst(px,py-34*US,['#ffd23e','#ffe98a','#ffffff'],10,240*US);
         syncHUD();
       }else if(o.type==='obs' && S.invuln<=0){
         objs.splice(i,1);
-        S.gap-=17; S.stumble=1; S.invuln=1.2; S.shake=1;
+        S.gap-=12; S.stumble=1; S.invuln=1.2; S.shake=1;
         S.score=Math.max(0,S.score-50);
         sfx.hit(); say(LINES.hit[Math.floor(Math.random()*LINES.hit.length)]);
         burst(px,py-30*US,['#ff5252','#ff9a9a','#ffd7d7'],12,280*US);
@@ -986,7 +986,7 @@ function update(dt){
   if(S.gap>55 && lowWarned && !recoverSaid){ recoverSaid=true; lowWarned=false; say(LINES.recover[0]); }
   if(S.gap<25 && Math.random()<dt*1.4) sfx.warn();
 
-  S.score+=Math.floor(dt*10);
+  S.scoreFrac+=dt*10; var sAdd=Math.floor(S.scoreFrac); if(sAdd>0){ S.score+=sAdd; S.scoreFrac-=sAdd; }
   syncHUD();
 
   if(S.gap<=0){ S.gap=0; syncHUD(); endGame(true); return; }
