@@ -1718,7 +1718,7 @@ document.getElementById("endingNext").onclick=()=>{
 
 let devTapCount=0,devTapTimer=0;
 function setDevMode(on){
- localStorage.setItem("aobeeDevMode",on?"1":"0");
+ try{localStorage.setItem("aobeeDevMode",on?"1":"0")}catch(e){}
  document.body.classList.toggle("devMode",on);
  const t=document.querySelector("#devToast");
  if(t){t.textContent=on?"🛠 開発者モード ON":"開発者モード OFF";t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1200)}
@@ -1728,7 +1728,7 @@ function devSecretTap(){
  clearTimeout(devTapTimer);devTapCount++;
  if(devTapCount>=5){
    devTapCount=0;
-   localStorage.setItem("aobeeDevMode","1");
+   try{localStorage.setItem("aobeeDevMode","1")}catch(e){}
    document.body.classList.add("devMode");
    openDevMenu();
    return;
@@ -1749,7 +1749,9 @@ function openDevMenu(){
  document.querySelector("#devClose").onclick=()=>modal.hidden=true;
 }
 document.addEventListener("DOMContentLoaded",()=>{
- document.body.classList.toggle("devMode",localStorage.getItem("aobeeDevMode")==="1");
+ let devOn=false;
+ try{devOn=localStorage.getItem("aobeeDevMode")==="1"}catch(e){}
+ document.body.classList.toggle("devMode",devOn);
  const hot=document.querySelector("#devHotspot");
  if(hot)hot.onclick=devSecretTap;
 });
