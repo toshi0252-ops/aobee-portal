@@ -236,6 +236,7 @@ const store = {
 };
 const settings = Object.assign({ volume: 1, steer: 1, vibrate: 1, ghost: 1 }, store.get('aobee_gp_settings', {}));
 let records = store.get('aobee_gp_records', {});
+if (!records || typeof records !== 'object' || Array.isArray(records)) records = {};   // 壊れた保存値（null・数値・文字列・配列）では起動不能／記録喪失になるため正常化
 const PRACTICE_RECORD_KEY = 'aobee_gp_practice_meadow_v1';
 let practiceRecord = store.get(PRACTICE_RECORD_KEY, null);
 
@@ -1057,7 +1058,8 @@ function updateView(dt) {
  * ===================================================================== */
 function showPanel(title, html) { el.panel.classList.toggle('result-panel',!title.includes('GRAND PRIX')); el.title.textContent = title; el.body.innerHTML = html; el.panel.style.display = 'block'; }
 function saveRecords() {
-  const rec = records[courseType] || (records[courseType] = {});
+  let rec = records[courseType];
+  if (!rec || typeof rec !== 'object' || Array.isArray(rec)) rec = records[courseType] = {};   // コース別エントリが壊れていたら作り直す（プリミティブへの代入は例外になる）
   const out = { newBest: false, newLap: false };
   if (!rec.best || R.elapsed < rec.best) { rec.best = R.elapsed; rec.ghost = R.ghostRec; out.newBest = true; }
   const bl = Math.min(...R.lapTimes);
@@ -1575,8 +1577,8 @@ function updateHud() {
 const activePointers = new Map(), activePointers2 = new Map();
 function setKey(k, v) {
   if (!vsActive && k === 'accel' && v && !keys.accel && running && countdown > 0) {
-    if (countdown > 1.0) { launch.early = true; launch.pressed = false; }
-    else if (countdown >= 0.38) { launch.pressed = true; launch.early = false; }
+    if (countdown > 1.6) { launch.early = true; launch.pressed = false; }
+    else { launch.pressed = true; launch.early = false; }   // 画面表示（1が出る1.6〜GOの0）と案内文「1とGOの間で押そう」に一致させる
   }
   keys[k] = v;
   document.querySelectorAll(`[data-key="${k}"],[data-vs1="${k}"]`).forEach(b => b.classList.toggle('down', v));
