@@ -2759,8 +2759,33 @@
     if (fromSave) {
       const sv = loadSave(currentSlot);
       S = Object.assign(freshState(), sv.S);
-      S.startedAt = Date.now(); S.playMs = S.playMs || 0;
-      curMap = sv.map || 'village';
+      // 壊れた保存値の正常化: 型が崩れたセーブでも読み込みで例外にならないようにする
+      const plainObj = (v) => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+      const numOr = (v, d) => (typeof v === 'number' && isFinite(v)) ? v : d;
+      S.flags = plainObj(S.flags); S.talks = plainObj(S.talks); S.picked = plainObj(S.picked);
+      S.stats = plainObj(S.stats);
+      S.stats.gutsSaves = Math.max(0, Math.floor(numOr(S.stats.gutsSaves, 0)));
+      S.zukan = plainObj(S.zukan);
+      S.zukan.enemies = plainObj(S.zukan.enemies); S.zukan.npcs = plainObj(S.zukan.npcs);
+      if (!Array.isArray(S.capturedIds)) S.capturedIds = [];
+      S.maxHp = Math.max(1, Math.floor(numOr(S.maxHp, 40)));
+      S.hp = Math.min(S.maxHp, Math.max(1, Math.floor(numOr(S.hp, S.maxHp))));
+      S.level = Math.min(15, Math.max(1, Math.floor(numOr(S.level, 1))));
+      S.exp = Math.max(0, numOr(S.exp, 0));
+      S.herbs = Math.max(0, Math.floor(numOr(S.herbs, 2)));
+      S.guts = Math.min(100, Math.max(0, numOr(S.guts, 0)));
+      S.fragments = Math.max(0, Math.floor(numOr(S.fragments, 0)));
+      S.losses = Math.max(0, Math.floor(numOr(S.losses, 0)));
+      S.hoshiba = Math.min(7, Math.max(0, Math.floor(numOr(S.hoshiba, 0))));
+      S.chapter = Math.min(14, Math.max(1, Math.floor(numOr(S.chapter, 1))));
+      S.animalsCaught = Math.max(0, Math.floor(numOr(S.animalsCaught, 0)));
+      S.hoshiShizuku = Math.max(0, Math.floor(numOr(S.hoshiShizuku, 0)));
+      S.startedAt = Date.now(); S.playMs = Math.max(0, numOr(S.playMs, 0));
+      curMap = (sv.map && Data.maps[sv.map]) ? sv.map : 'village';
+      const grid = Data.maps[curMap].grid;
+      const posOk = Number.isInteger(sv.x) && Number.isInteger(sv.y) &&
+        sv.y >= 0 && sv.y < grid.length && sv.x >= 0 && sv.x < grid[sv.y].length;
+      if (curMap !== sv.map || !posOk) { curMap = 'village'; sv.x = 10; sv.y = 11; } // 壊れた位置のセーブは村の初期位置から
       Engine.start();
       if (S.flags.cleared2 && (S.chapter || 1) < 3) {
         // 第2章クリア画面で閉じたセーブは第3章の冒頭から開始
@@ -2886,7 +2911,7 @@
   function slotSummary(sv) {
     if (!sv || !sv.S) return 'あき';
     const st = sv.S;
-    const mins = Math.floor((st.playMs || 0) / 60000);
+    const mins = Math.floor(((typeof st.playMs === 'number' && isFinite(st.playMs)) ? st.playMs : 0) / 60000);
     return `第${st.chapter || 1}章 ・ Lv${st.level || 1} ・ 星歯 ${st.hoshiba || 0}/7 ・ ${mins}分`;
   }
   function renderSlots() {
