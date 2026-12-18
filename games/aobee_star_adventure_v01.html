@@ -149,6 +149,10 @@
         <div><dt>DASH ／ X：ダッシュ</dt><dd>押しながら走ると加速。ジャンプも高くなるよ。</dd></div>
         <div><dt>GEAR ／ V：ギアリンク</dt><dd>大きな歯車のそばで押すと、橋などの仕掛けが動くよ。</dd></div>
         <div><dt>STAR ／ C：スターの力</dt><dd>星を集めてチャージ。たまったら周りの敵に一撃！</dd></div>
+        <div><dt>GLIDE（WORLD 2〜）：滑空</dt><dd>落ちている間にJUMPを長押しすると、ゆっくり滑空できるよ。</dd></div>
+        <div><dt>DIVE（WORLD 3〜）：スターダイブ</dt><dd>空中でGEARを押すと真下へ急降下。着地の衝撃で近くの敵を倒せるよ。</dd></div>
+        <div><dt>AIR DASH（WORLD 4〜）：エアダッシュ</dt><dd>空中でSTARを押すと、チャージ1個で空中をダッシュできるよ。</dd></div>
+        <div><dt>SHIELD（WORLD 5〜）：スターシールド</dt><dd>ダッシュ中にSTARを押すと、チャージ2個で少しの間無敵になるよ。</dd></div>
         <div><dt>旗：チェックポイント</dt><dd>通るとハートが回復。ミスしても旗から再開できるよ。</dd></div>
       </dl>
       <p class="guide-note">面をクリアすると、このブラウザに記録されるよ。クリア済みの面はステージ選択からまた遊べるよ。</p>
@@ -2673,6 +2677,7 @@ movePad.addEventListener('pointermove',e=>{if(pointerControls.has(e.pointerId))s
 bind('#jump','jump');bind('#dash','dash');
 bind('#starAction','star');bind('#gearAction','gear');
 addEventListener('pointerup',releasePointer,{capture:true,passive:true});addEventListener('pointercancel',releasePointer,{capture:true,passive:true});addEventListener('blur',()=>{pointerControls.clear();Object.keys(controlElements).forEach(n=>{keys[n]=false;controlElements[n].classList.remove('active')})});
+const autoPause=()=>{if(!paused&&titleScreen.hidden&&!finished&&!levelMenuOpen&&!storyOverlay.classList.contains('open'))togglePause()};addEventListener('blur',autoPause);document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()});
 document.querySelector('#pause').onclick=togglePause;
 function togglePause(){if(finished||!titleScreen.hidden||storyOverlay.classList.contains('open'))return;paused=!paused;pausedLevels.hidden=!paused;if(paused){roomDoorAction.hidden=true;pointerControls.clear();for(const name of Object.keys(controlElements))refreshControl(name);pressed.jump=pressed.gear=pressed.star=false}if(!paused&&levelMenuOpen)setLevelMenu(false);sfx(paused?'gear':'checkpoint');say(paused?'PAUSE':'さあ、行こう！',paused?999:.8)}
 function reset(full=false){
@@ -2714,7 +2719,7 @@ function update(dt){
  const onIce=wasGrounded&&player.groundPlat&&player.groundPlat.ice,dir=(keys.right?1:0)-(keys.left?1:0),max=playerInWater?(keys.dash?250:180):(keys.dash?390:235),accel=playerInWater?760:onIce?560:(wasGrounded?1900:1050),brake=playerInWater?520:onIce?240:(wasGrounded?2300:650);
  if(dir){player.vx+=dir*(player.vx*dir<0&&!onIce?accel*1.26:accel)*dt;player.vx=clamp(player.vx,-max,max);player.facing=dir}else{const b=brake*dt;player.vx=Math.abs(player.vx)<=b?0:player.vx-Math.sign(player.vx)*b}
  player.coyote=wasGrounded?.135:Math.max(0,player.coyote-dt);if(pressed.jump)player.jumpBuffer=.17;else player.jumpBuffer=Math.max(0,player.jumpBuffer-dt);pressed.jump=false;
- if(player.jumpBuffer>0&&(player.coyote>0||playerInWater)){const highJump=keys.dash;if(playerInWater){player.vy=-360;sfx('jump');spawnFx(player.x+player.w/2,player.y+player.h,'star')}else{player.vy=highJump?-830:-710;if(highJump&&dir){player.vx=dir*Math.max(Math.abs(player.vx),315);spawnFx(player.x+player.w/2,player.y+player.h,'dash')}}player.jumpBuffer=0;player.coyote=0;player.grounded=false;player.land=0;sfx('jump');if(highJump&&Math.abs(player.vx)>80)screenShake=2}
+if(player.jumpBuffer>0&&(player.coyote>0||playerInWater)){const highJump=keys.dash,swimDeep=playerInWater&&waterZones.some(z=>player.x+player.w>z.x&&player.x<z.x+z.w&&player.y>z.top);if(playerInWater&&!swimDeep&&player.coyote<=0){/* 頭が水面から出ている間は泳ぎストローク不可（再び潜れば泳げる） */}else if(swimDeep){player.vy=-360;sfx('jump');spawnFx(player.x+player.w/2,player.y+player.h,'star');player.jumpBuffer=0;player.coyote=0;player.grounded=false;player.land=0;sfx('jump')}else{player.vy=highJump?-830:-710;if(highJump&&dir){player.vx=dir*Math.max(Math.abs(player.vx),315);spawnFx(player.x+player.w/2,player.y+player.h,'dash')}player.jumpBuffer=0;player.coyote=0;player.grounded=false;player.land=0;sfx('jump');if(highJump&&Math.abs(player.vx)>80)screenShake=2}}
  // スマホの短いタップでも本線の段差を越えられる最低高度を保証する。
  if(!keys.jump&&player.vy<-180)player.vy+=(playerInWater?260:800)*dt;
  for(const z of (bossRoom?[]:windZones)){if(player.x+player.w>z.x&&player.x<z.x+z.w){const linked=linkedAffects(z),horizontalScale=linked&&stageIndex>=16?.55:1,upScale=linked?1.18:1;player.vx+=z.force*horizontalScale*dt;if(z.up&&player.vy>-560)player.vy-=z.up*upScale*dt}}
