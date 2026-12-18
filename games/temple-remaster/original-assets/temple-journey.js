@@ -34,7 +34,7 @@ var TempleJourney=(()=>{
  $('purposeButton').onclick=()=>{$('objective').hidden?showGuidance():closeGuidance()};closeGuidance();
  const oldChange=change;change=function(...args){const r=oldChange(...args);refreshGuidance();return r};
  function closeClear(){for(const id of ['chapterClear','chapter2Clear','chapter3Clear','chapter4Clear'])$(id).hidden=true;chapterClearOpen=false;clearStick();syncEdgeControls()}
- function continueStory(){if(typeof TempleExpansion==='object'&&TempleExpansion.here()||typeof TempleFields==='object'&&TempleFields.here())return;
+ function continueStory(){if(chapterClearOpen)return;if(typeof TempleExpansion==='object'&&TempleExpansion.here()||typeof TempleFields==='object'&&TempleFields.here())return;
   const done=completed(),next=done+1;
   if(done<1||done>=5||chapters()[next].getState().started||$('start').style.display!=='none'||mapOpen||$('dialog').style.display==='block')return;
   if(!saveGame(true)){toast('保存できませんでした。探索に戻り、セーブを再試行してください');return}

@@ -120,6 +120,13 @@ var TempleCombat=(()=>{
   }
   arrivalShieldUntil=clock+2600;
  }
+ function respawnSpot(){
+  const open=(x,y)=>!wall(x,y),free=(x,y)=>open(x,y)&&[[0,1],[1,0],[0,-1],[-1,0]].some(([a,b])=>open(x+a,y+b));
+  if(free(12,14))return[12,14];
+  const seen=new Set(['12,14']),queue=[[12,14]];
+  while(queue.length){const [x,y]=queue.shift();for(const [a,b] of [[0,1],[1,0],[0,-1],[-1,0]]){const nx=x+a,ny=y+b,k=nx+','+ny;if(nx<1||nx>22||ny<1||ny>16||seen.has(k))continue;seen.add(k);queue.push([nx,ny]);if(free(nx,ny))return[nx,ny];}}
+  return[12,14];
+ }
  function tickActors(){
   if(seeds[area]&&!Object.hasOwn(mobs,area))mobs[area]=seeds[area].filter(([x,y])=>!wall(x,y)).map(([x,y,kind])=>({x,y,kind,hp:kind==='shield'?4:3}));
   for(const [index,e]of actors().entries()){
@@ -131,7 +138,7 @@ var TempleCombat=(()=>{
    const [mx,my]=a.dir,x=e.x+mx,y=e.y+my;if(!wall(x,y)&&!occupied(x,y,e)&&!(x===player.x&&y===player.y)){e.x=x;e.y=y}a.due=clock+600;
   }
   for(const shot of projectiles){if(clock<shot.due)continue;shot.x+=shot.dx;shot.y+=shot.dy;shot.due=clock+160;shot.remaining--;if(shot.x===player.x&&shot.y===player.y){hurt(1,shot);shot.remaining=0}if(wall(shot.x,shot.y))shot.remaining=0}projectiles=projectiles.filter(p=>p.remaining>0);
-  if(player.hp<=0){player.hp=maxHealth();player.x=12;player.y=14;templeMove=null;projectiles=[];lastHurt=clock;clearArrival();updateHud();toast('入口で回復。倒した敵と装備強化は残っています');saveGame(true)}
+  if(player.hp<=0){player.hp=maxHealth();const spot=respawnSpot();player.x=spot[0];player.y=spot[1];templeMove=null;projectiles=[];lastHurt=clock;clearArrival();updateHud();toast('入口で回復。倒した敵と装備強化は残っています');saveGame(true)}
  }
  function resetRuntime(){guardianRecovery=guardianWarning=false;guardianStrikes=shadowStrikes=0;shadowWindow=-1;swordSwing=swordVisual=null;attackPointer=null;bufferUntil=-Infinity;bufferArea='';previousArea="";arrivalShieldUntil=0;clock=0;energy=100;guardUntil=dodgeUntil=0;lastDodge=lastAttack=lastHurt=-Infinity;combo=0;lastWeapon='';armorPools={};shield=armors[armor].shield;rechargeAt=0;hitStop=0;effects=[];projectiles=[];actorStates=new WeakMap();}
  const oldStep=simulationStep;simulationStep=function(t){if(hitStop>0&&active()){hitStop-=1000/60;clock+=1000/60;return}oldStep(t);if(!active()){attackPointer=null;bufferUntil=-Infinity;return;}if(previousArea!==area){bufferUntil=-Infinity;guardianWarning=false;guardianRecovery=false;guardianStrikes=0;shadowWindow=-1;shadowStrikes=0;if(previousArea){if(area==='forest'){forestEnemiesInitialized=true;enemy=freshForestEnemies();}else if(seeds[area]&&!/_vault$/.test(area))delete mobs[area];}previousArea=area;projectiles=[];effects=[];actorStates=new WeakMap();if(seeds[area]&&!Object.hasOwn(mobs,area))mobs[area]=seeds[area].filter(([x,y])=>!wall(x,y)).map(([x,y,kind])=>({x,y,kind,hp:kind==='shield'?4:3}));clearArrival();saveGame(true)}if(area==='ruins'){if(bossWarnAt){guardianRecovery=false;guardianWarning=true;}else if(guardianWarning){guardianWarning=false;guardianRecovery=true;guardianStrikes=0;}}clock+=1000/60;energy=Math.min(100,energy+1000/60*.025*(s104ChestOpened?1.25:1));if(armors[armor].shield&&shield<armors[armor].shield&&clock>=rechargeAt){shield++;rechargeAt=clock+Math.max(4000,armors[armor].recharge-level(armor)*1800)}tickSword();if((attackPointer!==null||bufferArea===area&&clock<=bufferUntil)&&active())attack();tickActors();effects=effects.filter(f=>clock-f.at<650)};
