@@ -120,4 +120,16 @@ const destroyF02=s=>{for(const c of s.castles)if(c.ownerFactionId==='F02')c.owne
  assert.equal(E.validateState(s,M,R),true);
  console.log('ok: 実戦の捕虜発生で capturedTurn を記録');
 }
+// --- 9. 登用交渉の予約後に解放しても状態が壊れない（監査 2026-12-18 の回帰） ---
+{
+ const s=E.queueCommand(base(11),q('G006'),R);
+ const rel=W.release(s,'G006');
+ assert(!rel.commands.some(x=>x.type==='enlist'&&x.targetId==='G006'),'解放で登用交渉の予約が取り消される');
+ assert.equal(E.validateState(rel,M,R),true,'解放後の状態が検証を通る');
+ const loaded=E.loadSave(E.serializeSave(rel,M,R),M,R);
+ assert.equal(E.validateState(loaded,M,R),true,'解放後のセーブが往復できる');
+ const next=E.advanceMonth(rel,M,R);
+ assert.equal(E.validateState(next,M,R),true,'解放後も月を進められる');
+ console.log('ok: 解放時の予約取消（状態不整合の回帰防止）');
+}
 console.log('PASS: prisoner recruitment (enlist) — validation, modifiers, success/failure, leader rule, save round-trip, AI candidates, battle capture stamp');

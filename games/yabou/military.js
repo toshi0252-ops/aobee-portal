@@ -88,7 +88,7 @@ function reconcile(s){
  if(!aliveFaction(s,s.playerFactionId))s.ending={type:'defeat',turn:s.turn};else if(s.castles.every(c=>c.ownerFactionId===s.playerFactionId))s.ending={type:'victory',turn:s.turn};
  s.battleHistory=s.battleHistory.slice(-120);
 }
-function release(s,id){const n=clone(s),o=n.officers.find(o=>o.id===id);if(!o||o.status!=='prisoner'||o.captorFactionId!==s.playerFactionId)throw new Error('自家の捕虜ではありません');const home=safeCastle(n,o.factionId);o.status=home?'active':'ronin';o.locationCastleId=home?.id||null;if(!home)o.factionId=null;delete o.captorFactionId;delete o.capturedTurn;root.YabouBiography?.changes(s,n,'release:'+n.turn+':'+id);root.YabouCamps?.refresh(n);return n;}
+function release(s,id){const n=clone(s),o=n.officers.find(o=>o.id===id);if(!o||o.status!=='prisoner'||o.captorFactionId!==s.playerFactionId)throw new Error('自家の捕虜ではありません');const home=safeCastle(n,o.factionId);o.status=home?'active':'ronin';o.locationCastleId=home?.id||null;if(!home)o.factionId=null;delete o.captorFactionId;delete o.capturedTurn;n.commands=n.commands.filter(q=>!(q.type==='enlist'&&q.targetId===id));root.YabouBiography?.changes(s,n,'release:'+n.turn+':'+id);root.YabouCamps?.refresh(n);return n;}
 // PR-2 (prisoner recruitment): ronin-hire formula plus prisoner modifiers, clamped 5-85
 // (hire clamps at 90). Home faction destroyed +20; home alive and at war with the captor -10;
 // detained 3+ months +5 (single step, from capturedTurn; absent on pre-PR-2 saves -> no bonus).
