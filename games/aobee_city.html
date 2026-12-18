@@ -2320,12 +2320,39 @@
       const tile=grid[inspectedTile],i=inspectedTile,m=local[i]||{},z=["r","c","i"].indexOf(tile.t);
       const facility=tile.landmarkOrigin===undefined ? null :
         cityLandmarks?.effect(grid,N,tile.landmarkOrigin,facilityRoadTest());
+      // 建設済みの公共施設には、ゾーン用の「発展を待つ地区ではありません」ではなく
+      // 維持費・役割・稼働状態を表示する（ランドマーク施設の表示に合わせる）
+      const facilityInfo={
+        plant:[45,"道路につながると電力240を供給",1],
+        water:[18,"道路につながると周囲10マスへ給水（1基で約600人分）",1],
+        police:[12,"道路につながると周囲7マスのサービスに加算",1],
+        fire:[12,"周囲7マスのサービスに加算し、火災の被害も防ぐ",1],
+        school:[15,"道路につながると周囲7マスのサービスに加算",1],
+        hospital:[22,"周囲7マスのサービスに加算し、地震の復旧費を軽減",1],
+        shelter:[20,"災害時に周囲の区画を守る",1],
+        station:[18,"道路と鉄道につながると通勤の負荷を下げる",1],
+        leisure:[14,"観光収入と周囲7マスのサービス",1],
+        aquarium:[35,"人口に応じて観光収入が入る",1],
+        museum:[40,"人口に応じて観光収入が入る",1],
+        golf:[32,"人口に応じて観光収入が入る",1],
+        park:[3,"周囲の公害を下げ、サービスにも加算（道路隣接時）",0],
+        road:[0.5,"街の移動と電力の通り道",0],
+        rail:[2,"駅と駅を結ぶ線路",0],
+        seawall:[0,"津波から沿岸の街を守る",0],
+      }[tile.t];
+      const fi=!facility&&!["r","c","i"].includes(tile.t)?facilityInfo:null;
+      const roadAdj=neighbors(i).some((j)=>grid[j].t==="road");
       const r=facility ? {
         title:facility.facility.name,kind:facility.active?"ready":"blocked",
         summary:facility.facility.w+"×"+facility.facility.h+"マス ・ 維持費 $"+facility.facility.cost+"/月",
         closing:facility.active
           ? "稼働中 ・ 雇用 "+facility.facility.jobs+"人 ・ 電力 "+facility.facility.power
           : "停止中 ・ 敷地の外周を通電道路につなごう",
+        blockers:[],
+      } : fi ? {
+        title:defs[tile.t][0],kind:"info",
+        summary:"維持費 $"+fi[0]+"/月 ・ "+fi[1],
+        closing:fi[2]?(roadAdj?"稼働中です":"道路に隣接していないため機能していません。道路につないでください。"):"",
         blockers:[],
       } : cityInspector.describe({tile,name:defs[tile.t]?.[0],poweredDistance:zoneRoadDistance[i],
         nearestDistance:cityInspector.nearestRoad(grid,N,i),water:!!m.water,population:pop,
@@ -4403,7 +4430,7 @@
             "赤字を広げる新設を抑え、住宅と雇用を育てる",
             "黒字分で借金を返し、資金$20,000を確保する",
           ],
-          tip: "期限は3年。派手な拡張より、今ある街の収支改善が最優先。",
+          tip: "期限は4年。派手な拡張より、今ある街の収支改善が最優先。",
         },
         green: {
           steps: [
@@ -4802,7 +4829,9 @@
         $("policyDialog").open ||
         $("audioDialog").open ||
         $("eventDialog").open ||
-        $("failureDialog").open
+        $("failureDialog").open ||
+        $("eventHistoryDialog").open ||
+        $("cityViewDialog").open
       )
         return;
       counter += speed;
