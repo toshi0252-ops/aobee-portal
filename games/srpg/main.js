@@ -396,13 +396,16 @@ const artsShown = new Set(); // 面開始前の一枚絵は1セッションに1�
 const BG_MAP = { ".": "bgs/bg_plain.jpg", P: "bgs/bg_plain.jpg", L: "bgs/bg_night.jpg", G: "bgs/bg_gear.jpg", D: "bgs/bg_gear.jpg", X: "bgs/bg_gear.jpg", F: "bgs/bg_forest.jpg", V: "bgs/bg_village.jpg", R: "bgs/bg_water.jpg", W: "bgs/bg_water.jpg", S: "bgs/bg_sand.jpg" };
 /* 幹部・総帥・ライバルは面ごとに初戦闘でカットインを出す */
 const BOSS_CUTIN = { warubee: { img: "faces/warubee.jpg", label: "ライバル" }, ganzou: { img: "chars/ganzou.jpg", label: "ラストワークス幹部" }, mist: { img: "chars/mist.jpg", label: "ラストワークス幹部" }, granz: { img: "chars/granz.jpg", label: "ラストワークス総帥" } };
+/* 敵ユニットは pilotId を持たない（常に null）ため、カットインの照合は unitId で行う */
+const BOSS_CUTIN_UNIT = { warugear: "warubee", ganzou: "ganzou", mistral: "mist", lastgear: "granz" };
 const cutinsShown = new Set();
 function sceneOpts(atkU, defU) {
   const opts = { bg: BG_MAP[E.terrainChar(st.stage, defU.x, defU.y)] || "bgs/bg_plain.jpg" };
-  const boss = [defU, atkU].find(u => u.side === "enemy" && BOSS_CUTIN[u.pilotId]);
-  if (boss && !cutinsShown.has(E.stageKey(st.stage) + "|" + boss.pilotId)) {
-    cutinsShown.add(E.stageKey(st.stage) + "|" + boss.pilotId);
-    opts.cutin = { img: BOSS_CUTIN[boss.pilotId].img, label: BOSS_CUTIN[boss.pilotId].label, name: boss.name };
+  const boss = [defU, atkU].find(u => u.side === "enemy" && BOSS_CUTIN_UNIT[u.unitId]);
+  if (boss && !cutinsShown.has(E.stageKey(st.stage) + "|" + boss.unitId)) {
+    cutinsShown.add(E.stageKey(st.stage) + "|" + boss.unitId);
+    const c = BOSS_CUTIN[BOSS_CUTIN_UNIT[boss.unitId]];
+    opts.cutin = { img: c.img, label: c.label, name: boss.name };
   }
   return opts;
 }
