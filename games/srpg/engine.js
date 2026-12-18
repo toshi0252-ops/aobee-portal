@@ -47,7 +47,7 @@
   function emptyMods() { return { hp: 0, armor: 0, en: 0, hit: 0, power: 0 }; }
   function normalizeMods(m) {
     const out = emptyMods();
-    if (m) for (const t of MOD_TRACKS) out[t] = clamp(Math.floor(m[t] || 0), 0, MOD_MAX);
+    if (m) for (const t of MOD_TRACKS) out[t] = clamp(Math.floor(Number(m[t]) || 0), 0, MOD_MAX);
     return out;
   }
   function modCost(track, curLv) { return 200 + 150 * curLv; }
@@ -652,7 +652,7 @@
   function startPlayerPhase(st) {
     st.turn++;
     if (st.stage.turnLimit && st.turn > st.stage.turnLimit) { st.result = "lose"; st.loseReason = "制限ターンを超えた"; return; }
-    for (const u of st.units) { u.acted = false; u.flags.kasoku = 0; }
+    for (const u of st.units) { u.acted = false; u.flags.kasoku = 0; u.flags.shuuchuu = false; } // 加速・集中は「このターン」限り（説明文どおり、ターン開始で切れる）
     for (const u of living(st, "ally")) {
       if (terrainAt(st.stage, u.x, u.y).heal) u.hp = Math.min(u.maxHp, u.hp + Math.round(u.maxHp * 0.1));
     }
@@ -772,12 +772,13 @@
   function buildSave(run) {
     return { version: 3, funds: run.funds, cleared: run.cleared, pilots: run.pilots, mods: run.mods, parts: run.parts, hoshiLearned: run.hoshiLearned, partStock: run.partStock || {}, route: run.route || null, clearedStages: run.clearedStages || [], clearedStageKeys: run.clearedStageKeys || [], gameCleared: !!run.gameCleared, coreChoice: run.coreChoice || null };
   }
-  function saveRun(storage, run) { storage.setItem("aobee-taisen-save-v1", JSON.stringify(buildSave(run))); }
+  function saveRun(storage, run) { try { storage.setItem("aobee-taisen-save-v1", JSON.stringify(buildSave(run))); } catch (e) { /* 保存できない環境（容量超過等）では自動セーブなしで続行 */ } }
   function loadRun(storage, data) {
     const raw = storage.getItem("aobee-taisen-save-v1");
     if (!raw) return null;
-    const s = JSON.parse(raw);
-    if (![1, 2, 3].includes(s.version)) return null;
+    let s;
+    try { s = JSON.parse(raw); } catch (e) { return null; } // 壊れたセーブでは読み込み失敗として扱う（タイトル画面を巻き込まない）
+    if (!s || typeof s !== "object" || ![1, 2, 3].includes(s.version)) return null;
     return parseRunSave(data, s);
   }
   /* 手動セーブスロット（3つ）: インターミッション等から任意の時点を残すための保存。
@@ -787,7 +788,7 @@
   function saveRunToSlot(storage, run, slot) {
     const s = buildSave(run);
     s.savedAt = Date.now();
-    storage.setItem(saveSlotKey(slot), JSON.stringify(s));
+    try { storage.setItem(saveSlotKey(slot), JSON.stringify(s)); } catch (e) { /* 保存できない環境ではスロットセーブなしで続行 */ }
   }
   function loadRunFromSlot(storage, data, slot) {
     const raw = storage.getItem(saveSlotKey(slot));
@@ -807,8 +808,16 @@
   }
   function parseRunSave(data, s) {
     const run = createRun(data);
-    run.funds = s.funds || 0; run.cleared = s.cleared || 0;
-    for (const pid of Object.keys(run.pilots)) if (s.pilots && s.pilots[pid]) run.pilots[pid] = s.pilots[pid];
+    run.funds = (typeof s.funds === "number" && isFinite(s.funds)) ? Math.max(0, Math.floor(s.funds)) : 0;
+    run.cleared = (typeof s.cleared === "number" && isFinite(s.cleared)) ? Math.max(0, Math.floor(s.cleared)) : 0;
+    for (const pid of Object.keys(run.pilots)) {
+      const sp = s.pilots && s.pilots[pid];
+      if (sp && typeof sp === "object") {
+        const g = run.pilots[pid];
+        for (const k of ["level", "exp", "kills", "hp", "atk", "aim", "eva"]) if (typeof sp[k] === "number" && isFinite(sp[k])) g[k] = sp[k];
+        g.level = Math.max(1, Math.floor(g.level)); // 型崩れした育成記録は初期値に落とす（NaN のまま配線しない）
+      }
+    }
     for (const uid of Object.keys(run.mods)) {
       if (s.mods && s.mods[uid]) run.mods[uid] = normalizeMods(s.mods[uid]); // 旧形式 {kaizou:0} も5トラックに正規化
       if (s.parts && s.parts[uid]) {
@@ -817,8 +826,9 @@
         run.parts[uid] = arr;
       }
     }
-    for (const pid of Object.keys(run.hoshiLearned)) if (s.hoshiLearned && s.hoshiLearned[pid]) run.hoshiLearned[pid] = s.hoshiLearned[pid];
-    run.partStock = (s.partStock && typeof s.partStock === "object") ? s.partStock : {}; // 旧セーブ（partStockなし）は空で初期化
+    for (const pid of Object.keys(run.hoshiLearned)) if (s.hoshiLearned && Array.isArray(s.hoshiLearned[pid])) run.hoshiLearned[pid] = s.hoshiLearned[pid].filter(c => typeof c === "string");
+    run.partStock = {}; // 旧セーブ（partStockなし）は空で初期化。値は数値だけを通す
+    if (s.partStock && typeof s.partStock === "object") for (const k of Object.keys(s.partStock)) if (typeof s.partStock[k] === "number" && isFinite(s.partStock[k])) run.partStock[k] = Math.max(0, Math.floor(s.partStock[k]));
     run.route = (s.route === "A" || s.route === "B") ? s.route : null; // 旧セーブ（routeなし）は未選択
     run.gameCleared = !!s.gameCleared; // 旧セーブ（第24面実装前）は未クリア扱い
     run.coreChoice = (s.coreChoice === "stop" || s.coreChoice === "destroy") ? s.coreChoice : null;
