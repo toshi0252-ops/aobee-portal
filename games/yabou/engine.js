@@ -20,12 +20,12 @@ const V=root.YabouUnrest||(typeof require==='function'?require('./unrest.js'):nu
 const N=root.YabouIndependence||(typeof require==='function'?require('./independence.js'):null);
 const T=root.YabouDialogue||(typeof require==='function'?require('./dialogue.js'):null);
 const clone=x=>JSON.parse(JSON.stringify(x));
-const types=['cultivate','commerce','fortify','recruit','search','hire','reward','poach','scheme','counterplot','mediate','buygrain','sellgrain','development','supply'];
+const types=['cultivate','commerce','fortify','recruit','search','hire','enlist','reward','poach','scheme','counterplot','mediate','buygrain','sellgrain','development','supply'];
 const supplyAmounts=Object.freeze([100,300,500]);
 const adjacent=(map,from,to)=>map.roads.some(road=>(road.fromCastleId===from&&road.toCastleId===to)||(road.fromCastleId===to&&road.toCastleId===from));
 const developmentPolicies=Object.freeze({balanced:'均衡',cultivate:'農業重視',commerce:'商業重視',fortify:'城防重視'});
 const developmentStats={cultivate:'farm',commerce:'commerce',fortify:'defense'};
-const labels={supply:'兵糧輸送',development:'発展方針の変更',buygrain:'兵糧買入',sellgrain:'兵糧売却',cultivate:'開墾',commerce:'商業振興',fortify:'城防整備',recruit:'徴兵',search:'武将探索',hire:'登用交渉',reward:'家臣への褒賞',poach:'他家の引き抜き',scheme:'離間・流言',counterplot:'工作の対処',mediate:'内紛の仲裁'};
+const labels={supply:'兵糧輸送',development:'発展方針の変更',buygrain:'兵糧買入',sellgrain:'兵糧売却',cultivate:'開墾',commerce:'商業振興',fortify:'城防整備',recruit:'徴兵',search:'武将探索',hire:'登用交渉',enlist:'捕虜登用',reward:'家臣への褒賞',poach:'他家の引き抜き',scheme:'離間・流言',counterplot:'工作の対処',mediate:'内紛の仲裁'};
 const fail=m=>{throw new Error(m)};
 function validateMaster(m){
  const errors=[];if(m.mapId!==undefined&&m.mapId!=='expanded18-v1')errors.push('マップ識別');
@@ -72,6 +72,7 @@ function canIssueCommand(s,q,rules){
  if(q.type==='mediate'){const error=V.can(s,q);if(error)return error;}
  if(['scheme','counterplot'].includes(q.type)){const error=I.can(s,q);if(error)return error;}
  if(q.type==='poach'){const error=A.canPoach(s,q);if(error)return error;}
+ if(q.type==='enlist'){const t=s.officers.find(t=>t.id===q.targetId);if(!t||t.status!=='prisoner'||t.captorFactionId!==q.factionId)return '自家の捕虜を選んでください';if(t.factionId===q.factionId)return '自家の武将です';if(t.locationCastleId!==q.castleId)return '捕虜のいる城で交渉してください';if(t.role==='大名'&&W.aliveFaction(s,t.factionId))return '主家が存続する大名は登用できません';if(s.commands.some(x=>x.type==='enlist'&&x.targetId===t.id))return '交渉予約済みです';if(!Number.isInteger(q.offer)||q.offer<0||q.offer>300)return '待遇金は0〜300です';}
  if(q.type==='hire'&&A.cooldown(s,q.targetId))return '仕官先を変えた直後です。あと'+A.cooldown(s,q.targetId)+'か月待ってください';
  if(q.type==='reward'){const error=L.canReward(s,q);if(error)return error;}
  if(W.usedOfficers(s).includes(o.id)||[...s.commands,...s.diplomacyCommands].some(x=>x.officerId===o.id))return '担当武将は今月の任務を予約済みです';
@@ -90,7 +91,7 @@ function commandRule(q,rules,castle){
   const base=rules.commands[q.type],stat=developmentStats[q.type];
   return {...base,delta:{...base.delta,[stat]:base.delta[stat]+(castle.developmentPolicy===q.type?3:-2)}};
  }
- if(['buygrain','sellgrain'].includes(q.type)){const base=rules.commands[q.type];return {cost:Object.fromEntries(Object.entries(base.cost).map(([k,v])=>[k,v*q.lots])),delta:Object.fromEntries(Object.entries(base.delta).map(([k,v])=>[k,v*q.lots]))};}if(q.type==='mediate')return {cost:{gold:100},delta:{}};if(['scheme','counterplot'].includes(q.type))return {cost:{gold:q.type==='scheme'?(q.kind==='insider'?300:150):100},delta:{}};return q.type==='search'?{cost:{gold:{careful:100,normal:250,large:500}[q.mode]},delta:{}}:['hire','reward','poach'].includes(q.type)?{cost:{gold:q.offer},delta:{}}:rules.commands[q.type];}
+ if(['buygrain','sellgrain'].includes(q.type)){const base=rules.commands[q.type];return {cost:Object.fromEntries(Object.entries(base.cost).map(([k,v])=>[k,v*q.lots])),delta:Object.fromEntries(Object.entries(base.delta).map(([k,v])=>[k,v*q.lots]))};}if(q.type==='mediate')return {cost:{gold:100},delta:{}};if(['scheme','counterplot'].includes(q.type))return {cost:{gold:q.type==='scheme'?(q.kind==='insider'?300:150):100},delta:{}};return q.type==='search'?{cost:{gold:{careful:100,normal:250,large:500}[q.mode]},delta:{}}:['hire','enlist','reward','poach'].includes(q.type)?{cost:{gold:q.offer},delta:{}}:rules.commands[q.type];}
 function queueCommand(s,q,rules){const error=canIssueCommand(s,q,rules);if(error)fail(error);const n=clone(s);n.commands.push(clone(q));return n;}
 function validateState(s,m,rules){
  H.validate(s);
@@ -106,7 +107,7 @@ function validateState(s,m,rules){
  for(const c of s.castles){if(!fs.includes(c.ownerFactionId))fail('城所属が不正です');if(c.developmentPolicy!==undefined&&(c.ownerFactionId!==s.playerFactionId||!Object.hasOwn(developmentStats,c.developmentPolicy)))fail('城の発展方針が不正です');for(const k of ['gold','food','troops','farm','commerce','defense','publicOrder'])if(!Number.isSafeInteger(c[k])||c[k]<0||(['farm','commerce','defense','publicOrder'].includes(k)&&c[k]>100))fail('資源が不正です');const original=m.castles.find(x=>x.id===c.id);if(c.x!==original.x||c.y!==original.y)fail('座標が不正です');}
  for(const o of s.officers){
  const valid=o.status==='active'?fs.includes(o.factionId)&&s.castles.some(c=>c.id===o.locationCastleId&&c.ownerFactionId===o.factionId):o.status==='prisoner'?fs.includes(o.factionId)&&fs.includes(o.captorFactionId)&&s.castles.some(c=>c.id===o.locationCastleId&&c.ownerFactionId===o.captorFactionId):o.status==='ronin'?o.factionId===null&&o.locationCastleId===null:false;
- if(!valid||!Number.isInteger(o.loyalty)||o.loyalty<0||o.loyalty>100)fail('武将配置が不正です');if(JSON.stringify(o.stats)!==JSON.stringify(m.officers.find(x=>x.id===o.id).stats))fail('能力値が不正です');}
+ if(!valid||!Number.isInteger(o.loyalty)||o.loyalty<0||o.loyalty>100)fail('武将配置が不正です');if(o.capturedTurn!==undefined&&(!Number.isSafeInteger(o.capturedTurn)||o.capturedTurn<1||o.capturedTurn>s.turn))fail('武将配置が不正です');if(JSON.stringify(o.stats)!==JSON.stringify(m.officers.find(x=>x.id===o.id).stats))fail('能力値が不正です');}
  for(const k of ['commands','reports','annualReports','aiLog'])if(!Array.isArray(s[k]))fail('履歴が不正です');
  for(const report of [...s.reports,...s.annualReports.flatMap(a=>{if(!Number.isInteger(a.year)||a.year<1||!Array.isArray(a.reports)||a.reports.length!==12)fail('年次報告が不正です');return a.reports;})]){
  if(!Number.isInteger(report.turn)||report.turn<1||report.turn>=s.turn||report.year!==Math.floor((report.turn-1)/12)+1||report.month!==(report.turn-1)%12+1||!Array.isArray(report.entries)||report.entries.length!==m.castles.length||new Set(report.entries.map(x=>x.castleId)).size!==m.castles.length||!Array.isArray(report.commands))fail('月末報告が不正です');
@@ -133,7 +134,7 @@ function planAI(s,rules){
  for(const f of [...s.factions].sort((a,b)=>a.id.localeCompare(b.id))){if(f.id===s.playerFactionId||!W.aliveFaction(s,f.id))continue;
   for(const c of s.castles.filter(c=>c.ownerFactionId===f.id).sort((a,b)=>a.id.localeCompare(b.id))){
    for(const o of s.officers.filter(o=>o.locationCastleId===c.id&&o.status==='active'&&o.factionId===f.id).sort((a,b)=>b.stats.politics-a.stats.politics||a.id.localeCompare(b.id))){
-    const candidates=types.filter(t=>!['supply','development','buygrain','sellgrain','search','hire','reward','poach','scheme','counterplot','mediate'].includes(t)).map(type=>{let score=0,reason='';
+    const candidates=types.filter(t=>!['supply','development','buygrain','sellgrain','search','hire','enlist','reward','poach','scheme','counterplot','mediate'].includes(t)).map(type=>{let score=0,reason='';
      if(type==='cultivate'){score=45-c.farm*.3+(c.food/Math.max(1,Math.ceil(c.troops/100))<3?100:0)+(f.trait==='agriculture'?15:0);reason='備蓄と秋収穫を確保';}
      if(type==='commerce'){score=55-c.commerce*.35+(f.trait==='commerce'?15:0);reason='継続収入を増やす';}
      if(type==='fortify'){score=18-c.defense*.1;reason='城防を整備';}
@@ -170,11 +171,12 @@ function finishMonth(tx,m,rules){
 function advanceMonth(state,m,rules){const tx=beginMonth(state,m,rules);let b;while((b=nextBattle(tx)))W.settle(tx,B.auto(b));return finishMonth(tx,m,rules);}
 function resolvePersonnel(s,report){
  const p=s.personnel;report.personnel=[];
- for(const q of s.commands.filter(q=>['search','hire','reward'].includes(q.type))){const o=s.officers.find(x=>x.id===q.officerId),talkContext=['hire','reward'].includes(q.type)?T.context(s,q):null;let text,scene;
+ for(const q of s.commands.filter(q=>['search','hire','enlist','reward'].includes(q.type))){const o=s.officers.find(x=>x.id===q.officerId),talkContext=['hire','enlist','reward'].includes(q.type)?T.context(s,q):null;let text,scene;
  if(q.type==='reward'){text=L.reward(s,q);A.reward(s,q.targetId);scene='rewardReceived';}
  else if(q.type==='search'){const candidates=s.officers.filter(t=>t.status==='ronin'&&t.placement!=='locked'&&(!t.regionCastleId||t.regionCastleId===q.castleId||t.placement==='wanderer')&&!(p.known[q.factionId]||[]).includes(t.id));const t=candidates[Math.floor(random(s)*candidates.length)];const rate=t?Math.max(5,Math.min(90,35+(o.stats.intellect-50)*.3+({careful:-15,normal:0,large:20}[q.mode])-(t.concealment||0))):0;if(t&&random(s)*100<rate){(p.known[q.factionId]??=[]).push(t.id);text=t.name+'を発見。登用は別の月に交渉できます。';}else text='探索したが人材は見つからなかった。';
+ }else if(q.type==='enlist'){const t=s.officers.find(x=>x.id===q.targetId),key=q.factionId+':'+q.targetId;const past=p.attempts[key]||0;p.attempts[key]=past+1;if(t.status!=='prisoner'||t.captorFactionId!==q.factionId){text='交渉相手はすでに捕虜ではない。';}else if(t.role==='大名'&&W.aliveFaction(s,t.factionId)){text='主家が存続する大名は登用できない。';}else{const rate=W.prisonerChance(s,q);if(random(s)*100<rate){t.status='active';t.factionId=q.factionId;t.locationCastleId=q.castleId;t.loyalty=60;delete t.captorFactionId;delete t.capturedTurn;if(t.role==='大名')t.role='家臣';A.joined(s,t.id);L.addBond(s,o.id,t.id,5);text=t.name+'を登用した。';scene='hireAccepted';}else{text=t.name+'は登用を断った。再交渉できます。';scene='hireRefused';}if(past)text+='（再交渉）';}
  }else{const t=s.officers.find(x=>x.id===q.targetId),key=q.factionId+':'+q.targetId;const past=p.attempts[key]||0;p.attempts[key]=past+1;if(t.status!=='ronin'){text='交渉相手はすでに仕官している。';}else{const rate=Math.max(5,Math.min(90,25+o.stats.charisma*.25+o.stats.politics*.15+q.offer/15+X.hireBonus(s,q.factionId,t.id)-(t.duty||50)*.15+(t.ambition||50)*.05-Math.abs((o.affinity||50)-(t.affinity||50))*.15));if(random(s)*100<rate){t.status='active';t.factionId=q.factionId;t.locationCastleId=q.castleId;t.loyalty=70;A.joined(s,t.id);L.addBond(s,o.id,t.id,5);text=t.name+'を登用した。';scene='hireAccepted';}else{text=t.name+'は登用を断った。再交渉できます。';scene='hireRefused';}if(past)text+='（再交渉）';}}
- if(scene)T.record(s,q,scene,talkContext);const entry={turn:s.turn,factionId:q.factionId,castleId:q.castleId,text};p.log.push(entry);report.personnel.push(entry);
+ if(scene)T.record(s,q.type==='enlist'?{...q,type:'hire'}:q,scene,talkContext);const entry={turn:s.turn,factionId:q.factionId,castleId:q.castleId,text};p.log.push(entry);report.personnel.push(entry);
  }p.log=p.log.slice(-200);
 }
 function migratePersonnel(s,m){if(s.personnel)return L.init(s);for(const o of m.officers.filter(o=>o.id.startsWith('N')))if(!s.officers.some(x=>x.id===o.id)){s.officers.push({...clone(o),factionId:null,status:'ronin',locationCastleId:null,loyalty:50});}s.personnel={known:{},attempts:{},log:[]};return L.init(s);}

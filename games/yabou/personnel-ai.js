@@ -15,6 +15,17 @@ function candidates(s,f,c,o,rules){
   const score=18+shortage*9+quality*.18+o.stats.charisma*.08+profile.hire-(war&&c.food<100?20:0);
   add('hire',score,'発見済みの浪人を交渉し、家臣不足と任務適性を補う',{targetId:t.id,offer});
  }
+ // PR-2: prisoner recruitment. A prisoner held at this castle can be negotiated with directly
+ // (no discovery step), so the score sits slightly above the ronin-hire candidate (+4 base).
+ // Leaders stay excluded while their home faction survives, mirroring engine.canIssueCommand.
+ for(const t of s.officers.filter(t=>t.status==='prisoner'&&t.captorFactionId===f.id&&t.locationCastleId===c.id)){
+  if(t.factionId===f.id)continue;
+  if(t.role==='大名'&&s.castles.some(x=>x.ownerFactionId===t.factionId))continue;
+  const quality=(t.stats.leadership+t.stats.valor+t.stats.intellect+t.stats.politics+t.stats.charisma)/5,offer=gold-reserve>=250?250:gold-reserve>=100?100:0;
+  if(gold<reserve)continue;
+  const score=22+shortage*9+quality*.18+o.stats.charisma*.08+profile.hire-(war&&c.food<100?20:0);
+  add('enlist',score,'捕虜の登用を交渉し、家臣不足と任務適性を補う',{targetId:t.id,offer});
+ }
  // One opportunity per faction every three months. Never seek a particular hidden ID.
  // PR-1 (2026-12-05): only seek when an undiscovered ronin can actually be found from this castle
  // (same eligibility as engine search resolution). Measured on current main, 54% (S01) / 65% (S07)
