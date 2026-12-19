@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>あおびー GRAND PRIX v4.7 ONLINE VS</title>
+<link rel="stylesheet" href="../assets/rocknroll-one-font.css?v=font1">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% 18%,#163a68 0,#0a1830 52%,#06111f 100%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:radial-gradient(circle at 50% 18%,#163a68 0,#0a1830 52%,#06111f 100%);color:#fff;font-family:"RocknRoll One",system-ui,sans-serif;overflow:hidden}
 #app{max-width:850px;height:100dvh;margin:auto;display:flex;flex-direction:column;justify-content:center;position:relative}
 #screen{width:100%;aspect-ratio:4/3;max-height:calc(100dvh - 124px);object-fit:contain;background:#78c8ef;image-rendering:pixelated;border-radius:14px;box-shadow:0 10px 28px #02081799,0 0 0 1px #9fdcff44}
 
@@ -1189,7 +1190,7 @@ function drawBox(c, x, y, s, t, seed) {
   const w = s * (0.58 + 0.36 * Math.abs(Math.cos(t * 2 + seed))), h = s * 0.92;
   c.fillStyle = '#ffc72f'; rr(c, -w / 2, -h / 2, w, h, s * 0.14); c.fill();
   c.strokeStyle = '#fff5b0'; c.lineWidth = Math.max(1, s * 0.09); c.stroke();
-  c.fillStyle = '#8d5000'; c.font = `bold ${Math.max(7, s * 0.72)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, s * 0.03);
+  c.fillStyle = '#8d5000'; c.font = `bold ${Math.max(7, s * 0.72)}px "RocknRoll One",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, s * 0.03);
   c.restore(); c.textAlign = 'start'; c.textBaseline = 'alphabetic';
 }
 function drawBanana(c, x, y, s) {
@@ -1271,7 +1272,7 @@ function drawRenaMascot(c, variant = null) {
   rr(c, -12, -12, 24, 8, 4); c.fill();
   c.fillStyle = variant.backMark || 'rgba(255,255,255,.9)'; c.beginPath(); c.moveTo(0, -1); c.lineTo(8, 7); c.lineTo(0, 16); c.lineTo(-8, 7); c.closePath(); c.fill();
   c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.arc(0, -31, 7, 0, Math.PI * 2); c.fill();
-  c.fillStyle = variant.color || '#233449'; c.font = 'bold 8px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(variant.badge || '?', 0, -30.5);
+  c.fillStyle = variant.color || '#233449'; c.font = 'bold 8px "RocknRoll One",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(variant.badge || '?', 0, -30.5);
   c.textAlign = 'start'; c.textBaseline = 'alphabetic';
   if (variant.evil) {
     c.strokeStyle = variant.accent || '#ff4d78'; c.lineWidth = 2; c.beginPath(); c.moveTo(-10, -60); c.lineTo(-4, -67); c.lineTo(0, -61); c.lineTo(4, -67); c.lineTo(10, -60); c.stroke();
@@ -1357,7 +1358,7 @@ function drawSprites() {
     else if (s.kind === 'bolt') drawBolt(g, s.x, s.y, size);
     else if (s.kind === 'marker') drawMarker(g, s.x, s.y, size, s.ref);
     else if (s.kind === 'curveGuide') GPCurveGuides.draw(g, s.x, s.y, size, s.ref);
-    else if (s.kind === 'spark') { g.fillStyle = '#fff2a0'; g.font = `bold ${Math.max(8, size)}px sans-serif`; g.fillText('✦', s.x - size / 2, s.y - size); }
+    else if (s.kind === 'spark') { g.fillStyle = '#fff2a0'; g.font = `bold ${Math.max(8, size)}px "RocknRoll One",sans-serif`; g.fillText('✦', s.x - size / 2, s.y - size); }
     else if (s.kind === 'ghost') { g.globalAlpha = 0.45; shadow(g, s.x, s.y, size * 1.2); drawRival(g, s.x, s.y, size * 1.15, { color: '#17cfff', seed: 0 }); g.globalAlpha = 1; }
     else if (s.kind === 'vsOpponent') {
       const sz = Math.min(64, size * 1.18), st = s.ref.state; shadow(g, s.x, s.y, sz * .9);
@@ -1389,8 +1390,8 @@ function drawFall() {
     g.globalAlpha = 1;
   }
   const label = water ? '🌊 ドボーン！' : '⭐ 宇宙へ落下！';
-  g.textAlign = 'center'; g.font = 'bold 20px sans-serif'; g.lineWidth = 3; g.strokeStyle = '#163252'; g.strokeText(label, 160, 65); g.fillStyle = '#fff'; g.fillText(label, 160, 65);
-  g.font = 'bold 11px sans-serif'; g.fillText('コースへ復帰中…', 160, 82); g.textAlign = 'start'; g.restore();
+  g.textAlign = 'center'; g.font = 'bold 20px "RocknRoll One",sans-serif'; g.lineWidth = 3; g.strokeStyle = '#163252'; g.strokeText(label, 160, 65); g.fillStyle = '#fff'; g.fillText(label, 160, 65);
+  g.font = 'bold 11px "RocknRoll One",sans-serif'; g.fillText('コースへ復帰中…', 160, 82); g.textAlign = 'start'; g.restore();
 }
 
 function drawSelfKart(slot) {
@@ -1411,17 +1412,17 @@ function renderSceneCore(slot, keyState) {
   g.globalAlpha=1;
   if (v > 135) { g.globalAlpha=Math.min(.56,(v-135)/185); g.strokeStyle='#e9f8ff'; g.lineWidth=1; for(let i=0;i<9;i++){const x=(i*71+Math.floor(t*75))%320,y=115+(i*37+Math.floor(t*160))%115;g.beginPath();g.moveTo(x,y);g.lineTo(160+(x-160)*1.16,y+17);g.stroke();} g.globalAlpha=1; }
   if (R.boost > 0) { g.fillStyle='#fff6a8'; for(let i=0;i<9;i++) g.fillRect((i*37+t*150)%320,232-(i%4)*17,2+(i%2),12+(i%3)*4); }
-  if (keyState.drift && R.driftStage > 0) { g.font='bold 12px system-ui'; g.fillStyle=DRIFT_STAGES[R.driftStage-1].color; g.fillText(['DRIFT!','DRIFT!!','DRIFT!!!'][R.driftStage-1],134,157); }
+  if (keyState.drift && R.driftStage > 0) { g.font='bold 12px "RocknRoll One",system-ui'; g.fillStyle=DRIFT_STAGES[R.driftStage-1].color; g.fillText(['DRIFT!','DRIFT!!','DRIFT!!!'][R.driftStage-1],134,157); }
   g.globalAlpha=1;
 }
 function drawVsHud(slot, y, state) {
   const r=state.R, c=state.car, p1=slot===1;
   ctx.save(); ctx.fillStyle=p1?'rgba(5,45,75,.86)':'rgba(49,20,55,.88)'; ctx.fillRect(0,y,320,28);
-  ctx.font='900 12px system-ui'; ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(p1?'P1 あおびー':'P2 わるびー',7,y+18);
+  ctx.font='900 12px "RocknRoll One",system-ui'; ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(p1?'P1 あおびー':'P2 わるびー',7,y+18);
   ctx.textAlign='center'; ctx.fillStyle=r.rank===1?'#ffe36e':'#d7e8f5'; ctx.fillText(r.rank===1?'1st':'2nd',160,y+18);
   ctx.textAlign='right'; ctx.fillStyle='#fff'; ctx.fillText(`${Math.min(LAPS,r.completed+1)}/${LAPS}  ${Math.round(c.v*1.1)}km/h`,313,y+18);
-  ctx.fillStyle='rgba(5,18,34,.78)'; ctx.fillRect(5,y+31,112,22); ctx.textAlign='left'; ctx.font='800 10px system-ui'; ctx.fillStyle='#fff'; ctx.fillText(r.heldItem?ITEM_NAMES[r.heldItem]:'ITEM なし',11,y+46);
-  if (r.boost>0) { ctx.textAlign='center'; ctx.font='900 14px system-ui'; ctx.fillStyle='#ffe55b'; ctx.fillText('BOOST!',160,y+55); }
+  ctx.fillStyle='rgba(5,18,34,.78)'; ctx.fillRect(5,y+31,112,22); ctx.textAlign='left'; ctx.font='800 10px "RocknRoll One",system-ui'; ctx.fillStyle='#fff'; ctx.fillText(r.heldItem?ITEM_NAMES[r.heldItem]:'ITEM なし',11,y+46);
+  if (r.boost>0) { ctx.textAlign='center'; ctx.font='900 14px "RocknRoll One",system-ui'; ctx.fillStyle='#ffe55b'; ctx.fillText('BOOST!',160,y+55); }
   if (r.hitFlash>0) { ctx.fillStyle=`rgba(255,70,70,${Math.min(.3,r.hitFlash)})`; ctx.fillRect(0,y,320,240); }
   ctx.strokeStyle=p1?'#50cfff':'#ff5b82'; ctx.lineWidth=2; ctx.strokeRect(1,y+1,318,238); ctx.restore();
 }
@@ -1429,7 +1430,7 @@ function renderVs() {
   ctx.clearRect(0,0,320,480); activePlayerSlot=1; renderSceneCore(1,keys); ctx.save(); ctx.translate((Math.random()-.5)*R.shake,(Math.random()-.5)*R.shake); ctx.drawImage(off,0,0); ctx.restore(); drawVsHud(1,0,P1);
   withPlayer(P2, keys2, 2, () => { renderSceneCore(2,keys2); ctx.save(); ctx.translate((Math.random()-.5)*R.shake,240+(Math.random()-.5)*R.shake); ctx.drawImage(off,0,0); ctx.restore(); drawVsHud(2,240,P2); });
   ctx.fillStyle='#eaf7ff'; ctx.fillRect(0,238,320,4);
-  if (countdown>0) { const digit=countdown>2.6?'3':countdown>1.6?'2':countdown>.6?'1':'GO!'; ctx.save(); ctx.textAlign='center'; ctx.font='1000 50px system-ui'; ctx.lineWidth=7; ctx.strokeStyle='#12263f'; ctx.fillStyle=digit==='GO!'?'#ffe55b':'#fff'; for(const yy of [138,378]){ctx.strokeText(digit,160,yy);ctx.fillText(digit,160,yy);} ctx.restore(); }
+  if (countdown>0) { const digit=countdown>2.6?'3':countdown>1.6?'2':countdown>.6?'1':'GO!'; ctx.save(); ctx.textAlign='center'; ctx.font='1000 50px "RocknRoll One",system-ui'; ctx.lineWidth=7; ctx.strokeStyle='#12263f'; ctx.fillStyle=digit==='GO!'?'#ffe55b':'#fff'; for(const yy of [138,378]){ctx.strokeText(digit,160,yy);ctx.fillText(digit,160,yy);} ctx.restore(); }
 }
 
 function render() {
@@ -1459,8 +1460,8 @@ function render() {
     g.fillRect(126, 222, 12, 14); g.fillRect(182, 222, 12, 14); g.globalAlpha = 1;
   }
   if (keys.drift && R.driftStage > 0) {
-    g.font = 'bold 12px system-ui'; g.fillStyle = DRIFT_STAGES[R.driftStage - 1].color; g.fillText(['DRIFT!', 'DRIFT!!', 'DRIFT!!!'][R.driftStage - 1], 134, 157);
-  } else if (keys.drift && R.driftCharge > 0.25) { g.font = 'bold 12px system-ui'; g.fillStyle = '#fff6b4'; g.fillText('DRIFT!', 134, 157); }
+    g.font = 'bold 12px "RocknRoll One",system-ui'; g.fillStyle = DRIFT_STAGES[R.driftStage - 1].color; g.fillText(['DRIFT!', 'DRIFT!!', 'DRIFT!!!'][R.driftStage - 1], 134, 157);
+  } else if (keys.drift && R.driftCharge > 0.25) { g.font = 'bold 12px "RocknRoll One",system-ui'; g.fillStyle = '#fff6b4'; g.fillText('DRIFT!', 134, 157); }
 
   // 内部画面を拡大して転送
   ctx.save(); ctx.translate((Math.random() - 0.5) * R.shake, (Math.random() - 0.5) * R.shake); ctx.drawImage(off, 0, 0, 640, 480); ctx.restore();
@@ -1486,7 +1487,7 @@ function drawSpeedometer() {
   ctx.strokeStyle = '#a9dfff'; ctx.lineWidth = 2; ctx.stroke();
   for (let i = 0; i <= 8; i++) { const a = Math.PI * .78 + i / 8 * Math.PI * 1.44; const x1 = Math.cos(a) * 29, y1 = Math.sin(a) * 29, x2 = Math.cos(a) * 36, y2 = Math.sin(a) * 36; ctx.strokeStyle = i > 6 ? '#ffd55d' : '#85dfff'; ctx.lineWidth = i % 2 ? 1 : 2; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
   const ang = Math.PI * .78 + n * Math.PI * 1.44; ctx.strokeStyle = R.boost > 0 ? '#ffe45b' : '#ff7187'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(ang)*30,Math.sin(ang)*30); ctx.stroke();
-  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(0,0,4,0,Math.PI*2); ctx.fill(); ctx.textAlign='center'; ctx.font='900 15px system-ui'; ctx.fillText(kmh,0,14); ctx.font='700 8px system-ui'; ctx.fillStyle='#bde8ff'; ctx.fillText('km/h',0,25); ctx.restore();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(0,0,4,0,Math.PI*2); ctx.fill(); ctx.textAlign='center'; ctx.font='900 15px "RocknRoll One",system-ui'; ctx.fillText(kmh,0,14); ctx.font='700 8px "RocknRoll One",system-ui'; ctx.fillStyle='#bde8ff'; ctx.fillText('km/h',0,25); ctx.restore();
 }
 
 function drawOverlay() {
@@ -1496,7 +1497,7 @@ function drawOverlay() {
   for (const r of rivals) { const q = interp(r.s); ctx.beginPath(); ctx.arc(mx(q), my(q), 4, 0, Math.PI * 2); ctx.fillStyle = r.color; ctx.fill(); }
   ctx.beginPath(); ctx.arc(clamp(mx(car), 474, 620), clamp(my(car), 56, 183), 5.5, 0, Math.PI * 2); ctx.fillStyle = '#17cfff'; ctx.fill(); ctx.strokeStyle = '#07182b'; ctx.lineWidth = 2; ctx.stroke();
 
-  ctx.fillStyle = '#132c4bd9'; ctx.fillRect(12, 45, 185, 35); ctx.font = 'bold 17px system-ui'; ctx.fillStyle = '#fff'; ctx.textAlign = 'start';
+  ctx.fillStyle = '#132c4bd9'; ctx.fillRect(12, 45, 185, 35); ctx.font = 'bold 17px "RocknRoll One",system-ui'; ctx.fillStyle = '#fff'; ctx.textAlign = 'start';
   ctx.fillText(practiceActive ? (R.ghost && settings.ghost ? '自己ベストゴースト' : '練習走行') : (R.heldItem ? ITEM_NAMES[R.heldItem] : 'ITEM なし'), 22, 69);
   if (R.hitFlash > 0) { ctx.fillStyle = `rgba(255,85,75,${R.hitFlash * 0.65})`; ctx.fillRect(0, 0, 640, 480); }
   drawSpeedometer();
@@ -1505,11 +1506,11 @@ function drawOverlay() {
   const boardReadable = sprites.some(s => s.kind === 'curveGuide' && s.k >= 0.37 && s.x > 22 && s.x < 298);
   if (!boardReadable && running && countdown <= 0 && car.v > 85 && turn.strength > 0.22) {
     const strong = turn.strength > 0.55, txt = turn.dir > 0 ? 'CURVE  ››' : '‹‹  CURVE';
-    ctx.save(); ctx.globalAlpha = strong ? .9 : .64; ctx.fillStyle = '#061b32cc'; rr(ctx, 224, 80, 192, 34, 12); ctx.fill(); ctx.strokeStyle = strong ? '#ffd75a' : '#91ddff'; ctx.lineWidth = 2; ctx.stroke(); ctx.font = '900 16px system-ui'; ctx.textAlign='center'; ctx.fillStyle = strong ? '#ffe780' : '#ccefff'; ctx.fillText(txt, 320, 103); ctx.restore();
+    ctx.save(); ctx.globalAlpha = strong ? .9 : .64; ctx.fillStyle = '#061b32cc'; rr(ctx, 224, 80, 192, 34, 12); ctx.fill(); ctx.strokeStyle = strong ? '#ffd75a' : '#91ddff'; ctx.lineWidth = 2; ctx.stroke(); ctx.font = '900 16px "RocknRoll One",system-ui'; ctx.textAlign='center'; ctx.fillStyle = strong ? '#ffe780' : '#ccefff'; ctx.fillText(txt, 320, 103); ctx.restore();
   }
 
   const strokeText = (txt, x, y, size, fill, lw = 5) => {
-    ctx.save(); ctx.textAlign = 'center'; ctx.font = `bold ${size}px system-ui`; ctx.lineWidth = lw; ctx.strokeStyle = '#15263b'; ctx.fillStyle = fill; ctx.strokeText(txt, x, y); ctx.fillText(txt, x, y); ctx.restore();
+    ctx.save(); ctx.textAlign = 'center'; ctx.font = `bold ${size}px "RocknRoll One",system-ui`; ctx.lineWidth = lw; ctx.strokeStyle = '#15263b'; ctx.fillStyle = fill; ctx.strokeText(txt, x, y); ctx.fillText(txt, x, y); ctx.restore();
   };
   if (R.boost > 0) strokeText('BOOST!', 320, 142, 21, '#ffe55b');
   if (R.rankNotice > 0) strokeText(R.rankText, 320, 205, 24, R.rankText === 'OVERTAKE!' ? '#ffe55b' : '#ff9a9a');
@@ -1526,10 +1527,10 @@ function drawOverlay() {
   }
 
   if (countdown > 0 || gridFlash > 0) {
-    ctx.save(); ctx.globalAlpha = countdown > 0 ? 1 : Math.min(1, gridFlash * 2); ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui'; ctx.lineWidth = 3; ctx.strokeStyle = '#1c3047'; ctx.fillStyle = '#fff';
+    ctx.save(); ctx.globalAlpha = countdown > 0 ? 1 : Math.min(1, gridFlash * 2); ctx.textAlign = 'center'; ctx.font = 'bold 13px "RocknRoll One",system-ui'; ctx.lineWidth = 3; ctx.strokeStyle = '#1c3047'; ctx.fillStyle = '#fff';
     ctx.strokeText('START GRID · 4 RACERS', 240, 126); ctx.fillText('START GRID · 4 RACERS', 240, 126);
     if (gridFlash > 0 && gridLaunches.length) {
-      ctx.font = 'bold 12px system-ui';
+      ctx.font = 'bold 12px "RocknRoll One",system-ui';
       const labels = gridLaunches.map((st, i) => (rivals[i]?.name || GP_NAMES[i + 1]) + ': ' + (st === 'rocket' ? '🚀' : st === 'slip' ? '💨' : 'GO')).join(' / ');
       ctx.strokeText(labels, 240, 146); ctx.fillText(labels, 240, 146);
     }
@@ -1546,11 +1547,11 @@ function drawOverlay() {
   if (countdown > 0) {
     const digit = countdown > 2.6 ? '3' : countdown > 1.6 ? '2' : countdown > 0.6 ? '1' : 'GO!';
     strokeText(digit, 240, 245, 90, digit === 'GO!' ? '#ffe65a' : '#fff', 10);
-    ctx.save(); ctx.font = 'bold 15px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+    ctx.save(); ctx.font = 'bold 15px "RocknRoll One",system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
     ctx.fillText('1 と GO の間でアクセルを押そう！', 240, 292); ctx.fillText('早押しはスリップ！', 240, 316); ctx.restore();
   } else if (launch.notice > 0) strokeText(launch.result, 240, 100, 27, '#ffe65a');
 
-  ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'start'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#123'; ctx.lineWidth = 4;
+  ctx.font = 'bold 16px "RocknRoll One",system-ui'; ctx.textAlign = 'start'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#123'; ctx.lineWidth = 4;
   ctx.strokeText('GRAND PRIX  v4.7 ONLINE VS', 12, 457); ctx.fillText('GRAND PRIX  v4.7 ONLINE VS', 12, 457);
 }
 
