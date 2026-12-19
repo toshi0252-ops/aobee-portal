@@ -879,7 +879,7 @@ const Engine = (() => {
           const cy = (arr.reduce((s, e) => s + e.y, 0) / arr.length) * TILE + 16;
           const bob = Math.round(Math.sin(performance.now() / 350) * 2);
           const ly = atTop ? Math.max((ey + 1) * TILE + 10, topInset + 9) : ey * TILE - 12;
-          ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = 'bold 11px "Shippori Mincho", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           const w = ctx.measureText(arr[0].label).width + 14;
           const cx = Math.min(Math.max(cxRaw, w / 2 + 4), COLS * TILE - w / 2 - 4); // 左右端でも切れないようクランプ
           ctx.fillStyle = 'rgba(23,45,59,0.88)';
@@ -902,7 +902,7 @@ const Engine = (() => {
           const bob2 = Math.round(Math.sin(performance.now() / 350) * 2);
           ctx.fillStyle = 'rgba(23,45,59,0.88)';
           ctx.beginPath(); ctx.roundRect(bx - 11, by - 26 + bob2, 22, 20, 6); ctx.fill();
-          ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = 'bold 15px "Shippori Mincho", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillStyle = '#ffd21f'; ctx.fillText('！', bx, by - 15 + bob2);
           ctx.strokeStyle = 'rgba(255,210,31,0.75)'; ctx.lineWidth = 1.6;
           ctx.beginPath(); ctx.roundRect(bx - 15, by + 2, 30, 30, 6); ctx.stroke();
@@ -985,7 +985,7 @@ const Engine = (() => {
           groundShadow(ctx, a.x * TILE + 16, a.y * TILE + 31, a.kind === 'chicken' ? 20 : 27);
           if (!drawActorImage(a.kind, a.x * TILE + 16, a.y * TILE + 33, art.h)) drawAnimalFallback(a.kind, a.x * TILE + 16, a.y * TILE + 17, art.h);
           if (a.captured) { // 捕獲済みは星マークで固定表示を分かりやすく
-            ctx.fillStyle = '#ffd21f'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillStyle = '#ffd21f'; ctx.font = 'bold 11px "Shippori Mincho", sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('★', a.x * TILE + 16, a.y * TILE - art.h + 26);
           }
         }
