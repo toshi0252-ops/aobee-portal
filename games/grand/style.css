@@ -3,7 +3,7 @@ html, body { height: 100%; }
 body {
   background: #14202e;
   color: #fff;
-  font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-family: "Shippori Mincho", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
   display: flex; justify-content: center;
   overflow-x: hidden;
 }
@@ -37,7 +37,7 @@ canvas#game { width: 100%; height: 100%; display: block; }
   border-radius: 12px; border: 2px solid #5b82a6; box-shadow: 0 4px 14px rgba(0,0,0,.45);
   object-fit: cover;
 }
-.title-inner h1 { font-size: clamp(26px, 6vw, 44px); line-height: 1.25; color: #ffe066; text-shadow: 0 3px 0 #b8860b; letter-spacing: .04em; }
+.title-inner h1 { font-family: "Shippori Antique", "Shippori Mincho", serif; font-size: clamp(26px, 6vw, 44px); line-height: 1.25; color: #ffe066; text-shadow: 0 3px 0 #b8860b; letter-spacing: .04em; }
 .eyebrow { color: #8fd0ff; font-size: 12px; letter-spacing: .25em; margin-bottom: 8px; }
 .subtitle { margin: 10px 0 20px; color: #dfeffc; font-size: clamp(13px, 2.6vw, 17px); }
 .title-btns { display: flex; flex-direction: column; gap: 10px; align-items: center; }
@@ -65,7 +65,7 @@ canvas#game { width: 100%; height: 100%; display: block; }
 .zukan-records { font-size: 12.5px; line-height: 1.7; color: #dfeffc; }
 .panel { background: rgba(10,22,36,.65); border: 2px solid #5b82a6; border-radius: 12px; padding: 18px 20px; max-width: 560px; text-align: left; max-height: 100%; overflow-y: auto; }
 .clear-art { width: 100%; height: auto; border-radius: 10px; margin-bottom: 10px; display: block; }
-.panel h2 { text-align: center; color: #ffe066; margin-bottom: 12px; font-size: 22px; }
+.panel h2 { font-family: "Shippori Antique", "Shippori Mincho", serif; text-align: center; color: #ffe066; margin-bottom: 12px; font-size: 22px; }
 .panel ul { margin: 0 0 14px 20px; line-height: 1.75; font-size: 14px; }
 .panel .bigbtn { display: block; margin: 0 auto; }
 
