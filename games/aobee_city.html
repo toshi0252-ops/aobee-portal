@@ -4,6 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>AOBEE CITY v2.20.0</title>
+  <link rel="stylesheet" href="../assets/zenkaku-gothic-new-font.css?v=font1" />
   <style>
     * {
       box-sizing: border-box;
@@ -12,7 +13,7 @@
       margin: 0;
       background: #203542;
       color: white;
-      font: 14px system-ui;
+      font: 14px "Zen Kaku Gothic New", system-ui;
     }
     header,
     footer {
@@ -171,7 +172,7 @@
       place-items: center;
       overflow: hidden;
       color: #fff;
-      font-family: system-ui;
+      font-family: "Zen Kaku Gothic New", system-ui;
     }
     @keyframes cityQuake {
       0%,
@@ -1052,7 +1053,7 @@
   <script src="./city/isometric-sprites.js?v=levels2"></script>
   <script src="./city/city-life.js?v=city219"></script>
   <script src="./city/city-landmarks.js?v=city219"></script>
-  <script src="./city/isometric-view.js?v=levels1"></script>
+  <script src="./city/isometric-view.js?v=levels1-font1"></script>
   <script>
     const N = 64,
       $ = (id) => document.getElementById(id),
@@ -2122,7 +2123,7 @@
                 rect("#bc4748", 0.36, 0.41, 0.28, 0.14);
               } else {
                 g.fillStyle = "#fff3d1";
-                g.font = Math.max(8, s * 0.29) + "px sans-serif";
+                g.font = Math.max(8, s * 0.29) + "px 'Zen Kaku Gothic New',sans-serif";
                 g.textAlign = "center";
                 g.fillText(service[a.t][0], X + s * 0.5, Y + s * 0.53);
               }
@@ -2282,7 +2283,7 @@
         }
         if(dragStart&&dragEnd){
           g.fillStyle="#172c3b";g.fillRect(8,8,190,28);
-          g.fillStyle="#fff";g.font="14px sans-serif";g.textAlign="left";
+          g.fillStyle="#fff";g.font="14px 'Zen Kaku Gothic New',sans-serif";g.textAlign="left";
           g.fillText(plan.cells.length+"区画 / $"+(mode==="sandbox"?0:plan.price),16,27);
         }
       }
@@ -2872,7 +2873,7 @@
         }
       }
       p.fillStyle = "#ffffff";
-      p.font = "bold 16px sans-serif";
+      p.font = "bold 16px 'Zen Kaku Gothic New',sans-serif";
       p.textAlign = "center";
       p.fillText(t[3], w / 2, 265);
     }
@@ -3457,7 +3458,7 @@
       let vals = data.map((d) => d[k]),
         lo = Math.min(0, ...vals),
         hi = Math.max(lo + 1, ...vals);
-      p.font = "12px sans-serif";
+      p.font = "12px 'Zen Kaku Gothic New',sans-serif";
       for (let i = 0; i <= 4; i++) {
         let y = 16 + i * 44;
         p.strokeStyle = "#36556a";
