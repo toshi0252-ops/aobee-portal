@@ -11,7 +11,7 @@
 .rail-title .rt-scene{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-2}
 .rail-title .rt-showcase::before{content:"";position:absolute;inset:0;background:linear-gradient(#15142cbb 0%,#17142b48 42%,transparent 63%);pointer-events:none;z-index:-1}
 .rail-title .rt-wordmark{position:relative;z-index:2;margin:clamp(12px,2.7vh,24px) 8px 0;text-align:center;white-space:nowrap;text-shadow:0 3px 0 #432839,0 0 22px #231533}
-.rail-title h1{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.05;margin:0;color:#fff0c4;letter-spacing:.09em;font-size:clamp(37px,10vw,66px);font-weight:900}
+.rail-title h1{font-family:"Train One","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.05;margin:0;color:#fff0c4;letter-spacing:.09em;font-size:clamp(37px,10vw,66px);font-weight:900}
 .rail-title .rt-prefix{display:block;color:#ffc6df;font-family:system-ui,sans-serif;font-size:.46em;font-weight:870;letter-spacing:.26em;margin-bottom:4px}
 .rail-title .rt-en{margin:7px 0 0;color:#fbe4ad;font-weight:850;font-size:clamp(9px,2.55vw,13px);letter-spacing:.21em}
 .rail-title .rt-mascot{position:absolute;z-index:2;right:7%;bottom:10%;width:clamp(74px,30%,155px);height:auto;max-height:49%;object-fit:contain;filter:drop-shadow(0 4px 7px #181022) drop-shadow(0 0 1px #fff2cf)}
