@@ -122,7 +122,7 @@
     }
     if(q.dragLabel){
       c.fillStyle="#172c3b";c.fillRect(8,8,190,28);
-      c.fillStyle="#fff";c.font="14px sans-serif";c.textAlign="left";
+      c.fillStyle="#fff";c.font="14px 'Zen Kaku Gothic New',sans-serif";c.textAlign="left";
       c.fillText(q.dragLabel,16,27);
     }
     frameCount++;
