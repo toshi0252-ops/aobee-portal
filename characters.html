@@ -1,20 +1,72 @@
 <!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#8ecdf0">
-<meta name="description" content="AOBEE GAMESのキャラクター紹介。看板キャラクター「あおびー」とライバル「わるびー」の公式設定、見た目の特徴、性格、口癖、主演作品を紹介します。">
-<title>キャラクター紹介（あおびー／わるびー）｜あおびーポータル</title>
+<meta name="theme-color" content="#0e1d33">
+<meta name="description" content="あおびーとわるびーの公式プロフィール。謎の生物あおびー（全長約30cm、頭に直接星、歯車形の尻尾）と、ライバルわるびーの公式設定、性格、口癖、登場作品を紹介します。">
+<title>あおびー＆わるびー 公式プロフィール｜あおびーポータル</title>
 <link rel="icon" href="assets/characters/aobee-front-v1.png">
 <link rel="stylesheet" href="portal.css?v=redesign-c-20261201">
 <style>
-  .doc{max-width:760px;margin:0 auto;padding:8px 4px 24px;line-height:1.9;font-size:15px}
-  .doc h1{font-size:26px;margin:18px 0 6px;color:var(--navy)}
-  .doc h2{font-size:18px;margin:30px 0 6px;color:var(--navy);border-left:5px solid var(--gold);padding-left:10px}
-  .doc p{margin:6px 0}
-  .doc .date{color:var(--muted);font-size:13px}
-  .doc a{text-decoration:underline;color:#0d6fb8}
-  .doc .char-img{display:block;max-width:240px;height:auto;margin:10px 0}
-  .doc .char-cover{display:block;width:100%;max-width:420px;height:auto;border-radius:12px;margin:10px 0}
+  .prof{max-width:1080px;margin:0 auto}
+  /* ===== ヒーロー：夜空に大きな名前と公式絵を斜めに置く ===== */
+  .p-hero{position:relative;background:linear-gradient(155deg,#0e1d33 55%,#1a3153 82%,#274b7a);border-radius:0 0 38px 38px;overflow:hidden;padding:44px 34px 30px;color:#eaf6ff}
+  .p-hero::before{content:"★";position:absolute;top:14px;right:12%;font-size:22px;color:var(--gold2)}
+  .p-hero::after{content:"★";position:absolute;bottom:20px;left:44%;font-size:15px;color:#8ecdf0}
+  .p-kicker{font-size:12px;font-weight:900;letter-spacing:4px;color:var(--gold2);margin:0 0 8px}
+  .p-hero h1{font-size:clamp(44px,9vw,84px);line-height:1.02;margin:0;font-weight:900;color:#fff}
+  .p-hero h1 .amp{color:var(--gold);font-size:.55em;vertical-align:.35em;margin:0 .08em}
+  .p-hero h1 .waru{color:#ff7ac0}
+  .p-lead{max-width:520px;font-size:15px;line-height:1.9;margin:16px 0 0;color:#cfe8fa}
+  .p-hero-img{position:absolute;right:26px;top:24px;width:min(300px,38vw);transform:rotate(5deg);filter:drop-shadow(0 16px 22px rgba(0,0,0,.35))}
+  .p-bubble{display:inline-block;background:#fff;color:var(--navy);font-weight:900;font-size:16px;padding:10px 18px;border-radius:16px 16px 16px 2px;transform:rotate(-2deg);margin-top:22px;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+  .p-bubble small{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
+  /* ===== プロフィール共通 ===== */
+  .p-sec{position:relative;padding:40px 34px 34px;margin-top:26px;border-radius:30px;overflow:hidden}
+  .p-sec-aobee{background:linear-gradient(150deg,#bfe6fb,#e8f7ff 65%,#fdf6da)}
+  .p-sec-waru{background:linear-gradient(200deg,#26262b 60%,#3a2438);color:#f3e9f5}
+  .p-name{font-size:clamp(36px,7vw,58px);font-weight:900;line-height:1;margin:0}
+  .p-sec-aobee .p-name{color:var(--navy)}
+  .p-sec-waru .p-name{color:#fff}
+  .p-role{font-weight:900;letter-spacing:2px;font-size:12px;margin:8px 0 0}
+  .p-sec-aobee .p-role{color:#0d6fb8}
+  .p-sec-waru .p-role{color:#ff7ac0}
+  .p-flex{display:flex;gap:28px;align-items:flex-start;margin-top:14px}
+  .p-flex.rev{flex-direction:row-reverse}
+  .p-img{width:min(290px,40vw);height:auto;flex:none;filter:drop-shadow(0 12px 18px rgba(14,29,51,.22))}
+  .p-img.tilt-l{transform:rotate(-4deg)}
+  .p-img.tilt-r{transform:rotate(4deg)}
+  .p-body{flex:1;min-width:240px;font-size:15px;line-height:1.95}
+  .p-body p{margin:6px 0}
+  .p-specs{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px}
+  .p-specs li{border-top:2px solid rgba(14,29,51,.14);padding:7px 2px 3px;font-size:14px}
+  .p-sec-waru .p-specs li{border-top-color:rgba(255,255,255,.18)}
+  .p-specs b{display:block;font-size:11px;letter-spacing:2px;color:#0d6fb8}
+  .p-sec-waru .p-specs b{color:#ff7ac0}
+  .p-quote{font-size:clamp(19px,3.6vw,26px);font-weight:900;line-height:1.5;margin:20px 0 0}
+  .p-sec-aobee .p-quote{color:var(--navy)}
+  .p-quote .sub{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-top:4px}
+  .p-sec-waru .p-quote .sub{color:#c9a8c9}
+  /* ===== 作品と導線 ===== */
+  .p-works{padding:34px 6px 6px}
+  .p-works h2{font-size:24px;color:var(--navy);margin:0 0 6px}
+  .p-works p{font-size:14px;line-height:1.9;margin:6px 0}
+  .p-links{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 4px}
+  .p-links a{font-size:13px;font-weight:900;padding:9px 15px;border-radius:999px;background:#fff;border:2px solid var(--line);color:var(--navy)}
+  .p-links a:hover{border-color:var(--gold)}
+  .p-links a.waru-link{background:var(--charcoal);color:#ffd7ef;border-color:var(--charcoal)}
+  .p-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  .p-cta a{font-weight:900;font-size:15px;padding:13px 24px;border-radius:999px}
+  .p-cta .go-games{background:var(--gold);color:var(--navy);box-shadow:0 8px 16px rgba(242,182,61,.35)}
+  .p-cta .go-goods{background:var(--navy);color:#fff}
+  .p-date{color:var(--muted);font-size:13px;padding:0 6px}
+  @media (max-width:680px){
+    .p-hero{padding:30px 20px 24px}
+    .p-hero-img{position:static;display:block;width:min(230px,64vw);margin:18px 0 0 auto;transform:rotate(4deg)}
+    .p-sec{padding:28px 20px 24px}
+    .p-flex,.p-flex.rev{flex-direction:column}
+    .p-img{width:min(240px,70vw);margin:0 auto}
+    .p-bubble{font-size:15px}
+  }
 </style>
 <script data-goatcounter="https://aobee-portal.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4691782008448844" crossorigin="anonymous"></script>
@@ -22,28 +74,91 @@
 <body>
 <header>
 <a class="brand" href="./" aria-label="あおびーポータル トップ"><img src="assets/characters/aobee-front-v1.png" alt="">あおびー<span>PORTAL</span></a>
-<nav class="topnav" aria-label="サイト内メニュー"><a href="./#pickup">看板作品</a><a href="./#map">マップ</a><a href="./#games">全作品</a><a href="manga.html">漫画</a><a href="reading.html">読み物</a><a href="about.html">このサイトについて</a><a href="https://suzuri.jp/aobee_games" target="_blank" rel="noopener">グッズ ↗</a></nav>
+<nav class="topnav" aria-label="サイト内メニュー"><a href="./#pickup">看板作品</a><a href="./#map">マップ</a><a href="./#games">全作品</a><a href="manga.html">漫画</a><a href="characters.html">キャラクター</a><a href="reading.html">読み物</a><a href="about.html">このサイトについて</a><a href="https://suzuri.jp/aobee_games" target="_blank" rel="noopener">グッズ ↗</a></nav>
 </header>
 <main>
-<section class="doc">
-<h1>キャラクター紹介</h1>
-<p class="date">公開日：2026年12月13日</p>
-<p>AOBEE GAMESのキャラクターは、すべて当サイトのオリジナルです。ここでは、看板キャラクターの「あおびー」と、そのライバル「わるびー」の公式設定を紹介します。</p>
+<div class="prof">
 
-<h2>あおびー</h2>
-<img class="char-img" src="assets/characters/aobee-front-v1.png" alt="あおびーの公式イラスト">
-<p>あおびーは、頭に直接星が付いた、全長約30cmの謎の生物です。体色はスカイブルーと深い青で、お腹には白い楕円模様があります。頭の星は黄色い五角形で、アンテナは付いていません。目は、片方が紺色で黄色い小さな星の瞳、もう片方が黄色い歯車の形をしています。深い青の長い垂れ耳と、ピンクの丸いほっぺも特徴です。</p>
-<p>トレードマークは、青い蝶ネクタイと歯車形の尻尾です。蝶ネクタイの中央には黄色い歯車が付いています。性格は生意気だけど押しに弱く、口癖は「あおびーに任せてよ！」と「……仕様です」。AOBEE GAMESの多くの作品で主人公や案内役を務めており、ポータルのトップページでも、訪れた人を出迎えてくれます。</p>
-
-<h2>わるびー</h2>
-<p>わるびーは、あおびーのライバルです。体はダークチャコールで、垂れ耳の先は鮮やかなマゼンタ色をしています。頭には、少し欠けたマゼンタの星が直接付いています。星の目はピンク色で白い星の瞳、歯車の目は小さい銀色の歯車です。蝶ネクタイはマゼンタで中央は銀色の歯車、尻尾はダークマゼンタの歯車形で、小さい牙があるのもあおびーとの違いです。</p>
-<img class="char-cover" src="assets/title-covers/warubee-night-workshop.jpg" alt="『わるびーの夜の工房』のタイトルイラストに描かれた、公式デザインのわるびー">
-<p>わるびーが主演する作品は6作品あり、ポータルの「わるびーのわるだくみ」コーナーから遊べます。工房への潜入を描く『わるびーの夜の工房』、星空鉄道のパズル『わるびー星空鉄道』、星の歯車を盗んで逃げる『わるびーの逆走ダッシュ』など、あおびーとは違った悪だくみの視点で物語が進みます。また、シミュレーションRPG『あおびー大戦 〜星の歯車〜』では、第19面で味方として加入します。</p>
-
-<h2>二人に会える場所</h2>
-<p>あおびーとわるびーには、ポータルの全29作品のほか、4コマ漫画『あおびーの日常』でも会えます。作品ごとの紹介はトップページの<a href="./#catalog">作品紹介・サイト案内</a>に、看板作品の詳しいガイドは<a href="reading.html">読み物ページ</a>にまとめています。</p>
-<p class="date">最終更新：2026年12月13日</p>
+<section class="p-hero">
+  <p class="p-kicker">OFFICIAL PROFILE</p>
+  <h1>あおびー<span class="amp">＆</span><span class="waru">わるびー</span></h1>
+  <img class="p-hero-img" src="assets/characters/aobee-front-v1.png" alt="あおびーの公式イラスト">
+  <p class="p-lead">AOBEE GAMESの看板キャラクター「あおびー」と、そのライバル「わるびー」。二人の公式設定をまとめたプロフィールページです。見た目の特徴から性格、口癖、登場作品まで、ここが公式の置き場所です。</p>
+  <span class="p-bubble">「あおびーに任せてよ！」<small>――あおびーの口癖。そのあと大抵なんとかする。</small></span>
 </section>
+
+<section class="p-sec p-sec-aobee" id="aobee">
+  <h2 class="p-name">あおびー</h2>
+  <p class="p-role">AOBEE ／ 看板キャラクター</p>
+  <div class="p-flex">
+    <img class="p-img tilt-l" src="assets/characters/aobee-front-v1.png" alt="あおびーの公式イラスト（正面）">
+    <div class="p-body">
+      <p>頭に直接星が付いた、全長約30cmの謎の生物。体色はスカイブルーと深い青で、お腹には白い楕円模様があります。片目は紺色に黄色い星の瞳、もう片目は黄色い歯車の形。深い青の長い垂れ耳と、ピンクの丸いほっぺも特徴です。</p>
+      <p>性格は生意気だけど押しに弱い。声は標準語で、テーマソング『あおびーに任せてよ！』もあります。ポータルの多くの作品で主人公や案内役を務めています。</p>
+      <ul class="p-specs">
+        <li><b>正体</b>謎の生物</li>
+        <li><b>大きさ</b>全長約30cm</li>
+        <li><b>頭の星</b>黄色い五角形を直接（アンテナなし）</li>
+        <li><b>目</b>星の目と、黄色い歯車の目</li>
+        <li><b>蝶ネクタイ</b>青、中央の歯車は黄色</li>
+        <li><b>尻尾</b>歯車形</li>
+        <li><b>性格</b>生意気だけど押しに弱い</li>
+        <li><b>声</b>標準語</li>
+      </ul>
+      <p class="p-quote">「あおびーに任せてよ！」「……仕様です」<span class="sub">口癖。自信満々に言い切ったあと、都合が悪くなると「仕様」で乗り切ろうとする。</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="p-sec p-sec-waru" id="warubee">
+  <h2 class="p-name">わるびー</h2>
+  <p class="p-role">WARUBEE ／ ライバル</p>
+  <div class="p-flex rev">
+    <img class="p-img tilt-r" src="assets/characters/warubee-front-v1.svg" alt="わるびーの公式イラスト（正面）">
+    <div class="p-body">
+      <p>あおびーのライバル。体はダークチャコールで、垂れ耳の先は鮮やかなマゼンタ。頭には少し欠けたマゼンタの星が直接付いています。星の目はピンクで白い星の瞳、歯車の目は小さい銀色の歯車で、星の目とほぼ同じ大きさです。</p>
+      <p>蝶ネクタイはマゼンタで中央は銀の歯車、尻尾はダークマゼンタの歯車形。小さい牙があるのも、あおびーとの違いです。主演作品は6作品あり、あおびーとは違った悪だくみの視点で物語が進みます。『あおびー大戦 〜星の歯車〜』では、第19面で味方として加入します。</p>
+      <ul class="p-specs">
+        <li><b>立ち位置</b>あおびーのライバル</li>
+        <li><b>体色</b>ダークチャコール</li>
+        <li><b>頭の星</b>少し欠けたマゼンタを直接</li>
+        <li><b>目</b>ピンクに白い星の瞳と、小さい銀色の歯車</li>
+        <li><b>蝶ネクタイ</b>マゼンタ、中央の歯車は銀色</li>
+        <li><b>尻尾</b>ダークマゼンタの歯車形</li>
+        <li><b>耳</b>垂れ耳の先は鮮やかなマゼンタ</li>
+        <li><b>違い</b>小さい牙がある</li>
+        <li><b>口癖</b>「へへっ、いただき！」</li>
+      </ul>
+      <p class="p-quote">「へへっ、いただき！」<span class="sub">口癖。あおびーの星や歯車をいただくときの決め台詞。</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="p-works">
+  <h2>二人に会える作品</h2>
+  <p>あおびーはポータルの全29作品に登場します。看板作品は『AOBEE CITY』『あおびー大戦 〜星の歯車〜』『あおびーと失われた歯車』『あおびー 星降る大冒険』など。4コマ漫画『あおびーの日常』でも毎日会えます。</p>
+  <div class="p-links">
+    <a href="./#pickup">看板作品を見る →</a>
+    <a href="./#games">全29作品の一覧 →</a>
+    <a href="manga.html">漫画『あおびーの日常』 →</a>
+  </div>
+  <p>わるびーの主演作は6作品。ポータルの「わるびーのわるだくみ」コーナーからも遊べます。</p>
+  <div class="p-links">
+    <a class="waru-link" href="games/night-workshop/">わるびーの夜の工房</a>
+    <a class="waru-link" href="games/star-rail/">わるびー星空鉄道</a>
+    <a class="waru-link" href="games/moon-heist/">わるびーの月泥棒</a>
+    <a class="waru-link" href="games/warubee-dash.html">わるびーの逆走ダッシュ</a>
+    <a class="waru-link" href="games/warubee-sabotage.html">わるびーのサボタージュ</a>
+    <a class="waru-link" href="games/warubee-circuit.html">わるびーのひみつ回路</a>
+  </div>
+  <div class="p-cta">
+    <a class="go-games" href="./">ポータルで遊ぶ →</a>
+    <a class="go-goods" href="https://suzuri.jp/aobee_games" target="_blank" rel="noopener">公式グッズ（SUZURI） ↗</a>
+  </div>
+</section>
+
+<p class="p-date">公開日：2026年12月13日 ／ 最終更新：2026年12月18日（公式プロフィールとしてリニューアル）</p>
+</div>
 </main>
 <footer><span>© 2026 AOBEE GAMES</span><span><a href="./">ポータルトップ</a> · <a href="reading.html">読み物</a> · <a href="manga.html">漫画『あおびーの日常』</a> · <a href="about.html">このサイトについて</a> · <a href="privacy.html">プライバシーポリシー</a></span></footer>
 </body></html>
