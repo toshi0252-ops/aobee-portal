@@ -81,7 +81,7 @@
   function marker(x,y,n,fill,r){
    g.beginPath();g.arc((x+.5)*step,(y+.5)*step,r,0,Math.PI*2);
    g.fillStyle=fill;g.fill();g.lineWidth=2.5;g.strokeStyle='#172839';g.stroke();
-   g.fillStyle='#142235';g.font='800 15px system-ui';g.textAlign='center';g.textBaseline='middle';
+   g.fillStyle='#142235';g.font='800 15px "Shippori Mincho",sans-serif';g.textAlign='center';g.textBaseline='middle';
    g.fillText(n,(x+.5)*step,(y+.54)*step);
   }
   const currentExit=data.exits.findIndex(e=>e.x===data.pos.x&&e.y===data.pos.y);
