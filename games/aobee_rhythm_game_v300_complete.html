@@ -2,9 +2,10 @@
 <!-- AOBEE RHYTHM v1.7.5: Stage1/2 fixed timing circles + audio-clock visual sync --><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>AOBEE RHYTHM! あおびーのリズムパーティ！ v3.0 COMPLETE</title>
+<link rel="stylesheet" href="../assets/mochiy-pop-one-font.css?v=font1">
 <style>
 :root{--blue:#0877dd;--navy:#07458e;--yellow:#ffda39}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;font-family:"Arial Rounded MT Bold","Hiragino Maru Gothic ProN",system-ui,sans-serif;touch-action:none;background:#78d8f4}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Mochiy Pop One","Arial Rounded MT Bold","Hiragino Maru Gothic ProN",system-ui,sans-serif;touch-action:none;background:#78d8f4}
 .game{position:relative;width:min(100vw,480px);height:100dvh;min-height:620px;margin:auto;overflow:hidden;background:linear-gradient(#5cc9f2 0 52%,#9ee67f 52% 68%,#5ec563 68%);box-shadow:0 0 40px #03406c55}
 .game:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 16%,#fff 0 3%,transparent 3.4%),radial-gradient(circle at 88% 22%,#fff 0 2.5%,transparent 2.9%);opacity:.8}
 .hill{position:absolute;left:-20%;right:-20%;bottom:24%;height:19%;background:#73d16a;border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:inset 0 9px 0 #a7ec83}
@@ -379,7 +380,7 @@ q('stage4Btn').addEventListener('click',openCarpenter);
 
 <section id="liveStage" class="overlay hidden" style="padding:0;background:#000;z-index:96">
   <iframe id="liveFrame" title="あおびーLIVE！" style="border:0;width:100%;height:100%;display:block;background:#000" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;ja&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no&quot;&gt;&lt;title&gt;あおびーLIVE！ v0.2&lt;/title&gt;&lt;style&gt;
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,sans-serif;background:#08172e;color:#fff;touch-action:manipulation}button{font:inherit}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Mochiy Pop One",system-ui,sans-serif;background:#08172e;color:#fff;touch-action:manipulation}button{font:inherit}
 #game{position:relative;width:min(100vw,520px);height:100dvh;margin:auto;overflow:hidden;background:radial-gradient(circle at 50% 24%,#ff6ed9 0 8%,#6b4bce 28%,#152a66 60%,#07142b 100%)}
 #lights{position:absolute;inset:0;background:linear-gradient(72deg,transparent 35%,#fff4 36% 38%,transparent 39%),linear-gradient(108deg,transparent 35%,#8ff5 36% 38%,transparent 39%);transform-origin:50% 0;animation:sweep 2s ease-in-out infinite alternate;opacity:.65}@keyframes sweep{to{transform:scaleX(-1)}}
 #hud{position:absolute;z-index:20;top:10px;left:10px;right:10px;display:flex;gap:6px;align-items:flex-start}.pill{border:2px solid #fff;border-radius:14px;background:#152a66dd;padding:5px 9px;font-weight:900;font-size:11px;box-shadow:0 3px #0004}.pill b{display:block;font-size:17px}#voltage{flex:1}#gauge{height:10px;border-radius:9px;background:#ffffff33;overflow:hidden;margin-top:3px}#fill{height:100%;width:50%;background:linear-gradient(90deg,#43e6ff,#ffe44b,#ff67c8);transition:.18s}
@@ -520,11 +521,11 @@ document.addEventListener('pointerdown',function(e){
 </script>
 <!-- v2.1.2: Stage 5 cooking replaced with REBOOT v0.4 visual-beat prototype; main game preserved. -->
 <style id="aobee-v300-style">
-#storyRibbon{position:fixed;z-index:2147483000;left:50%;top:max(10px,env(safe-area-inset-top));transform:translate(-50%,-18px);max-width:calc(100vw - 120px);padding:8px 17px;border:2px solid #fff;border-radius:999px;background:linear-gradient(135deg,#315ee8ee,#9b44ddee);color:#fff;font:900 13px/1.3 system-ui,sans-serif;text-align:center;box-shadow:0 5px 18px #07142b66;opacity:0;pointer-events:none;transition:.25s}
+#storyRibbon{position:fixed;z-index:2147483000;left:50%;top:max(10px,env(safe-area-inset-top));transform:translate(-50%,-18px);max-width:calc(100vw - 120px);padding:8px 17px;border:2px solid #fff;border-radius:999px;background:linear-gradient(135deg,#315ee8ee,#9b44ddee);color:#fff;font:900 13px/1.3 "Mochiy Pop One",system-ui,sans-serif;text-align:center;box-shadow:0 5px 18px #07142b66;opacity:0;pointer-events:none;transition:.25s}
 #storyRibbon.show{opacity:1;transform:translate(-50%,0)}
-#finalChapter{position:fixed;z-index:2147482999;left:50%;top:18%;transform:translate(-50%,-12px) scale(.94);width:min(86vw,430px);padding:12px 18px;border:3px solid #fff;border-radius:20px;background:linear-gradient(135deg,#172c78e8,#e33ca9e8);color:#fff;text-align:center;font:1000 18px/1.25 system-ui,sans-serif;text-shadow:0 2px 3px #0008;box-shadow:0 8px 25px #0008;opacity:0;pointer-events:none;transition:.3s}
+#finalChapter{position:fixed;z-index:2147482999;left:50%;top:18%;transform:translate(-50%,-12px) scale(.94);width:min(86vw,430px);padding:12px 18px;border:3px solid #fff;border-radius:20px;background:linear-gradient(135deg,#172c78e8,#e33ca9e8);color:#fff;text-align:center;font:1000 18px/1.25 "Mochiy Pop One",system-ui,sans-serif;text-shadow:0 2px 3px #0008;box-shadow:0 8px 25px #0008;opacity:0;pointer-events:none;transition:.3s}
 #finalChapter.show{opacity:1;transform:translate(-50%,0) scale(1)}
-#courseNextRank{margin:8px auto 2px;font:1000 27px/1 system-ui,sans-serif;color:#6b4bce;text-shadow:0 2px #fff}
+#courseNextRank{margin:8px auto 2px;font:1000 27px/1 "Mochiy Pop One",system-ui,sans-serif;color:#6b4bce;text-shadow:0 2px #fff}
 .stageChoice[data-cleared="1"]:after{content:'✓';position:absolute;right:10px;top:8px;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#40c878;color:white;border:2px solid white;font-weight:1000}
 .stageChoice{position:relative}
 </style>
