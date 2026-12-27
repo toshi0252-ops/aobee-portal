@@ -56,16 +56,15 @@ function renderRanking(){
     const name=document.createElement("span");name.className="rank-name";name.textContent=g.name;
     const feat=document.createElement("span");feat.className="rank-feat";feat.textContent=g.feat;
     body.append(name,document.createElement("br"),feat);
-    const cnt=document.createElement("span");cnt.className="rank-count";
-    if(c>0){
-      const b=document.createElement("b");b.textContent=c.toLocaleString("ja-JP");
-      const s=document.createElement("span");s.textContent="回 あそばれた";
-      cnt.append(b,s);
-    }else{
+    /* 回数の数字は表示しない（順位のみ表示）。並び替えには集計値を内部で使う。
+       まだ集計のない作品だけ「集計中」を出す。 */
+    a.append(no,cover,body);
+    if(c<=0){
+      const cnt=document.createElement("span");cnt.className="rank-count";
       const s=document.createElement("span");s.className="pending";s.textContent="集計中";
       cnt.append(s);
+      a.append(cnt);
     }
-    a.append(no,cover,body,cnt);
     list.append(a);
   });
   if(status){
